@@ -111,6 +111,13 @@ export default function Home() {
     description: t('home.heroText'),
     path: '',
     ui,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'WONDERIVA',
+      url: `${window.location.origin}/${ui}`,
+      inLanguage: ui,
+    },
   })
   return (
     <>

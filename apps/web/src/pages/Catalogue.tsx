@@ -200,6 +200,7 @@ export default function Catalogue({ sectionPath }: { sectionPath?: string }) {
     description: def ? t(`section.${def.type}.lead`) : '',
     path: `/${section}`,
     ui,
+    noindex: !def, // unknown section is a soft 404: never indexable
   })
   if (!def) return <NotFoundPage />
   return (
