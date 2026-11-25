@@ -1,0 +1,294 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/**
+ * End-to-end journeys against the production build running the real migrations + seed in
+ * in-browser Postgres (VITE_DATA_SOURCE=local, mode e2e). See specs/06-quality/test-strategy.md.
+ */
+
+const ready = async (page: Page) =>
+  expect(page.getByTestId('hero')).toBeVisible({ timeout: 30_000 })
+
+test('J1 interface language and content language are independent', async ({
+  page,
+}) => {
+  await page.goto('/en')
+  await ready(page)
+  await page.getByRole('link', { name: 'Stories', exact: true }).first().click()
+  await expect(page.getByTestId('result-count')).toContainText('found', {
+    timeout: 30_000,
+  })
+  await page.getByTestId('filter-content-language').selectOption('ta')
+  await expect(page.getByTestId('content-card')).toHaveCount(1)
+  await expect(page.getByTestId('content-card').first()).toContainText(
+    'காகமும் புத்திசாலிப் பானையும்',
+  )
+
+  await page.getByTestId('content-card').first().click()
+  await expect(page.getByTestId('story-reader')).toBeVisible()
+  await expect(page.getByTestId('story-text')).toContainText('கோடைக்காலத்தில்')
+  await expect(page.getByTestId('read-aloud')).toBeVisible()
+  await page.getByTestId('story-next').click()
+  await page.goBack()
+
+  // switch interface language to Malayalam
+  await page.getByTestId('ui-language').selectOption('ml')
+  await expect(page).toHaveURL(/\/ml\/stories/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ml')
+  await expect(page.getByTestId('filter-content-language')).toHaveValue('ta')
+  await expect(page.getByTestId('content-card')).toHaveCount(1)
+  await expect(page.getByTestId('content-card').first()).toContainText(
+    'காகமும் புத்திசாலிப் பானையும்',
+  )
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('കഥകൾ')
+})
+
+test('J2 song playback, repeat and playlist', async ({ page }) => {
+  await page.goto('/en/songs')
+  await page
+    .getByTestId('content-card')
+    .filter({ hasText: 'Little Star Lullaby' })
+    .click()
+  await expect(page.getByTestId('song-player')).toBeVisible()
+  await expect(page.getByTestId('lyrics').locator('li')).toHaveCount(4)
+  await page.getByTestId('song-play').click()
+  await expect(page.getByTestId('song-stop')).toBeVisible()
+  await page.getByTestId('song-stop').click()
+  await expect(page.getByTestId('song-play')).toBeVisible()
+  await page.getByTestId('song-repeat').click()
+  await expect(page.getByTestId('song-repeat')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByTestId('playlist-empty')).toBeVisible()
+  await page.getByTestId('song-playlist-toggle').click()
+  await expect(page.getByTestId('playlist')).toContainText(
+    'Little Star Lullaby',
+  )
+  await page.reload()
+  await expect(page.getByTestId('playlist')).toContainText(
+    'Little Star Lullaby',
+  ) // persisted on device
+})
+
+test('J3 games: memory flips and completes, counting gives feedback', async ({
+  page,
+}) => {
+  await page.goto('/en/games')
+  await page
+    .getByTestId('content-card')
+    .filter({ hasText: 'Fruit Memory Match' })
+    .click()
+  await page.getByTestId('game-start').click()
+  const cards = page.getByTestId('memory-card')
+  await expect(cards).toHaveCount(8)
+  await cards.nth(0).click()
+  await expect(cards.nth(0)).toHaveAttribute('data-open', 'true')
+  await page.goBack()
+
+  await page
+    .getByTestId('content-card')
+    .filter({ hasText: 'Count the Fireflies' })
+    .click()
+  await page.getByTestId('game-start').click()
+  const answer = await page.locator('[data-answer]').getAttribute('data-answer')
+  await page
+    .getByTestId('count-option')
+    .filter({ hasText: new RegExp(`^${answer}$`) })
+    .click()
+  await expect(page.getByText('Correct!')).toBeVisible()
+})
+
+test('J3b memory game can be won by an informed player', async ({ page }) => {
+  await page.goto('/en/games/fruit-memory-match')
+  await page.getByTestId('game-start').click()
+  const cards = page.getByTestId('memory-card')
+  await expect(cards).toHaveCount(8)
+  // discover the layout by opening cards pairwise (mismatches close after a short delay)
+  const faces: string[] = []
+  for (let i = 0; i < 8; i++) {
+    await cards.nth(i).click()
+    faces[i] = ((await cards.nth(i).textContent()) ?? '').trim()
+    if (i % 2 === 1) await page.waitForTimeout(1000)
+  }
+  const done = new Set<number>()
+  for (let i = 0; i < 8; i++) {
+    if (done.has(i)) continue
+    const j = faces.findIndex(
+      (f, k) => k !== i && f === faces[i] && !done.has(k),
+    )
+    if (j < 0) continue
+    // reopen both (skip if already matched during discovery)
+    if ((await cards.nth(i).getAttribute('data-matched')) !== 'true') {
+      await cards.nth(i).click()
+      await cards.nth(j).click()
+    }
+    done.add(i)
+    done.add(j)
+  }
+  await expect(
+    page.getByRole('status').filter({ hasText: 'You did it!' }),
+  ).toBeVisible()
+  await expect(page.getByTestId('game-completed')).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('game-completed')).toBeVisible() // persisted on device
+})
+
+test('J4 explore a country', async ({ page }) => {
+  await page.goto('/en/explore')
+  await page.getByTestId('country-JP').click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Japan')
+  await expect(
+    page.getByTestId('content-card').filter({ hasText: 'Discover Japan' }),
+  ).toBeVisible()
+  await expect(
+    page
+      .getByTestId('content-card')
+      .filter({ hasText: 'Cherry Blossom Breeze' }),
+  ).toBeVisible()
+})
+
+test('J5 multilingual search from an English interface, plus empty state', async ({
+  page,
+}) => {
+  await page.goto('/en/search')
+  await page.getByTestId('search-input').fill('காகம்')
+  await page.getByTestId('search-input').press('Enter')
+  await expect(page.getByTestId('content-card').first()).toContainText(
+    'The Crow and the Clever Pot',
+  )
+  await page.getByTestId('search-input').fill('さくら')
+  await page.getByTestId('search-input').press('Enter')
+  await expect(page.getByTestId('content-card').first()).toContainText(
+    'Cherry Blossom Breeze',
+  )
+  await page.getByTestId('search-input').fill('zzzqqqxxx')
+  await page.getByTestId('search-input').press('Enter')
+  await expect(page.getByTestId('search-empty')).toBeVisible()
+})
+
+test('J6 filters narrow results and can be cleared', async ({ page }) => {
+  await page.goto('/en/songs')
+  await expect(page.getByTestId('content-card').first()).toBeVisible()
+  const all = await page.getByTestId('content-card').count()
+  await page.getByTestId('filter-category').selectOption('lullabies')
+  await expect
+    .poll(() => page.getByTestId('content-card').count())
+    .toBeLessThan(all)
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect.poll(() => page.getByTestId('content-card').count()).toBe(all)
+})
+
+test('J7 Arabic switches the document to RTL', async ({ page }) => {
+  await page.goto('/en')
+  await ready(page)
+  await page.getByTestId('ui-language').selectOption('ar')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'ادخل إلى كونٍ من الدهشة',
+  )
+  await page.getByTestId('ui-language').selectOption('en')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+})
+
+test('J8 parents: info, gate rejects wrong answer, settings hide older content', async ({
+  page,
+}) => {
+  await page.goto('/en/parents')
+  await expect(page.getByRole('heading', { name: 'Safety' })).toBeVisible()
+  await expect(page.getByTestId('parent-settings')).toHaveCount(0)
+  await page.getByLabel('Your answer').fill('1')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('alert')).toContainText('not right')
+  const q = await page.getByText(/What is \d+ \+ \d+\?/).textContent()
+  const [, a, b] = q!.match(/(\d+) \+ (\d+)/)!
+  await page.getByLabel('Your answer').fill(String(Number(a) + Number(b)))
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByTestId('max-age').selectOption('3')
+  await page.goto('/en/stories')
+  await expect(page.getByTestId('content-card').first()).toBeVisible()
+  const ages = await page.getByTestId('content-card').allTextContents()
+  expect(ages.length).toBeGreaterThan(0)
+  for (const t of ages) expect(t).not.toMatch(/Ages [4-9]/)
+})
+
+test('J9 admin: create, translate, review and publish; workflow is enforced', async ({
+  page,
+}) => {
+  await page.goto('/en/admin')
+  await expect(page.getByTestId('admin')).toBeVisible({ timeout: 30_000 })
+  await page.getByTestId('new-slug').fill('e2e-brand-new-tale')
+  await page.getByTestId('new-thumb').fill('/thumbs/discover-japan.svg')
+  await page.getByTestId('new-create').click()
+  await expect(page.getByTestId('admin-editor')).toBeVisible()
+  await expect(page.getByTestId('item-status')).toHaveText('Draft')
+  // draft cannot jump to published — the button is not offered
+  await expect(page.getByTestId('move-published')).toHaveCount(0)
+  await page.getByTestId('move-review').click()
+  await expect(page.getByTestId('item-status')).toHaveText('In review')
+  // publish without English translation is rejected by the database
+  await page.getByTestId('move-published').click()
+  await expect(page.getByTestId('admin-msg')).toContainText('English')
+  await expect(page.getByTestId('item-status')).toHaveText('In review')
+  // add the English translation, then publish
+  await page.getByTestId('tr-title').fill('E2E Brand New Tale')
+  await page.getByTestId('tr-status').selectOption('complete')
+  await page.getByTestId('tr-save').click()
+  await expect(page.getByTestId('admin-msg')).toContainText('Saved')
+  await page.getByTestId('move-published').click()
+  await expect(page.getByTestId('item-status')).toHaveText('Published')
+
+  // it is now visible in the public catalogue (client-side nav keeps the in-browser database)
+  await page.getByRole('link', { name: 'Stories', exact: true }).first().click()
+  await expect(
+    page.getByTestId('content-card').filter({ hasText: 'E2E Brand New Tale' }),
+  ).toBeVisible()
+})
+
+test('J10 every header navigation link loads a real page', async ({ page }) => {
+  await page.goto('/en')
+  await ready(page)
+  const hrefs = await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .locator('a')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href')!))
+  expect(hrefs.length).toBe(9)
+  for (const href of hrefs) {
+    await page.goto(href)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
+      timeout: 30_000,
+    })
+    await expect(page.getByTestId('not-found')).toHaveCount(0)
+    await expect(page.getByTestId('error')).toHaveCount(0)
+  }
+})
+
+test('J11 create: drawing board and story starter work', async ({ page }) => {
+  await page.goto('/en/create/draw-your-dream-animal')
+  await expect(page.getByTestId('drawing-board')).toBeVisible()
+  const canvas = page.getByRole('img', { name: 'Drawing board' })
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x + 50, box.y + 50)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 200, box.y + 150, { steps: 5 })
+  await page.mouse.up()
+  const painted = await canvas.evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
+    let nonWhite = 0
+    for (let i = 0; i < d.length; i += 4)
+      if (d[i] !== d[0] || d[i + 1] !== d[1]) nonWhite++
+    return nonWhite
+  })
+  expect(painted).toBeGreaterThan(100)
+
+  await page.goto('/en/create/story-starter-adventure')
+  await page.getByRole('button', { name: 'Give me an idea' }).click()
+  await expect(page.getByTestId('story-idea')).toBeVisible()
+})
+
+test('J12 unknown story shows not-found, not a blank page', async ({
+  page,
+}) => {
+  await page.goto('/en/stories/no-such-story')
+  await expect(page.getByTestId('not-found')).toBeVisible({ timeout: 30_000 })
+})

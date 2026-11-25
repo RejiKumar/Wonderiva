@@ -1,0 +1,65 @@
+/* Scene motion (D6): rain runs exactly once and is removed on animationend;
+   object animations run once per activation (classes toggled by ObjectTile).
+   The global reduced-motion block in tokens.css caps everything at 1ms/1 run,
+   and components additionally skip rendering decorative motion entirely. */
+
+@keyframes scene-rain-fall {
+  from {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(var(--rain-fall-distance));
+    opacity: 0.1;
+  }
+}
+
+.scene-rain {
+  animation-name: scene-rain-fall;
+  animation-duration: 2.8s;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+@keyframes object-leaf-fall {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(55%) rotate(14deg);
+  }
+}
+
+.object-art--leaf-fall {
+  animation: object-leaf-fall 1.1s ease-in-out 1;
+}
+
+@keyframes object-kolam-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.object-art--kolam-glow {
+  animation: object-kolam-glow 1.2s ease-in-out 1;
+}
+
+@keyframes object-pond-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.16);
+    opacity: 0.45;
+  }
+}
+
+.object-art--pond-ripple {
+  animation: object-pond-ripple 1.2s ease-out 1;
+}

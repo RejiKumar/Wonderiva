@@ -1,0 +1,136 @@
+import { vi } from 'vitest'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { ChildProfile } from '../lib/types'
+
+export interface FakeClientOptions {
+  sessionUser?: { id: string; email?: string } | null
+  children?: ChildProfile[]
+}
+
+export function fakeClient(options: FakeClientOptions = {}) {
+  let childrenRows: ChildProfile[] = [...(options.children ?? [])]
+  let nextId = 1
+
+  const calls = {
+    inserts: [] as Record<string, unknown>[],
+    deletes: [] as { id: string }[],
+    updates: [] as Record<string, unknown>[],
+    invokes: [] as string[],
+  }
+
+  function childrenBuilder() {
+    return {
+      select: () => ({
+        eq: (column: string, value: unknown) => ({
+          order: async () => ({
+            data: childrenRows.filter(
+              (row) =>
+                (row as unknown as Record<string, unknown>)[column] === value,
+            ),
+            error: null,
+          }),
+        }),
+      }),
+      insert: (payload: Record<string, unknown>) => {
+        calls.inserts.push(payload)
+        return {
+          select: () => ({
+            single: async () => {
+              const nickname = String(payload.nickname ?? '')
+              const parentId = String(payload.parent_id ?? '')
+              const duplicate = childrenRows.some(
+                (row) =>
+                  row.parent_id === parentId &&
+                  row.nickname.toLowerCase() === nickname.toLowerCase(),
+              )
+              if (duplicate)
+                return {
+                  data: null,
+                  error: {
+                    code: '23505',
+                    message: 'duplicate key value violates unique constraint',
+                  },
+                }
+              const row: ChildProfile = {
+                id: `c${nextId++}`,
+                parent_id: parentId,
+                nickname,
+                age_range: payload.age_range as ChildProfile['age_range'],
+                created_at: new Date().toISOString(),
+              }
+              childrenRows.push(row)
+              return { data: row, error: null }
+            },
+          }),
+        }
+      },
+      delete: () => ({
+        eq: async (_column: string, value: unknown) => {
+          calls.deletes.push({ id: String(value) })
+          childrenRows = childrenRows.filter((row) => row.id !== value)
+          return { error: null }
+        },
+      }),
+    }
+  }
+
+  function parentsBuilder() {
+    return {
+      update: (payload: Record<string, unknown>) => {
+        calls.updates.push(payload)
+        return {
+          eq: async () => ({ error: null }),
+        }
+      },
+    }
+  }
+
+  const session = options.sessionUser ? { user: options.sessionUser } : null
+
+  const impl = {
+    auth: {
+      getSession: vi.fn().mockResolvedValue({ data: { session } }),
+      onAuthStateChange: vi.fn(() => ({
+        data: { subscription: { unsubscribe: vi.fn() } },
+      })),
+      signInWithPassword: vi.fn().mockResolvedValue({
+        data: {
+          user: options.sessionUser ?? {
+            id: 'parent-1',
+            email: 'parent@example.com',
+          },
+        },
+        error: null,
+      }),
+      signUp: vi.fn().mockResolvedValue({
+        data: {
+          user: { id: 'parent-1', email: 'parent@example.com' },
+          session: { access_token: 'token' },
+        },
+        error: null,
+      }),
+      signOut: vi.fn().mockResolvedValue({ error: null }),
+      getUser: vi.fn().mockResolvedValue({
+        data: { user: options.sessionUser ?? null },
+      }),
+    },
+    functions: {
+      invoke: vi.fn().mockResolvedValue({ error: null }),
+    },
+    from: vi.fn((table: string) =>
+      table === 'children' ? childrenBuilder() : parentsBuilder(),
+    ),
+    __calls: calls,
+    __setChildren: (rows: ChildProfile[]) => {
+      childrenRows = rows
+    },
+  }
+
+  return impl
+}
+
+export type FakeClient = ReturnType<typeof fakeClient>
+
+export function asClient(fake: FakeClient): SupabaseClient {
+  return fake as unknown as SupabaseClient
+}

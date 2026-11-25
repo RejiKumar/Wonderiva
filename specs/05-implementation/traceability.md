@@ -1,0 +1,41 @@
+# Requirements Traceability Matrix
+
+Status key: **V** verified by automated tests · **I** implemented, partly/manually verified · **P** partial · **N** not implemented · **B** blocked on owner/external.
+Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `apps/web/tests/e2e`.
+
+| Req | Spec | Architecture / implementation | Test | Status |
+|---|---|---|---|---|
+| I18N-1 nine languages, extensible | features.md §Routing | `i18n/languages.ts`, `locales/*`, `languages` table | U `locales.test.ts` | V |
+| I18N-2 independent axes | features.md §Localization | `AppState.prefs.contentLang`, URL `:ui` | U `App.test.tsx`; E2E J1 | V |
+| I18N-3 RTL | design-system | `loadLanguage` sets dir/lang | U `App.test.tsx`; E2E J7 | V |
+| I18N-4 fonts | localization.md | `languages.ts` font stacks | U `locales.test.ts` | P (stacks set; Noto fonts not bundled) |
+| I18N-5 fallback | features.md | `content/localize.ts` | U `content.test.ts`; E2E | V |
+| I18N-6 translation availability | api-and-database.md | `content_translations.status`, CMS coverage | DB; E2E J9 | V |
+| I18N-7 localized URLs/hreflang/sitemap | features.md | `lib/seo.ts`, `scripts/gen-sitemap.mjs` | U `seo.test.ts` | P (client-side only; sitemap from sample) |
+| I18N-8 multilingual search | features.md §Search | `search_content` RPC | DB (ta/ja/ar/hi/zh); E2E J5 | V |
+| CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/20261125100000_*.sql` | DB | V |
+| CAT-3 only published public | architecture.md | RLS policies | DB RLS suite | V |
+| CAT-5 sample content flagged | features.md | `supabase/seed/catalogue.mjs` → `seed.sql` | DB | V |
+| MOD-HOME | features.md §Home | `pages/Home.tsx` | U `App.test.tsx`; E2E `childhome-critique`, J10 | V |
+| MOD-STORY | features.md §Stories | `pages/views.tsx StoryView` | U; E2E J1 | V (read-aloud depends on device voices) |
+| MOD-MUSIC | features.md §Songs | `SongView`, `lib/melody.ts` | E2E J2 | V (synthesized audio only) |
+| MOD-GAME | features.md §Games | `games/logic.ts`, `games/Games.tsx` | U `logic.test.ts`; E2E J3/J3b | V |
+| MOD-EXPLORE | features.md §Explore | `pages/Explore.tsx` | E2E J4 | V |
+| MOD-CREATE | features.md §Create | `create/Create.tsx` | E2E J11 | P (modest scope) |
+| MOD-MEMORY | features.md §Memories | content type + `FactsView` | E2E J10 | I |
+| MOD-SEARCH | features.md §Search | `pages/SearchPage.tsx` | E2E J5, J6 | V |
+| MOD-PARENT | features.md §Parents | `pages/Parents.tsx`, legacy `/parent` | E2E J8 | V |
+| CMS-1..4 | features.md §CMS | `pages/Admin.tsx`, `content/admin.ts`, workflow trigger | DB; U; E2E J9 | V |
+| CMS-5 media storage | api-and-database.md | `migrations/…media_storage.sql` | — | B (needs hosted Supabase) |
+| SEC-1 | security.md | RLS | DB | V |
+| SEC-2/6 no trackers/UGC | security.md | — | E2E third-party request test | V |
+| SEC-3/7 gates | security.md | `ui/ParentGate.tsx` | E2E J8 | V |
+| SEC-4 validation | security.md | `content/admin.ts` | U, DB | V |
+| SEC-5 headers | deployment.md | `public/_headers` | — | I (verify on live host) |
+| A11Y-1..4 | design-system.md | skip link, focus, aria, reduced motion | E2E `audits.spec.ts` (axe) | V (no screen-reader testing) |
+| SEO-1 | features.md | `lib/seo.ts`, sitemap, robots | U | P |
+| NFR-1 budget | requirements.md | code split admin + language bundles | `npm run weight` (241.5 KB / 256 KB) | V |
+| NFR-2 query perf | api-and-database.md | trigram index on `search_text`, partial indexes | — | I (not benchmarked) |
+| NFR-3 slow networks | — | lazy images, PWA shell cache | E2E offline (shell) | P |
+| NFR-4 responsive | design-system.md | CSS grid/rails | E2E 360/768/1280 | V |
+| NFR-6 deploy docs | deployment.md | `_headers`, `health.json`, CI | — | I (nothing deployed) |

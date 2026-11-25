@@ -1,0 +1,246 @@
+{
+  "app": {
+    "title": "WONDERIVA",
+    "tagline": "Un univers de merveilles",
+    "skip": "Aller au contenu"
+  },
+  "nav": {
+    "home": "Accueil",
+    "stories": "Histoires",
+    "songs": "Chansons",
+    "games": "Jeux",
+    "explore": "Explorer",
+    "create": "Créer",
+    "memories": "Souvenirs",
+    "search": "Rechercher",
+    "parents": "Parents",
+    "main": "Navigation principale",
+    "interfaceLanguage": "Langue de l’interface"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "error": "Une erreur s’est produite.",
+    "back": "Retour",
+    "viewAll": "Tout voir",
+    "sample": "Exemple",
+    "ages": "Âges {{min}}–{{max}}",
+    "minutes": "{{count}} min",
+    "fallback": "Affiché en {{lang}} — pas encore disponible dans votre langue.",
+    "close": "Fermer",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "stop": "Arrêter",
+    "empty": "Rien ici pour le moment."
+  },
+  "type": {
+    "story": "Histoire",
+    "song": "Chanson",
+    "video": "Vidéo",
+    "game": "Jeu",
+    "discovery": "Découverte",
+    "activity": "Activité",
+    "memory": "Souvenir"
+  },
+  "home": {
+    "heroTitle": "Entre dans un univers de merveilles",
+    "heroText": "Des histoires, des chansons, des jeux et des découvertes des quatre coins du monde.",
+    "heroCta": "Commencer l’exploration",
+    "featuredStories": "Histoires à la une",
+    "songs": "Chansons et musique",
+    "games": "Joue à un jeu",
+    "world": "Explore le monde",
+    "cultures": "Découvertes culturelles",
+    "memories": "Souvenirs d’enfance",
+    "create": "Crée et imagine",
+    "recommended": "Recommandé pour toi",
+    "recent": "Ajouté récemment"
+  },
+  "section": {
+    "story": {
+      "title": "Histoires et contes",
+      "lead": "Contes de fées, histoires d’animaux et histoires du soir à lire ou à écouter."
+    },
+    "song": {
+      "title": "Chansons et musique",
+      "lead": "Berceuses, comptines et chants populaires de nombreux pays."
+    },
+    "game": {
+      "title": "Jeux",
+      "lead": "De petits jeux pour la mémoire, le calcul et la concentration."
+    },
+    "discovery": {
+      "title": "Explore et découvre",
+      "lead": "Pays, nature, espace, fêtes et traditions."
+    },
+    "activity": {
+      "title": "Crée et imagine",
+      "lead": "Dessine, colorie, bricole et invente des histoires."
+    },
+    "memory": {
+      "title": "Souvenirs d’enfance",
+      "lead": "Jeux traditionnels, jouets, jours d’école et histoires de grands-parents."
+    }
+  },
+  "cat": {
+    "fairy-tales": "Contes de fées",
+    "animal-tales": "Histoires d’animaux",
+    "bedtime-stories": "Histoires du soir",
+    "lullabies": "Berceuses",
+    "rhymes": "Comptines et chansons à gestes",
+    "folk-songs": "Chants populaires",
+    "puzzle-games": "Casse-têtes",
+    "memory-games": "Mémoire et concentration",
+    "countries": "Pays",
+    "nature": "Nature et animaux",
+    "space-science": "Espace et sciences",
+    "festivals": "Fêtes et traditions",
+    "drawing": "Dessiner et colorier",
+    "crafts": "Bricolage et défis",
+    "traditional-games": "Jeux traditionnels",
+    "toys-and-school": "Jouets et jours d’école",
+    "grandparents": "Histoires de grands-parents"
+  },
+  "filters": {
+    "contentLanguage": "Langue du contenu",
+    "anyLanguage": "Toutes les langues",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "age": "Âge",
+    "anyAge": "Tous les âges",
+    "country": "Pays",
+    "allCountries": "Tous les pays",
+    "sort": "Trier par",
+    "newest": "Plus récents",
+    "featured": "À la une d’abord",
+    "shortest": "Plus courts",
+    "clear": "Effacer les filtres",
+    "results": "{{count}} trouvés"
+  },
+  "detail": {
+    "availableIn": "Disponible en",
+    "origin": "Origine",
+    "related": "Tu pourrais aussi aimer",
+    "notFound": "Nous n’avons pas trouvé cela.",
+    "loadError": "Impossible de charger pour le moment."
+  },
+  "story": {
+    "page": "Page {{n}} sur {{total}}",
+    "listen": "Lire à voix haute",
+    "stopListening": "Arrêter la lecture",
+    "noVoice": "La lecture à voix haute n’est pas disponible sur cet appareil.",
+    "theEnd": "Fin",
+    "readAgain": "Relire",
+    "resume": "Reprendre à la page {{n}}",
+    "start": "Commencer à lire"
+  },
+  "song": {
+    "lyrics": "Paroles",
+    "repeat": "Répéter",
+    "play": "Lire la chanson",
+    "stop": "Arrêter la chanson",
+    "addPlaylist": "Ajouter à ma liste",
+    "removePlaylist": "Retirer de la liste",
+    "playlist": "Ma liste",
+    "playlistEmpty": "Ta liste est vide. Ajoute des chansons que tu aimes.",
+    "playAll": "Tout lire",
+    "nowPlaying": "En lecture"
+  },
+  "game": {
+    "instructions": "Comment jouer",
+    "start": "Commencer",
+    "playAgain": "Rejouer",
+    "won": "Bravo, tu as réussi !",
+    "moves": "Coups : {{count}}",
+    "round": "Manche {{n}} sur {{total}}",
+    "watch": "Regarde bien…",
+    "yourTurn": "À toi !",
+    "howMany": "Combien peux-tu en compter ?",
+    "correct": "Correct !",
+    "tryAgain": "Pas tout à fait — réessaie",
+    "completed": "Terminé",
+    "card": "Carte",
+    "faceDown": "face cachée",
+    "matched": "associée"
+  },
+  "explore": {
+    "countries": "Pays du monde",
+    "countriesLead": "Choisis un pays pour voir ce que les enfants y aiment.",
+    "fromCountry": "De {{country}}",
+    "none": "Pas encore de contenu de ce pays.",
+    "facts": "Le savais-tu ?"
+  },
+  "create": {
+    "pickColour": "Choisis une couleur",
+    "brush": "Taille du pinceau",
+    "clear": "Effacer",
+    "undo": "Annuler",
+    "download": "Enregistrer le dessin",
+    "saved": "Dessin enregistré sur ton appareil.",
+    "onDevice": "Ton dessin reste sur cet appareil.",
+    "steps": "Étapes",
+    "spin": "Donne-moi une idée",
+    "who": "Qui",
+    "where": "Où",
+    "what": "Que se passe-t-il",
+    "canvas": "Planche à dessin",
+    "colourArea": "Page à colorier",
+    "red": "Rouge",
+    "yellow": "Jaune",
+    "green": "Vert",
+    "blue": "Bleu",
+    "purple": "Violet",
+    "black": "Noir"
+  },
+  "search": {
+    "title": "Recherche",
+    "placeholder": "Cherche des histoires, chansons, jeux…",
+    "go": "Rechercher",
+    "resultsFor": "Résultats pour « {{q}} »",
+    "empty": "Aucun résultat pour « {{q}} ». Essaie un autre mot ou efface les filtres.",
+    "error": "La recherche ne fonctionne pas pour le moment.",
+    "try": "Essaie de chercher",
+    "hint": "Tu peux chercher dans n’importe quelle langue."
+  },
+  "parents": {
+    "title": "Pour les parents et tuteurs",
+    "intro": "WONDERIVA est conçu pour être calme, sûr et respectueux des enfants.",
+    "safetyTitle": "Sécurité",
+    "safety1": "Pas de publicité, de chat, de commentaires ni de téléversements par les enfants.",
+    "safety2": "Chaque élément indique une tranche d’âge.",
+    "safety3": "Les liens externes passent toujours par une vérification adulte.",
+    "privacyTitle": "Confidentialité",
+    "privacy1": "Les enfants ne créent pas de compte et ne donnent aucune donnée personnelle.",
+    "privacy2": "La progression, les listes et les dessins restent sur cet appareil.",
+    "privacy3": "Nous n’utilisons pas de cookies publicitaires ni de suivi.",
+    "howTitle": "Comment ça marche",
+    "how1": "Choisissez séparément la langue de l’interface et celle du contenu.",
+    "how2": "Si une traduction manque, nous affichons la langue disponible la plus proche.",
+    "how3": "Le contenu d’exemple est clairement indiqué.",
+    "gateTitle": "Réservé aux adultes",
+    "gateQuestion": "Combien font {{a}} + {{b}} ?",
+    "gateAnswer": "Votre réponse",
+    "gateSubmit": "Continuer",
+    "gateWrong": "Ce n’est pas correct. Réessayez.",
+    "settingsTitle": "Réglages de cet appareil",
+    "maxAge": "Masquer le contenu au-dessus de l’âge",
+    "noLimit": "Aucune limite",
+    "contentLang": "Langue de contenu préférée",
+    "account": "Ouvrir le compte adulte",
+    "accountLead": "Connectez-vous pour gérer les profils enfants."
+  },
+  "external": {
+    "title": "Vous quittez WONDERIVA",
+    "body": "Ce lien mène vers un autre site. Demandez à un adulte avant de continuer.",
+    "open": "Ouvrir le lien",
+    "cancel": "Rester ici"
+  },
+  "footer": {
+    "made": "Fait pour les enfants curieux du monde entier.",
+    "sample": "Contenu d’exemple pour démonstration."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "Retournons à l’accueil."
+  }
+}

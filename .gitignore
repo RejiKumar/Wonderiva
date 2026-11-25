@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+*.local
+playwright-report/
+test-results/
+screenshots/
+.DS_Store
+
+dev-server.log
+*.log

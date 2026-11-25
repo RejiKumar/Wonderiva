@@ -1,0 +1,20 @@
+# Architecture
+
+- **Client**: React 19 SPA/PWA (Vite). Routes `/:ui/*`. UI language + preferences in a context persisted to localStorage; data via a `ContentRepository` interface.
+- **Data access**: Supabase implementation (PostgREST + RPC `search_content`). Component tests use an in-memory fake; integration tests hit real Postgres. No mock API ships in production code.
+- **Backend**: Supabase Postgres with RLS, Auth, Storage. Logic in SQL (constraints, triggers, RPC); no custom server (ADR-001).
+- **Admin**: same SPA, lazy chunk `/admin`, guarded by role from `user_roles`.
+- **Child state** (reading progress, game completion, playlists, drawings): localStorage/IndexedDB only; no server PII.
+- **i18n**: UI strings in `src/i18n/locales/<lng>/*.json`; content translations in DB (`content_translations`).
+- **Search**: trigram + ILIKE over aggregated `search_text` (ADR-002).
+
+## ADRs
+- **ADR-001** Supabase-only backend (RLS + RPC). Alt: custom Node API, rejected (more ops, no benefit).
+- **ADR-002** Search uses `pg_trgm`/ILIKE over `search_text`, not tsvector, because Tamil/Malayalam/CJK tokenise poorly. Alt: external search, rejected (cost).
+- **ADR-003** DB integration tests run in Dockerised Postgres with a minimal `auth` stub (`auth.uid()`, roles `anon`/`authenticated`) since Supabase CLI is not installed. Migrations are plain SQL, Supabase-compatible.
+- **ADR-004** UI language is a URL prefix; content language is a filter parameter (`?cl=`).
+- **ADR-005** SPA with client-side SEO; prerender/SSR is a post-launch follow-up (major change, needs approval).
+
+## Data model (authoritative DDL in `supabase/migrations`)
+`languages` · `countries` · `cultures` · `categories` · `topics` · `content_items` · `content_translations(content_id, language)` · `media_assets` · `content_topics` · `user_roles` · legacy `parents`, `children`.
+Content types: story, song, video, game, discovery, activity, memory.

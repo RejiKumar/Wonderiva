@@ -1,0 +1,55 @@
+# Deployment, operations and release
+
+**Nothing has been deployed.** No production system, domain, hosting account or paid service was touched. Everything below is prepared and must be executed by the owner.
+
+## Infrastructure required (all external, owner action)
+| Need | Notes |
+|---|---|
+| Supabase project (staging + production) | Postgres, Auth, Storage. Free tier suffices for staging; production plan/cost is an owner decision. |
+| Static hosting with a CDN | Any host serving `apps/web/dist` with SPA fallback (all paths → `/index.html`) and the headers in `apps/web/public/_headers` (Netlify/Cloudflare Pages format; translate for other hosts). |
+| Domain + TLS | Needed for canonical URLs/hreflang: run `SITE_URL=https://<domain> npm run sitemap` before building. |
+| Error monitoring (optional) | None integrated; adding a vendor is a privacy/cost decision (SEC-6). |
+| Real media | Replace sample content; upload to the `media` bucket. |
+
+## Environments
+| Env | Data source | Config |
+|---|---|---|
+| Dev | in-browser Postgres | `.env.development` (`VITE_DATA_SOURCE=local`) |
+| E2E | in-browser Postgres | `.env.e2e` |
+| Staging / Production | Supabase | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` set as **build-time** env in the host. Never set `VITE_DATA_SOURCE` there. |
+
+## Release steps
+1. `npm run check && npm run test:e2e` green; `npm run weight -w apps/web` within budget.
+2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted.
+3. Create the first staff user and insert the `admin` role (see `docs/api-and-database.md`).
+4. Build: `VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=… npm run build`. Deploy `apps/web/dist`.
+5. Smoke: `/health.json` returns `{"status":"ok"}`; `/en` shows catalogue rows; `/en/admin` requires sign-in; headers present (`curl -I`).
+6. Submit `/sitemap.xml` to search engines after the domain is live.
+
+## Rollback
+- Front end: redeploy the previous build artifact (keep the last 3 `dist` bundles). The service worker updates with `registerType: 'prompt'`.
+- Database: migrations are additive. To roll back, restore from backup (below) or write a reversing migration; never edit an applied migration.
+
+## Backups
+Enable Supabase daily backups / point-in-time recovery on the production project. Before each migration run `pg_dump` of `public` (owner action). Media bucket: enable bucket versioning or periodic export.
+
+## Health checks and monitoring
+Static `/health.json` for uptime monitors; Supabase dashboard for DB/API metrics and logs (provider-managed IP logs are the only request logs — see `docs/decisions.md`).
+
+## Operational runbook
+| Symptom | Check | Fix |
+|---|---|---|
+| Home shows error states | Supabase status; browser console for 401/permission errors | Verify env vars at build time; confirm RLS migrations applied |
+| "The data source is not configured" | Build lacked Supabase env | Rebuild with env set |
+| Admin says "no editor access" | `select * from user_roles` | insert role row |
+| Publish rejected | message from DB | add thumbnail + complete English translation |
+| Search returns nothing in a language | translations `status='complete'`? `search_text` populated? | complete translation (trigger refreshes `search_text`) |
+
+## Release checklist
+- [ ] Native-speaker review of all non-English UI and content (R-04)
+- [ ] Child-privacy legal review for target markets: COPPA, GDPR-K/UK AADC, India DPDP (R-05)
+- [ ] Sample content replaced or clearly kept as sample
+- [ ] Production Supabase configured, migrations applied, first admin created
+- [ ] Headers/CSP verified on the live host; TLS + HSTS
+- [ ] Backups enabled and a restore rehearsed
+- [ ] `docs/known-limitations.md` reviewed with the owner

@@ -1,0 +1,24 @@
+# Security, privacy and child safety
+
+## Controls implemented
+| ID | Control | Evidence |
+|---|---|---|
+| SEC-1 | RLS on every table; role helpers are `security definer` with fixed `search_path`; staff = `user_roles` | `tests/db/catalogue.test.ts` (anon/non-staff/editor/admin matrix) |
+| SEC-2 | No chat, comments, UGC upload, ads or third-party requests. Drawings stay on device (PNG download only) | e2e "no third-party requests", `Create.tsx` |
+| SEC-3 | External links only through a grown-up check + confirm dialog, `rel="noopener noreferrer"`, http(s) only | `ui/ParentGate.tsx` |
+| SEC-4 | Input validation in `content/admin.ts` + DB constraints (slug, age, URL scheme, lengths); `javascript:`/`data:` URLs rejected | `content.test.ts`, DB tests |
+| SEC-5 | CSP, frame denial, nosniff, referrer, permissions policy, HSTS in `public/_headers`; no secrets in source | `apps/web/public/_headers`; `.env.local` git-ignored |
+| SEC-6 | No analytics, no cookies beyond Supabase auth storage for grown-up accounts | code review |
+| SEC-7 | Parent gate: random localized arithmetic before settings/links | e2e J8 |
+
+## Data inventory
+Children: nothing server-side. Device only: content-language and max-age preferences, reading progress, completed games, playlist (`localStorage`, key prefix `wonderiva.`).
+Grown-up accounts (legacy, optional): email, password hash (Supabase), UI language, child nickname + age band. See `docs/decisions.md`.
+
+## Known gaps / owner decisions
+- A parent gate is a deterrent, not authentication.
+- CSP uses `style-src 'unsafe-inline'` (inline style attributes) and `'wasm-unsafe-eval'` only for the dev/e2e local database; production builds without `VITE_DATA_SOURCE=local` do not need wasm (tighten if desired).
+- No rate limiting or bot protection beyond Supabase defaults.
+- Legal review (COPPA/GDPR-K/DPDP) and a cookie/consent decision are outstanding (R-05).
+- `apps/web/.env.local` in this workspace contains a real Supabase project URL/key from the legacy project; it is git-ignored. Rotate if the repository is ever shared.
+- No critical/high issues known in implemented code; an independent security review is recommended before launch.

@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/fonts.css';
+@import './styles/wonderiva.css';
+
+body {
+  font-family: var(--font-parent);
+  color: var(--color-text);
+  background-color: var(--color-paper);
+}
+
+/* WONDERIVA pages sit on the night theme; legacy grown-up account pages keep the paper surface. */
+body:has(.wv-root) {
+  background-color: var(--wv-bg);
+}

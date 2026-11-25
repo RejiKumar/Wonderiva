@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
+  <path d="M54 140 L54 78 Q52 64 44 54 L58 58 L76 50 Q64 64 62 80 L62 140 Z" fill="var(--color-soil)" />
+  <ellipse cx="42" cy="54" rx="30" ry="24" fill="var(--color-neem)" />
+  <ellipse cx="78" cy="48" rx="32" ry="26" fill="var(--color-neem)" />
+  <ellipse cx="58" cy="32" rx="34" ry="24" fill="var(--color-neem)" opacity="0.88" />
+  <ellipse cx="34" cy="42" rx="18" ry="14" fill="var(--color-neem)" opacity="0.72" />
+  <ellipse cx="86" cy="36" rx="16" ry="12" fill="var(--color-neem)" opacity="0.72" />
+</svg>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /*/admin
+Disallow: /parent
+Sitemap: https://wonderiva.example/sitemap.xml

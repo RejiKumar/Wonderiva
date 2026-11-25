@@ -1,0 +1,50 @@
+schema: spec-driven
+
+context: |
+  PRODUCT: "Mannvaasam" — a calm, ad-free PWA for children aged 4-7.
+  - Parents sign up; children NEVER create accounts. Child profiles are local device state.
+  - Short animated "reels" (60-90s) about nature, traditional games, and old rhymes.
+    Each reel ends with an offline activity prompt (e.g. "now find 3 different leaves").
+  - Nostalgia for parents is the selling point. All content original or public domain.
+    NO copyrighted characters, songs, or clips. Every asset must carry a license record.
+  - FINITE daily set of reels (default 8, parent-configurable), then a
+    "time to go outside" screen. No endless scroll, no autoplay chains, no comments,
+    no ads, no notification nags.
+  - Purchases: child taps "Ask a grown-up" → item goes to parent wishlist → parent
+    approves and pays behind a parent gate. Child never sees a payment screen.
+    NO random reward boxes, coin currencies, countdown timers, or guilt messaging.
+  - Data minimisation: collect the minimum data needed. NEVER store payment details.
+
+  STACK (do not change without explicit user approval):
+  - React + TypeScript + Vite + Tailwind, PWA first (manifest + service worker)
+  - Supabase: auth, Postgres, storage
+  - Rive or Lottie for animation; Howler.js for audio
+  - i18n with react-i18next; first language: English (wire i18n from day one, single locale)
+  - Web payments (Razorpay or Stripe) later, parent-side only
+  - Capacitor wrapper only after product validation
+
+  CONVENTIONS:
+  - Specs are written BY CAPABILITY with behaviour and Given/When/Then scenarios,
+    never split by frontend/backend layer.
+  - Every requirement must have an acceptance criterion that can become an automated test.
+  - Layer-specific detail (DB tables, endpoints, component names, file paths) belongs
+    in design.md of the change, NOT in capability specs.
+  - App code lives under apps/. Content assets live under content/ (reels/, audio/,
+    licenses.md). Product decisions live in docs/decisions.md.
+  - Each change must be small enough to review in one sitting.
+  - Nothing gets coded until the user approves the proposal.
+  - When ambiguous, ask the user and list assumptions — never silently assume.
+
+rules:
+  proposal:
+    - Keep under 500 words; include a Non-goals section
+    - List assumptions explicitly if anything was ambiguous
+    - State which product rule (if any) the change enforces
+  design:
+    - Put layer-specific detail here (tables, endpoints, components, file layout)
+    - Reference the product rules that constrain technical choices
+    - Note chosen alternatives and why, briefly
+  tasks:
+    - Break into small verifiable tasks; each task ends with a runnable check
+      (lint, typecheck, or test)
+    - No task may modify a rule from the STACK list above without flagging it

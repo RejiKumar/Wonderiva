@@ -1,0 +1,233 @@
+{
+  "app": { "title": "WONDERIVA", "tagline": "奇妙的宇宙", "skip": "跳到正文" },
+  "nav": {
+    "home": "首页",
+    "stories": "故事",
+    "songs": "歌曲",
+    "games": "游戏",
+    "explore": "探索",
+    "create": "创作",
+    "memories": "回忆",
+    "search": "搜索",
+    "parents": "家长",
+    "main": "主导航",
+    "interfaceLanguage": "界面语言"
+  },
+  "common": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "error": "出错了。",
+    "back": "返回",
+    "viewAll": "查看全部",
+    "sample": "示例",
+    "ages": "{{min}}–{{max}}岁",
+    "minutes": "{{count}}分钟",
+    "fallback": "以{{lang}}显示——暂无您所选语言的版本。",
+    "close": "关闭",
+    "next": "下一个",
+    "previous": "上一个",
+    "stop": "停止",
+    "empty": "这里还什么都没有。"
+  },
+  "type": {
+    "story": "故事",
+    "song": "歌曲",
+    "video": "视频",
+    "game": "游戏",
+    "discovery": "发现",
+    "activity": "活动",
+    "memory": "回忆"
+  },
+  "home": {
+    "heroTitle": "走进奇妙的宇宙",
+    "heroText": "来自世界每个角落的故事、歌曲、游戏和发现。",
+    "heroCta": "开始探索",
+    "featuredStories": "精选故事",
+    "songs": "歌曲与音乐",
+    "games": "玩个游戏",
+    "world": "探索世界",
+    "cultures": "文化发现",
+    "memories": "童年回忆",
+    "create": "创作与想象",
+    "recommended": "为你推荐",
+    "recent": "最新添加"
+  },
+  "section": {
+    "story": {
+      "title": "故事",
+      "lead": "童话、动物故事和睡前故事，可以读也可以听。"
+    },
+    "song": { "title": "歌曲与音乐", "lead": "来自各地的摇篮曲、儿歌和民歌。" },
+    "game": { "title": "游戏", "lead": "锻炼记忆、数数和专注力的小游戏。" },
+    "discovery": {
+      "title": "探索与发现",
+      "lead": "国家、自然、太空、节日和传统。"
+    },
+    "activity": {
+      "title": "创作与想象",
+      "lead": "画画、涂色、做手工、编故事。"
+    },
+    "memory": {
+      "title": "童年回忆",
+      "lead": "传统游戏、玩具、上学的日子和爷爷奶奶的故事。"
+    }
+  },
+  "cat": {
+    "fairy-tales": "童话故事",
+    "animal-tales": "动物故事",
+    "bedtime-stories": "睡前故事",
+    "lullabies": "摇篮曲",
+    "rhymes": "儿歌与律动",
+    "folk-songs": "民歌",
+    "puzzle-games": "益智游戏",
+    "memory-games": "记忆与专注",
+    "countries": "国家",
+    "nature": "自然与动物",
+    "space-science": "太空与科学",
+    "festivals": "节日与传统",
+    "drawing": "画画与涂色",
+    "crafts": "手工与挑战",
+    "traditional-games": "传统游戏",
+    "toys-and-school": "玩具与校园",
+    "grandparents": "爷爷奶奶的故事"
+  },
+  "filters": {
+    "contentLanguage": "内容语言",
+    "anyLanguage": "任何语言",
+    "category": "分类",
+    "allCategories": "所有分类",
+    "age": "年龄",
+    "anyAge": "任何年龄",
+    "country": "国家",
+    "allCountries": "所有国家",
+    "sort": "排序",
+    "newest": "最新",
+    "featured": "精选优先",
+    "shortest": "最短",
+    "clear": "清除筛选",
+    "results": "找到{{count}}个"
+  },
+  "detail": {
+    "availableIn": "可用语言",
+    "origin": "来自",
+    "related": "你可能还喜欢",
+    "notFound": "没有找到。",
+    "loadError": "暂时无法加载。"
+  },
+  "story": {
+    "page": "第{{n}}页，共{{total}}页",
+    "listen": "朗读",
+    "stopListening": "停止朗读",
+    "noVoice": "此设备不支持朗读。",
+    "theEnd": "完",
+    "readAgain": "再读一遍",
+    "resume": "从第{{n}}页继续",
+    "start": "开始阅读"
+  },
+  "song": {
+    "lyrics": "歌词",
+    "repeat": "循环",
+    "play": "播放歌曲",
+    "stop": "停止播放",
+    "addPlaylist": "加入我的歌单",
+    "removePlaylist": "从歌单移除",
+    "playlist": "我的歌单",
+    "playlistEmpty": "歌单是空的。添加你喜欢的歌曲吧。",
+    "playAll": "全部播放",
+    "nowPlaying": "正在播放"
+  },
+  "game": {
+    "instructions": "玩法",
+    "start": "开始",
+    "playAgain": "再玩一次",
+    "won": "你做到了！",
+    "moves": "步数：{{count}}",
+    "round": "第{{n}}轮，共{{total}}轮",
+    "watch": "仔细看…",
+    "yourTurn": "轮到你了！",
+    "howMany": "你能数出多少个？",
+    "correct": "答对了！",
+    "tryAgain": "差一点——再试一次",
+    "completed": "已完成",
+    "card": "卡片",
+    "faceDown": "背面朝上",
+    "matched": "已配对"
+  },
+  "explore": {
+    "countries": "世界各国",
+    "countriesLead": "选一个国家，看看那里的孩子喜欢什么。",
+    "fromCountry": "来自{{country}}",
+    "none": "这个国家还没有内容。",
+    "facts": "你知道吗？"
+  },
+  "create": {
+    "pickColour": "选择颜色",
+    "brush": "画笔大小",
+    "clear": "清除",
+    "undo": "撤销",
+    "download": "保存图画",
+    "saved": "图画已保存到你的设备。",
+    "onDevice": "你的图画只保存在这台设备上。",
+    "steps": "步骤",
+    "spin": "给我一个点子",
+    "who": "谁",
+    "where": "在哪里",
+    "what": "发生了什么",
+    "canvas": "画板",
+    "colourArea": "涂色页",
+    "red": "红色",
+    "yellow": "黄色",
+    "green": "绿色",
+    "blue": "蓝色",
+    "purple": "紫色",
+    "black": "黑色"
+  },
+  "search": {
+    "title": "搜索",
+    "placeholder": "搜索故事、歌曲、游戏…",
+    "go": "搜索",
+    "resultsFor": "“{{q}}”的结果",
+    "empty": "没有找到“{{q}}”。试试其他词，或清除筛选。",
+    "error": "搜索暂时无法使用。",
+    "try": "试试搜索",
+    "hint": "你可以用任何语言搜索。"
+  },
+  "parents": {
+    "title": "给家长和监护人",
+    "intro": "WONDERIVA 的设计目标是平静、安全、尊重孩子。",
+    "safetyTitle": "安全",
+    "safety1": "没有广告、聊天、评论，也不让孩子上传内容。",
+    "safety2": "每个内容都标明适合的年龄范围。",
+    "safety3": "跳转到外部网站的链接一律需要成人验证。",
+    "privacyTitle": "隐私",
+    "privacy1": "孩子不需要创建账号，也不提供个人信息。",
+    "privacy2": "进度、歌单和图画只保存在这台设备上。",
+    "privacy3": "我们不使用广告或跟踪类 Cookie。",
+    "howTitle": "使用说明",
+    "how1": "界面语言和内容语言可以分别选择。",
+    "how2": "缺少翻译时，会显示最接近的可用语言。",
+    "how3": "示例内容会明确标注。",
+    "gateTitle": "仅限成人",
+    "gateQuestion": "{{a}} + {{b}} 等于多少？",
+    "gateAnswer": "你的答案",
+    "gateSubmit": "继续",
+    "gateWrong": "不对，请再试一次。",
+    "settingsTitle": "此设备的设置",
+    "maxAge": "隐藏高于此年龄的内容",
+    "noLimit": "不限",
+    "contentLang": "首选内容语言",
+    "account": "打开家长账号",
+    "accountLead": "登录后可管理孩子的资料。"
+  },
+  "external": {
+    "title": "即将离开 WONDERIVA",
+    "body": "此链接会前往其他网站。继续之前请先询问大人。",
+    "open": "打开链接",
+    "cancel": "留在这里"
+  },
+  "footer": {
+    "made": "献给世界各地充满好奇的孩子。",
+    "sample": "仅用于演示的示例内容。"
+  },
+  "notFound": { "title": "页面未找到", "message": "我们回首页吧。" }
+}

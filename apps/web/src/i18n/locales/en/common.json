@@ -1,0 +1,349 @@
+{
+  "app": {
+    "title": "WONDERIVA",
+    "tagline": "A Universe of Wonder",
+    "skip": "Skip to content"
+  },
+  "nav": {
+    "home": "Home",
+    "stories": "Stories",
+    "songs": "Songs",
+    "games": "Games",
+    "explore": "Explore",
+    "create": "Create",
+    "memories": "Memories",
+    "search": "Search",
+    "parents": "Parents",
+    "main": "Main navigation",
+    "interfaceLanguage": "Interface language",
+    "parentArea": "Grown-up area",
+    "backToChild": "Back"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "error": "Something went wrong.",
+    "back": "Back",
+    "viewAll": "See all",
+    "sample": "Sample",
+    "ages": "Ages {{min}}–{{max}}",
+    "minutes": "{{count}} min",
+    "fallback": "Shown in {{lang}} — not available in your language yet.",
+    "close": "Close",
+    "next": "Next",
+    "previous": "Previous",
+    "stop": "Stop",
+    "empty": "Nothing here yet.",
+    "unconfigured": "The data source is not configured. See docs/setup.md."
+  },
+  "type": {
+    "story": "Story",
+    "song": "Song",
+    "video": "Video",
+    "game": "Game",
+    "discovery": "Discovery",
+    "activity": "Activity",
+    "memory": "Memory"
+  },
+  "home": {
+    "heroTitle": "Step into a universe of wonder",
+    "heroText": "Stories, songs, games and discoveries from every corner of the world.",
+    "heroCta": "Start exploring",
+    "featuredStories": "Featured stories",
+    "songs": "Songs and music",
+    "games": "Play a game",
+    "world": "Explore the world",
+    "cultures": "Cultural discoveries",
+    "memories": "Childhood memories",
+    "create": "Create and imagine",
+    "recommended": "Recommended for you",
+    "recent": "Recently added"
+  },
+  "section": {
+    "story": {
+      "title": "Stories and tales",
+      "lead": "Fairy tales, animal tales and bedtime stories to read or listen to."
+    },
+    "song": {
+      "title": "Songs and music",
+      "lead": "Lullabies, rhymes and folk songs from many places."
+    },
+    "game": {
+      "title": "Games and play",
+      "lead": "Little games that train memory, counting and focus."
+    },
+    "discovery": {
+      "title": "Explore and discover",
+      "lead": "Countries, nature, space, festivals and traditions."
+    },
+    "activity": {
+      "title": "Create and imagine",
+      "lead": "Draw, colour, craft and invent stories."
+    },
+    "memory": {
+      "title": "Childhood memories",
+      "lead": "Traditional games, toys, school days and grandparents' stories."
+    }
+  },
+  "cat": {
+    "fairy-tales": "Fairy tales",
+    "animal-tales": "Animal tales",
+    "bedtime-stories": "Bedtime stories",
+    "lullabies": "Lullabies",
+    "rhymes": "Rhymes and action songs",
+    "folk-songs": "Folk songs",
+    "puzzle-games": "Puzzles",
+    "memory-games": "Memory and focus",
+    "countries": "Countries",
+    "nature": "Nature and animals",
+    "space-science": "Space and science",
+    "festivals": "Festivals and traditions",
+    "drawing": "Draw and colour",
+    "crafts": "Crafts and challenges",
+    "traditional-games": "Traditional games",
+    "toys-and-school": "Toys and school days",
+    "grandparents": "Grandparents' stories"
+  },
+  "filters": {
+    "contentLanguage": "Content language",
+    "anyLanguage": "Any language",
+    "category": "Category",
+    "allCategories": "All categories",
+    "age": "Age",
+    "anyAge": "Any age",
+    "country": "Country",
+    "allCountries": "All countries",
+    "sort": "Sort by",
+    "newest": "Newest",
+    "featured": "Featured first",
+    "shortest": "Shortest",
+    "clear": "Clear filters",
+    "results": "{{count}} found"
+  },
+  "detail": {
+    "availableIn": "Available in",
+    "origin": "From",
+    "related": "You might also like",
+    "notFound": "We could not find that.",
+    "loadError": "We could not load this right now."
+  },
+  "story": {
+    "page": "Page {{n}} of {{total}}",
+    "listen": "Read aloud",
+    "stopListening": "Stop reading aloud",
+    "noVoice": "Read-aloud is not available on this device.",
+    "theEnd": "The end",
+    "readAgain": "Read again",
+    "resume": "Continue from page {{n}}",
+    "start": "Start reading"
+  },
+  "song": {
+    "lyrics": "Lyrics",
+    "repeat": "Repeat",
+    "play": "Play song",
+    "stop": "Stop song",
+    "addPlaylist": "Add to my playlist",
+    "removePlaylist": "Remove from playlist",
+    "playlist": "My playlist",
+    "playlistEmpty": "Your playlist is empty. Add songs you love.",
+    "playAll": "Play all",
+    "nowPlaying": "Playing"
+  },
+  "game": {
+    "instructions": "How to play",
+    "start": "Start",
+    "playAgain": "Play again",
+    "won": "You did it!",
+    "moves": "Moves: {{count}}",
+    "round": "Round {{n}} of {{total}}",
+    "watch": "Watch carefully…",
+    "yourTurn": "Your turn!",
+    "howMany": "How many can you count?",
+    "correct": "Correct!",
+    "tryAgain": "Not quite — try again",
+    "completed": "Completed",
+    "card": "Card",
+    "faceDown": "face down",
+    "matched": "matched"
+  },
+  "explore": {
+    "countries": "Countries of the world",
+    "countriesLead": "Pick a country to see what children there love.",
+    "fromCountry": "From {{country}}",
+    "none": "No content from this country yet.",
+    "facts": "Did you know?"
+  },
+  "create": {
+    "pickColour": "Pick a colour",
+    "brush": "Brush size",
+    "clear": "Clear",
+    "undo": "Undo",
+    "download": "Save picture",
+    "saved": "Picture saved to your device.",
+    "onDevice": "Your picture stays on this device.",
+    "steps": "Steps",
+    "spin": "Give me an idea",
+    "who": "Who",
+    "where": "Where",
+    "what": "What happens",
+    "canvas": "Drawing board",
+    "colourArea": "Colouring page",
+    "red": "Red",
+    "yellow": "Yellow",
+    "green": "Green",
+    "blue": "Blue",
+    "purple": "Purple",
+    "black": "Black"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search stories, songs, games…",
+    "go": "Search",
+    "resultsFor": "Results for “{{q}}”",
+    "empty": "No results for “{{q}}”. Try another word or clear the filters.",
+    "error": "Search is not working right now.",
+    "try": "Try searching for",
+    "hint": "You can search in any language."
+  },
+  "parents": {
+    "title": "For parents and guardians",
+    "intro": "WONDERIVA is built to be calm, safe and respectful of children.",
+    "safetyTitle": "Safety",
+    "safety1": "No ads, no chat, no comments and no uploads by children.",
+    "safety2": "Every item shows an age range so you can choose what suits your child.",
+    "safety3": "Links that leave WONDERIVA are always behind a grown-up check.",
+    "privacyTitle": "Privacy",
+    "privacy1": "Children never create accounts or give personal details.",
+    "privacy2": "Progress, playlists and drawings stay on this device.",
+    "privacy3": "We do not use advertising or tracking cookies.",
+    "howTitle": "How it works",
+    "how1": "Choose the interface language and the content language separately.",
+    "how2": "Content can exist in many languages. Where a translation is missing we show the closest available one.",
+    "how3": "Sample content is marked and will be replaced by reviewed content.",
+    "gateTitle": "Grown-ups only",
+    "gateQuestion": "What is {{a}} + {{b}}?",
+    "gateAnswer": "Your answer",
+    "gateSubmit": "Continue",
+    "gateWrong": "That is not right. Please try again.",
+    "settingsTitle": "Settings on this device",
+    "maxAge": "Hide content above age",
+    "noLimit": "No limit",
+    "contentLang": "Preferred content language",
+    "account": "Open grown-up account",
+    "accountLead": "Sign in to manage child profiles or delete your account."
+  },
+  "external": {
+    "title": "Leaving WONDERIVA",
+    "body": "This link goes to another website. Ask a grown-up before continuing.",
+    "open": "Open link",
+    "cancel": "Stay here"
+  },
+  "footer": {
+    "made": "Made for curious children everywhere.",
+    "sample": "Sample content for demonstration."
+  },
+  "childHome": {
+    "tagline": "Watch a little, then go play outside.",
+    "sceneLabel": "Village scene",
+    "needParent": "Ask a grown-up to sign in to pick a profile.",
+    "chooseProfile": "Who's watching?",
+    "loading": "Getting things ready...",
+    "profilesUnavailable": "Profiles are unavailable right now. Try again in a moment.",
+    "noProfiles": "No profiles yet. Ask a grown-up to add one."
+  },
+  "parentArea": {
+    "title": "Grown-up area",
+    "profiles": "Child profiles",
+    "addProfile": "Add a profile",
+    "nickname": "Nickname",
+    "ageRange": "Age",
+    "age45": "4-5",
+    "age67": "6-7",
+    "create": "Add profile",
+    "delete": "Delete",
+    "confirmDelete": "Remove this profile?",
+    "cancel": "Cancel",
+    "confirm": "Remove",
+    "none": "No profiles yet.",
+    "loading": "Loading profiles...",
+    "profilesError": "Could not load profiles. Try again in a moment.",
+    "createError": "Could not add the profile. Try again.",
+    "signOut": "Sign out",
+    "language": "Language"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "passwordRule": "Password must be at least 8 characters.",
+    "newHere": "New here? Create an account",
+    "haveAccount": "Already have an account? Sign in",
+    "checkEmail": "Almost there! Check your email for a confirmation link, then sign in.",
+    "loading": "One moment...",
+    "genericError": "Something went wrong. Please try again."
+  },
+  "account": {
+    "title": "Danger zone",
+    "deletePrompt": "Deleting removes every profile and your account. Type DELETE to confirm.",
+    "typeDelete": "Type DELETE",
+    "deleteButton": "Delete my account",
+    "error": "Could not delete the account. Please try again."
+  },
+  "language": {
+    "english": "English"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "Let's head back home."
+  },
+  "admin": {
+    "title": "Content studio",
+    "signInNeeded": "Staff sign-in required.",
+    "noAccess": "Your account does not have editor access.",
+    "new": "New item",
+    "slug": "Slug (lowercase-with-dashes)",
+    "type": "Type",
+    "language": "Original language",
+    "ageMin": "Minimum age",
+    "ageMax": "Maximum age",
+    "thumbnail": "Thumbnail URL",
+    "category": "Category",
+    "country": "Country",
+    "create": "Create draft",
+    "filterStatus": "Status",
+    "all": "All",
+    "search": "Search content",
+    "status": {
+      "draft": "Draft",
+      "review": "In review",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "moveTo": "Move to {{status}}",
+    "featured": "Featured",
+    "edit": "Edit",
+    "translations": "Translations",
+    "title_": "Title",
+    "description": "Description",
+    "body": "Body (JSON)",
+    "translationStatus": "Translation status",
+    "tStatus": {
+      "draft": "Draft",
+      "review": "In review",
+      "complete": "Complete"
+    },
+    "saveTranslation": "Save translation",
+    "media": "Media assets",
+    "mediaKind": "Kind",
+    "mediaUrl": "URL",
+    "mediaLanguage": "Language",
+    "addMedia": "Add media",
+    "remove": "Remove",
+    "saved": "Saved.",
+    "invalid": "Please fix the highlighted fields.",
+    "missing": "Missing: {{langs}}",
+    "complete": "All languages complete",
+    "list": "All content"
+  }
+}

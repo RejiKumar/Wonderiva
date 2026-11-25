@@ -1,0 +1,28 @@
+# Project Status (checkpoint)
+Updated: 2026-11-25
+
+## Completed and verified (automated)
+- Phase 0–1 specs; DB schema/RLS/workflow/search (19 DB tests); 9-language UI incl. RTL; home + 6 content modules + search + parents + CMS; PWA/SEO helpers; deploy docs.
+- Gates: `tsc` clean, ESLint 0 errors, token gate pass, 227 unit/component tests, 19 DB tests, Playwright e2e (journeys J1–J12, axe on 12 page states, responsive 360/768/1280, reduced motion, no third-party requests, PWA/offline shell), first-load 241.5 KB / 256 KB gzip.
+
+## Not done / blocked (see docs/known-limitations.md)
+- Remote Supabase never touched (owner decision) → live-project integration, storage bucket, real auth for CMS untested. **B**
+- No real media, human-reviewed translations, logo artwork. **B (owner/content)**
+- Prerender/SSR for SEO (needs approval, ADR-005). Legal child-privacy review (R-05).
+- Legacy Mannvaasam files still on disk (D-007) — awaiting owner OK to delete.
+
+## Pending owner decisions
+1. Delete legacy Mannvaasam files (village scene, ChildHome, scene art/tests)?
+2. Hosting target, domain, Supabase production plan (costs).
+3. Source for real media and native-speaker translation review.
+4. Approve prerender/SSR as a major architectural change?
+
+## Next actions
+Provision staging Supabase → apply migrations → run integration smoke; replace sample content; native review; legal review; then deployment per docs/deployment.md.
+
+## Pre-production audit log
+### M0 (2026-11-25) — audit, read-only
+Findings: F-1 legacy `/parent` account stores child nickname+age band server-side (allowed by constitution §3, but routed code is English-only, unaudited for a11y/i18n); F-2 legacy Mannvaasam scene/ChildHome still on disk, unrouted, not imported by live routes (needs owner OK to delete); F-3 `zod` high advisory; F-4 no git commits (no recovery point); F-5 `dev-server.log` untracked/unignored; F-6 CMS gate relies on `user_roles` RLS only — untested against a real Supabase; F-7 `.env.local` holds a real remote key (git-ignored).
+Verified: production build contains no PGlite/local data source.
+### M1 (partial)
+Done: F-3 (`npm audit fix`; 4 moderate remain, all build-time via workbox/glob), F-5 (.gitignore). Gates re-run green: tsc, 227 unit, build, weight 241.6 KB/256 KB.

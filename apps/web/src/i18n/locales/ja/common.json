@@ -1,0 +1,246 @@
+{
+  "app": {
+    "title": "WONDERIVA",
+    "tagline": "ふしぎがいっぱいの宇宙",
+    "skip": "本文へスキップ"
+  },
+  "nav": {
+    "home": "ホーム",
+    "stories": "おはなし",
+    "songs": "うた",
+    "games": "ゲーム",
+    "explore": "たんけん",
+    "create": "つくる",
+    "memories": "思い出",
+    "search": "さがす",
+    "parents": "保護者の方へ",
+    "main": "メインナビゲーション",
+    "interfaceLanguage": "表示言語"
+  },
+  "common": {
+    "loading": "読み込み中…",
+    "retry": "もう一度",
+    "error": "問題が起きました。",
+    "back": "もどる",
+    "viewAll": "すべて見る",
+    "sample": "サンプル",
+    "ages": "{{min}}〜{{max}}歳",
+    "minutes": "{{count}}分",
+    "fallback": "{{lang}}で表示中 — あなたの言語ではまだ見られません。",
+    "close": "閉じる",
+    "next": "つぎへ",
+    "previous": "まえへ",
+    "stop": "とめる",
+    "empty": "まだ何もありません。"
+  },
+  "type": {
+    "story": "おはなし",
+    "song": "うた",
+    "video": "どうが",
+    "game": "ゲーム",
+    "discovery": "はっけん",
+    "activity": "あそび",
+    "memory": "思い出"
+  },
+  "home": {
+    "heroTitle": "ふしぎがいっぱいの宇宙へ",
+    "heroText": "世界じゅうのおはなし、うた、ゲーム、はっけん。",
+    "heroCta": "たんけんをはじめる",
+    "featuredStories": "おすすめのおはなし",
+    "songs": "うたと音楽",
+    "games": "ゲームであそぶ",
+    "world": "世界をたんけん",
+    "cultures": "文化のはっけん",
+    "memories": "子どものころの思い出",
+    "create": "つくってそうぞう",
+    "recommended": "あなたへのおすすめ",
+    "recent": "あたらしく追加"
+  },
+  "section": {
+    "story": {
+      "title": "おはなし",
+      "lead": "読んだり聞いたりできる昔話、どうぶつの話、ねる前のおはなし。"
+    },
+    "song": {
+      "title": "うたと音楽",
+      "lead": "いろいろな国の子守うた、わらべうた、民謡。"
+    },
+    "game": {
+      "title": "ゲーム",
+      "lead": "きおく、かぞえる、しゅうちゅうの小さなゲーム。"
+    },
+    "discovery": {
+      "title": "たんけん・はっけん",
+      "lead": "国、自然、宇宙、お祭り、伝統。"
+    },
+    "activity": {
+      "title": "つくってそうぞう",
+      "lead": "絵をかく、ぬる、工作する、お話を作る。"
+    },
+    "memory": {
+      "title": "子どものころの思い出",
+      "lead": "昔のあそび、おもちゃ、学校の日々、おじいちゃんおばあちゃんの話。"
+    }
+  },
+  "cat": {
+    "fairy-tales": "昔話",
+    "animal-tales": "どうぶつのおはなし",
+    "bedtime-stories": "ねる前のおはなし",
+    "lullabies": "子守うた",
+    "rhymes": "わらべうた・手あそびうた",
+    "folk-songs": "民謡",
+    "puzzle-games": "パズル",
+    "memory-games": "きおくとしゅうちゅう",
+    "countries": "国",
+    "nature": "自然といきもの",
+    "space-science": "宇宙と科学",
+    "festivals": "お祭りと伝統",
+    "drawing": "絵とぬりえ",
+    "crafts": "工作とチャレンジ",
+    "traditional-games": "昔のあそび",
+    "toys-and-school": "おもちゃと学校",
+    "grandparents": "おじいちゃん・おばあちゃんの話"
+  },
+  "filters": {
+    "contentLanguage": "コンテンツの言語",
+    "anyLanguage": "すべての言語",
+    "category": "カテゴリー",
+    "allCategories": "すべてのカテゴリー",
+    "age": "年齢",
+    "anyAge": "すべての年齢",
+    "country": "国",
+    "allCountries": "すべての国",
+    "sort": "ならびかえ",
+    "newest": "新しい順",
+    "featured": "おすすめ順",
+    "shortest": "みじかい順",
+    "clear": "絞りこみを消す",
+    "results": "{{count}}件"
+  },
+  "detail": {
+    "availableIn": "見られる言語",
+    "origin": "うまれた国",
+    "related": "こちらもどうぞ",
+    "notFound": "見つかりませんでした。",
+    "loadError": "今は読み込めません。"
+  },
+  "story": {
+    "page": "{{total}}ページ中 {{n}}ページ",
+    "listen": "読み上げ",
+    "stopListening": "読み上げをとめる",
+    "noVoice": "この端末では読み上げが使えません。",
+    "theEnd": "おしまい",
+    "readAgain": "もう一度読む",
+    "resume": "{{n}}ページからつづける",
+    "start": "読みはじめる"
+  },
+  "song": {
+    "lyrics": "歌詞",
+    "repeat": "くりかえし",
+    "play": "再生する",
+    "stop": "とめる",
+    "addPlaylist": "マイリストに入れる",
+    "removePlaylist": "マイリストから外す",
+    "playlist": "マイリスト",
+    "playlistEmpty": "マイリストは空です。すきな歌を入れよう。",
+    "playAll": "すべて再生",
+    "nowPlaying": "再生中"
+  },
+  "game": {
+    "instructions": "あそびかた",
+    "start": "スタート",
+    "playAgain": "もう一度あそぶ",
+    "won": "やったね！",
+    "moves": "手数: {{count}}",
+    "round": "{{total}}回中 {{n}}回め",
+    "watch": "よく見てね…",
+    "yourTurn": "あなたの番！",
+    "howMany": "いくつあるかな？",
+    "correct": "せいかい！",
+    "tryAgain": "おしい！もう一度",
+    "completed": "クリア",
+    "card": "カード",
+    "faceDown": "うら向き",
+    "matched": "そろった"
+  },
+  "explore": {
+    "countries": "世界の国々",
+    "countriesLead": "国をえらんで、その国の子どもたちが好きなものを見よう。",
+    "fromCountry": "{{country}}から",
+    "none": "この国のコンテンツはまだありません。",
+    "facts": "知ってた？"
+  },
+  "create": {
+    "pickColour": "色をえらぶ",
+    "brush": "ブラシの太さ",
+    "clear": "ぜんぶ消す",
+    "undo": "もどす",
+    "download": "絵を保存",
+    "saved": "絵を端末に保存しました。",
+    "onDevice": "絵はこの端末の中だけに残ります。",
+    "steps": "手順",
+    "spin": "アイデアをちょうだい",
+    "who": "だれが",
+    "where": "どこで",
+    "what": "なにが起こる",
+    "canvas": "お絵かきボード",
+    "colourArea": "ぬりえのページ",
+    "red": "赤",
+    "yellow": "黄",
+    "green": "緑",
+    "blue": "青",
+    "purple": "むらさき",
+    "black": "黒"
+  },
+  "search": {
+    "title": "さがす",
+    "placeholder": "おはなし、うた、ゲームをさがす…",
+    "go": "さがす",
+    "resultsFor": "「{{q}}」の結果",
+    "empty": "「{{q}}」の結果はありません。ほかの言葉を試すか、絞りこみを消してください。",
+    "error": "今は検索できません。",
+    "try": "こんな言葉でさがしてみよう",
+    "hint": "どの言語でも検索できます。"
+  },
+  "parents": {
+    "title": "保護者の方へ",
+    "intro": "WONDERIVAは、おだやかで安全、子どもを大切にする場所として作られています。",
+    "safetyTitle": "安全",
+    "safety1": "広告、チャット、コメント、子どもによる投稿はありません。",
+    "safety2": "すべてのコンテンツに対象年齢が表示されます。",
+    "safety3": "外部サイトへのリンクは、必ず大人の確認が必要です。",
+    "privacyTitle": "プライバシー",
+    "privacy1": "子どもはアカウントを作らず、個人情報も入力しません。",
+    "privacy2": "進みぐあい、マイリスト、絵はこの端末の中だけに保存されます。",
+    "privacy3": "広告用・追跡用のCookieは使いません。",
+    "howTitle": "しくみ",
+    "how1": "表示言語とコンテンツの言語は別々にえらべます。",
+    "how2": "翻訳がないときは、いちばん近い言語で表示します。",
+    "how3": "サンプルコンテンツには印がついています。",
+    "gateTitle": "大人の方のみ",
+    "gateQuestion": "{{a}} + {{b}} は？",
+    "gateAnswer": "答え",
+    "gateSubmit": "つづける",
+    "gateWrong": "ちがいます。もう一度どうぞ。",
+    "settingsTitle": "この端末の設定",
+    "maxAge": "この年齢より上の内容をかくす",
+    "noLimit": "制限なし",
+    "contentLang": "コンテンツの優先言語",
+    "account": "保護者アカウントを開く",
+    "accountLead": "サインインして子どものプロフィールを管理します。"
+  },
+  "external": {
+    "title": "WONDERIVAを離れます",
+    "body": "このリンクは別のウェブサイトに移動します。進む前に大人の人に聞いてください。",
+    "open": "リンクを開く",
+    "cancel": "ここにいる"
+  },
+  "footer": {
+    "made": "世界じゅうの好奇心いっぱいの子どもたちへ。",
+    "sample": "デモ用のサンプルコンテンツです。"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "message": "ホームにもどろう。"
+  }
+}

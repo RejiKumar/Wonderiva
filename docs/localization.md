@@ -1,0 +1,26 @@
+# Localization guide
+
+## Independent axes (I18N-2)
+| Axis | Where it lives | Changed by |
+|---|---|---|
+| Interface language | URL prefix `/:ui` | header selector |
+| Content language preference | device pref `contentLang` (localStorage `wonderiva.prefs`) | filter bar, "available in" buttons, parent settings |
+| Audio / subtitle language | `media_assets.language` | per-asset |
+| Country / cultural origin | `content_items.country_code`, `culture_id` | CMS |
+| User region | not collected | — |
+
+Switching the interface language **never** changes the content-language preference (tested in `App.test.tsx` and e2e J1).
+
+## Fallback (I18N-5)
+`localize(item, [contentLang?, ui])` → requested → base → `en` → original → first complete. The detail page shows a note when the shown language differs from the first preference. Only `complete` translations are public.
+
+## Availability (I18N-6)
+Tracked per item per language in `content_translations.status`. The CMS shows "Missing: …" per item.
+
+## Fonts and direction (I18N-3/4)
+`html[lang][dir]` and `--font-ui` are set by `loadLanguage()`. Stacks use Noto families with system fallbacks (no font download for non-Latin scripts; an installed Noto/OS font is used). Layout uses logical CSS properties (`inline-start`, `padding-inline`, …). Arabic is the RTL language.
+
+## Translation workflow
+1. UI strings: `apps/web/src/i18n/locales/<code>/common.json`; parity/placeholder tests fail on missing keys.
+2. Content: CMS → translation editor → status draft → review → complete.
+3. **All non-English strings and sample translations shipped now are draft-quality and need native-speaker review before launch** (risk R-04). Legacy grown-up account screens and the staff CMS are English-only and fall back to English.

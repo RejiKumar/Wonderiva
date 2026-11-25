@@ -1,0 +1,158 @@
+/* Design tokens — single source of truth (design.md D1).
+   This is the only file in src/ allowed to contain colour literals. */
+
+:root {
+  /* colour — named palette (source of truth, spec: approved palette values) */
+  --color-sky: #cfe8e4;
+  --color-neem: #4f8f3a;
+  --color-soil: #4a3224;
+  --color-turmeric: #f2b632;
+  --color-hibiscus: #d94f7a;
+  --color-slate: #2b3a47;
+
+  /* semantic surfaces/text (pairs chosen for AA — see design contrast table) */
+  --color-paper: #fbf8f3; /* parent surfaces */
+  --color-surface: var(--color-sky); /* child surfaces */
+  --color-text: var(--color-slate); /* body on light */
+  --color-text-warm: var(--color-soil); /* child headings on sky */
+  --color-on-dark: #ffffff; /* labels on soil/slate fills */
+  --color-danger: color-mix(
+    in srgb,
+    var(--color-hibiscus) 50%,
+    var(--color-soil)
+  ); /* white label ≈6.9:1 */
+  --color-hairline: color-mix(
+    in srgb,
+    var(--color-slate) 28%,
+    transparent
+  ); /* panel borders */
+
+  /* fluid type scale (clamp: min → fluid → max) */
+  --font-child: 'Baloo Thambi 2', 'Noto Sans Tamil', sans-serif;
+  --font-parent: 'Hind Madurai', 'Noto Sans Tamil', sans-serif;
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.3vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.5vw, 1.375rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 1vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 2vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 1.7rem + 3vw, 3.5rem);
+
+  /* spacing — 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* radius — deliberately not one shape for everything */
+  --radius-sm: 6px; /* parent controls, plain UI */
+  --radius-md: 14px; /* parent panels */
+  --radius-organic: 58% 42% 55% 45% / 45% 55% 45% 55%; /* child tags/tiles */
+  --radius-round: 999px;
+
+  /* elevation — exactly two (spec: ≤2 distinct shadows) */
+  --shadow-1: 0 2px 10px rgb(43 58 71 / 0.14); /* floating child elements */
+  --shadow-2: 0 1px 3px rgb(43 58 71 / 0.1); /* parent panels */
+
+  /* focus — per-surface so the ring always contrasts (WCAG 2.4.11) */
+  --focus-ring-color: var(--color-slate);
+  --focus-ring: 3px solid var(--focus-ring-color);
+  --focus-offset: 2px;
+
+  /* scene motion — rain travel in SVG user units (design D6) */
+  --rain-fall-distance: 70px;
+}
+
+[data-surface='dark'] {
+  --focus-ring-color: var(--color-sky); /* soil/slate fills */
+}
+
+/* Typography application (design D3): screens opt into a family, components inherit */
+.font-child {
+  font-family: var(--font-child);
+}
+
+.font-parent {
+  font-family: var(--font-parent);
+}
+
+/* Visible keyboard focus everywhere (spec: visible keyboard focus).
+   Ring colour inherits page context; dark containers opt in via data-surface. */
+:where(button, a, input, select, textarea, [role='button']):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Scene lighting by data-time bucket (design D5) — palette-derived only */
+:root,
+[data-time='day'] {
+  --scene-sky: var(--color-sky);
+  --scene-light: var(--color-on-dark);
+  --scene-ground: var(--color-neem);
+}
+
+[data-time='morning'] {
+  --scene-sky: color-mix(in srgb, var(--color-sky) 78%, var(--color-turmeric));
+  --scene-light: var(--color-turmeric);
+  --scene-ground: color-mix(
+    in srgb,
+    var(--color-neem) 85%,
+    var(--color-turmeric)
+  );
+}
+
+[data-time='evening'] {
+  --scene-sky: color-mix(in srgb, var(--color-sky) 62%, var(--color-hibiscus));
+  --scene-light: var(--color-hibiscus);
+  --scene-ground: color-mix(in srgb, var(--color-neem) 70%, var(--color-soil));
+}
+
+[data-time='night'] {
+  --scene-sky: color-mix(in srgb, var(--color-slate) 72%, var(--color-sky));
+  --scene-light: var(--color-sky);
+  --scene-ground: color-mix(in srgb, var(--color-soil) 80%, var(--color-neem));
+}
+
+/* Global reduced motion: state changes stay instant, decorative motion stops.
+   Scene-specific suppression lives with the scene (design D6). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ───────── WONDERIVA theme (spec 03-design) ───────── */
+:root {
+  --wv-bg: #120f33;
+  --wv-bg-2: #1c1654;
+  --wv-surface: #221b63;
+  --wv-surface-2: #2e2682;
+  --wv-text: #f6f4ff;
+  --wv-muted: #cfcaff;
+  --wv-violet: #7a5cff;
+  --wv-aurora: #2de2c8;
+  --wv-sun: #ffc83d;
+  --wv-coral: #ff7a9a;
+  --wv-ink: #17123f;
+  --wv-line: #4a40a8;
+  --wv-danger: #ffb3c1;
+  --wv-ok: #8ff0a4;
+
+  --font-ui: 'Baloo Thambi 2', system-ui, sans-serif;
+  --hairline: 1px;
+  --wv-focus: 3px solid var(--wv-sun);
+  --wv-card-w: 15rem;
+  --wv-glow: 0 0 2.5rem rgb(122 92 255 / 0.45);
+  --wv-scrim: rgb(10 8 40 / 0.7);
+}
