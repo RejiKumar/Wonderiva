@@ -212,7 +212,7 @@ export default function ParentArea() {
               {AGE_RANGES.map((range) => (
                 <label
                   key={range}
-                  className="mr-4 inline-flex min-h-[var(--hit-min-parent)] min-w-[var(--hit-min-parent)] items-center gap-2"
+                  className="me-4 inline-flex min-h-[var(--hit-min-parent)] min-w-[var(--hit-min-parent)] items-center gap-2"
                 >
                   <input
                     type="radio"

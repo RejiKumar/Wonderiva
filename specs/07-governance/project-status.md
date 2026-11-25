@@ -34,3 +34,7 @@ Done: F-3 (`npm audit fix`; 4 moderate remain, all build-time via workbox/glob),
 - Grown-up account localized (9 languages, RTL verified); fixed /parent ignoring browser language.
 - Test fix: J5 no longer depends on result order (seed ids random).
 - Gates: tsc clean, lint 0 errors, 173 unit, 34 DB, e2e 112 (J5 fixed after run).
+
+### M4–M8 local work (2026-11-25) — see docs/verification-report.md and progress-log.md
+- Done: responsive/RTL/Tamil audits (no overflow, 44 px targets), content `lang`/`dir` fix, signed-in grown-up area verified in ar/ta (physical `mr-4` → `me-4`), keyboard tests, Firefox + WebKit runs, slow-network measurement, translation review sheets (2,456 rows, none approved), content/legal readiness pack, ADR-006 (proposed), staging checklist + smoke script, CI installs Firefox/WebKit.
+- Blocked/external: hosted Supabase verification, native translation review, media licensing, legal review, real-domain sitemap, prerender approval (ADR-006), screen-reader testing, real Safari/devices.

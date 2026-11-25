@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { signIn } from './helpers'
 
 // I18N-3 / MOD-PARENT: the grown-up account (/parent) follows the visitor's language, incl. RTL.
 const outDir = join(process.cwd(), 'screenshots', 'm3-account')
@@ -39,6 +40,60 @@ for (const c of cases)
       expect(overflow).toBe(false)
       await page.screenshot({
         path: join(outDir, `sign-in-${c.locale}-${vp.name}.png`),
+        fullPage: true,
+      })
+      await ctx.close()
+    })
+
+// Signed-in grown-up area (fake local session): localized, RTL-aware, no overflow, 44 px targets.
+const area = [
+  { locale: 'ar', dir: 'rtl', heading: 'ملفات الأطفال' },
+  { locale: 'ta', dir: 'ltr', heading: 'குழந்தை சுயவிவரங்கள்' },
+]
+for (const c of area)
+  for (const vp of [
+    { name: 'mobile', width: 360, height: 740 },
+    { name: 'desktop', width: 1280, height: 800 },
+  ])
+    test(`signed-in grown-up area is localized for ${c.locale} @ ${vp.name}`, async ({
+      browser,
+    }) => {
+      const ctx = await browser.newContext({
+        locale: c.locale,
+        viewport: { width: vp.width, height: vp.height },
+      })
+      const page = await ctx.newPage()
+      await signIn(page)
+      await expect(page.locator('html')).toHaveAttribute('dir', c.dir)
+      await expect(page.getByText(c.heading).first()).toBeVisible()
+      await expect(page.getByText('Mila')).toBeVisible()
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(false)
+      const small = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            'button, input, select, a[href]',
+          ),
+        ]
+          // A radio/checkbox is operated through its label, so the label is the touch target.
+          .map(
+            (e) =>
+              [e, (e.closest('label') ?? e).getBoundingClientRect()] as const,
+          )
+          .filter(([, r]) => r.width > 0 && Math.min(r.width, r.height) < 43.5)
+          .map(
+            ([e, r]) =>
+              `${e.tagName}#${e.getAttribute('data-testid') ?? e.className} ${Math.round(r.width)}x${Math.round(r.height)}`,
+          ),
+      )
+      expect(small).toEqual([])
+      await page.screenshot({
+        path: join(outDir, `area-${c.locale}-${vp.name}.png`),
         fullPage: true,
       })
       await ctx.close()

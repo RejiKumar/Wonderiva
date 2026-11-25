@@ -17,5 +17,5 @@ jobs:
       - run: npm run check
       - run: npm run build -w apps/web
       - run: npm run weight -w apps/web
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
