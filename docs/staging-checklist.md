@@ -26,6 +26,7 @@ Run only against a **staging** Supabase project created by the owner. Never prod
 - [ ] Editor cannot delete; admin can.
 
 ## D. Storage
+- [ ] After applying `…hardening.sql`: `select allowed_mime_types from storage.buckets where id='media'` has no `image/svg+xml`; `select count(*) from storage.objects where bucket_id='media' and name ilike '%.svg'` = 0 (delete any found).
 - [ ] Bucket `media` exists (migration `…_media_storage.sql`); public read of an uploaded test image works; anonymous upload is rejected; staff upload works.
 - [ ] CSP allows the Supabase storage origin for images/audio (see `public/_headers`); test image renders with no console CSP errors.
 

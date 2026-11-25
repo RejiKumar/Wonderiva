@@ -11,3 +11,4 @@
 | D-008 | 2026-11-25 | Owner granted autonomous delivery authority. Unrouted Mannvaasam scene/ChildHome/ObjectTile/Toast code removed after import-graph proof (supersedes D-007); recoverable from commit 546c248. | Owner |
 | D-009 | 2026-11-25 | Keep grown-up account (`/parent`): required by MOD-PARENT (sign-in, delete account). Localized to 9 languages; privacy page discloses stored data. | Engineering |
 | D-010 | 2026-11-25 | CSP tightened: no remote https images/media, no wasm-unsafe-eval (prod build has no PGlite). Test bootstrap mirrors Supabase default grants so RLS is the sole gate in tests. | Engineering |
+| D-011 | 2026-11-25 | New migration `20261125120000_hardening.sql` (SVG ban, role cascade FK, parents.language widened to a code pattern). Role cascade via FK rather than trigger; language via pattern check rather than FK to `languages`. | Engineering |

@@ -98,3 +98,16 @@ for (const c of area)
       })
       await ctx.close()
     })
+
+test('grown-up can switch the interface to Arabic from the account language setting', async ({
+  page,
+}) => {
+  await page.route('**/rest/v1/parents**', (r) =>
+    r.fulfill({ status: 204, body: '' }),
+  )
+  await signIn(page)
+  await page.getByTestId('language-select').selectOption('ar')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.getByText('ملفات الأطفال').first()).toBeVisible()
+  await expect(page.getByTestId('language-select')).toHaveValue('ar')
+})

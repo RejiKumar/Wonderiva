@@ -247,6 +247,22 @@ describe('3.4 language setting', () => {
   })
 })
 
+describe('3.4b language setting offers every supported language', () => {
+  it('lists all nine languages and saves a non-English choice', async () => {
+    const fake = fakeClient({ sessionUser: parentUser, children: [] })
+    renderAt('/parent', fake)
+    await screen.findByTestId('parent-area')
+    const select = screen.getByTestId('language-select') as HTMLSelectElement
+    expect([...select.options].map((o) => o.value).sort()).toEqual(
+      ['ar', 'en', 'es', 'fr', 'hi', 'ja', 'ml', 'ta', 'zh'].sort(),
+    )
+    fireEvent.change(select, { target: { value: 'ta' } })
+    await waitFor(() =>
+      expect(fake.__calls.updates).toContainEqual({ language: 'ta' }),
+    )
+  })
+})
+
 describe('3.5 account deletion', () => {
   it('keeps the session when the type-to-confirm step is abandoned', async () => {
     const fake = fakeClient({ sessionUser: parentUser, children: [] })

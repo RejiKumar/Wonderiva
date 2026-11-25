@@ -10,3 +10,4 @@
 8. **Taxonomy names** (categories) are translated in locale files; countries use `Intl.DisplayNames`; cultures and topics have English names only.
 9. **Legacy Mannvaasam files** (village scene, ChildHome, scene art, their tests) remain on disk, unrouted, pending the owner's approval to delete (decision D-007).
 10. **Not verified:** real-device screen readers (only axe-core), non-Chromium browsers, slow-network throttling, load/performance beyond the first-load budget.
+9. **Hardening migration untested on hosted Supabase.** Verified on local Postgres (11 tests, including the upgrade path with orphaned roles and a storage-schema stub). Run the staging checklist before relying on it.

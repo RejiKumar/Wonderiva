@@ -26,8 +26,8 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | MOD-SEARCH | features.md §Search | `pages/SearchPage.tsx` | E2E J5, J6 | V |
 | MOD-PARENT | features.md §Parents | `pages/Parents.tsx`, `/parent` (localized, privacy disclosure) | E2E J8, `account-i18n` (ar/ta/ja) | V (sign-in verified; signed-in flows only with fake session) |
 | CMS-1..4 | features.md §CMS | `pages/Admin.tsx`, `content/admin.ts`, workflow trigger | DB; U; E2E J9 | V |
-| CMS-5 media storage | api-and-database.md | `migrations/…media_storage.sql` | — | B (needs hosted Supabase) |
-| SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts` (34 tests) | V (local Postgres only; hosted Supabase unverified) |
+| CMS-5 media storage | api-and-database.md | `migrations/…media_storage.sql`, `…hardening.sql` (SVG ban) | DB `hardening.test.ts` (against a storage stub) | P (policy logic tested; real bucket needs hosted Supabase) |
+| SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts`, `hardening.test.ts` (45 tests) | V (local Postgres only; hosted Supabase unverified) |
 | SEC-2/6 no trackers/UGC | security.md | — | E2E third-party request test | V |
 | SEC-3/7 gates | security.md | `ui/ParentGate.tsx` | E2E J8 | V |
 | SEC-4 validation | security.md | `content/admin.ts` | U, DB | V |

@@ -5,11 +5,13 @@ import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import ParentPanel from '../components/ParentPanel'
 import TextField from '../components/TextField'
+import { LANGUAGES } from '../i18n/languages'
+import { loadLanguage } from '../i18n'
 import { createChild, deleteChild, listChildren } from '../lib/children'
 import { AGE_RANGES, type AgeRange, type ChildProfile } from '../lib/types'
 
 export default function ParentArea() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { client, user, signOut, updateLanguage, deleteAccount } = useAuth()
   const [profiles, setProfiles] = useState<ChildProfile[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
@@ -18,7 +20,7 @@ export default function ParentArea() {
   const [formError, setFormError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<ChildProfile | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [language, setLanguage] = useState('')
+  const [language, setLanguage] = useState(i18n.language)
   const [languageError, setLanguageError] = useState<string | null>(null)
   const [accountConfirm, setAccountConfirm] = useState('')
   const [accountError, setAccountError] = useState<string | null>(null)
@@ -78,6 +80,7 @@ export default function ParentArea() {
 
   async function changeLanguage(value: string) {
     setLanguage(value)
+    void loadLanguage(value) // switch the interface immediately; the choice is also saved to the account
     const result = await updateLanguage(value)
     setLanguageError(result.ok ? null : (result.message ?? ''))
   }
@@ -241,7 +244,11 @@ export default function ParentArea() {
             onChange={(e) => void changeLanguage(e.target.value)}
             className="min-h-[var(--hit-min-parent)] w-full rounded-[var(--radius-sm)] border border-[var(--color-slate)] bg-[var(--color-paper)] px-2 text-[length:var(--text-base)]"
           >
-            <option value="en">{t('language.english')}</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code} lang={l.code}>
+                {l.native}
+              </option>
+            ))}
           </select>
           {languageError ? (
             <p

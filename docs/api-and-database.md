@@ -32,3 +32,8 @@ The backend is Supabase Postgres. The "API" is PostgREST (auto-generated from ta
 ## Making the first admin
 After the first staff member signs up (Supabase Auth), in the SQL editor with the service role:
 `insert into public.user_roles values ('<auth user uuid>', 'admin');`
+
+## Hardening migration `20261125120000_hardening.sql`
+- `media` bucket no longer accepts `image/svg+xml` (SVG can carry script). Existing SVG objects are not deleted: audit `storage.objects` after applying.
+- `user_roles.user_id` now references `auth.users(id) on delete cascade`; orphaned roles are removed during the migration.
+- `parents.language` accepts any well-formed language code (`^[a-z]{2,3}(-[A-Za-z]{2,4})?$`), not only `en`; the app offers the nine supported languages. It is deliberately not a foreign key to `languages` (seed data; an empty table would break sign-up).
