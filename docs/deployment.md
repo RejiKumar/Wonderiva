@@ -53,3 +53,9 @@ Static `/health.json` for uptime monitors; Supabase dashboard for DB/API metrics
 - [ ] Headers/CSP verified on the live host; TLS + HSTS
 - [ ] Backups enabled and a restore rehearsed
 - [ ] `docs/known-limitations.md` reviewed with the owner
+
+## Staging acceptance (owner provides a staging Supabase project)
+1. `supabase db push` (or apply `supabase/migrations/*` in order) to the **staging** project only.
+2. `STAGING_SUPABASE_URL=... STAGING_ANON_KEY=... node scripts/staging-smoke.mjs --i-confirm-staging` — anon-only checks: 9 languages, no non-published rows, roles/children/parents unreadable, anon writes rejected, Tamil search works. The script refuses to run without the flag and never creates data.
+3. Create one staff user, insert its `user_roles` row, and run the CMS publish journey manually (J9 equivalent).
+4. Only then record staging acceptance in `specs/07-governance/project-status.md`. Until this passes, the hosted path is **unverified**.
