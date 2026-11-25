@@ -14,6 +14,7 @@
 - **ADR-003** DB integration tests run in Dockerised Postgres with a minimal `auth` stub (`auth.uid()`, roles `anon`/`authenticated`) since Supabase CLI is not installed. Migrations are plain SQL, Supabase-compatible.
 - **ADR-004** UI language is a URL prefix; content language is a filter parameter (`?cl=`).
 - **ADR-005** SPA with client-side SEO; prerender/SSR is a post-launch follow-up (major change, needs approval).
+- **ADR-006** (proposed, not approved) prerendering options for SEO: `adr-006-prerendering.md`.
 
 ## Data model (authoritative DDL in `supabase/migrations`)
 `languages` · `countries` · `cultures` · `categories` · `topics` · `content_items` · `content_translations(content_id, language)` · `media_assets` · `content_topics` · `user_roles` · legacy `parents`, `children`.

@@ -340,7 +340,7 @@
 }
 .wv-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 0.8rem;
 }
 .wv-tile {
@@ -348,7 +348,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.3rem;
-  padding: 1rem 0.5rem;
+  padding: 1rem 0.85rem;
   background: var(--wv-surface);
   border: var(--hairline) solid var(--wv-line);
   border-radius: var(--radius-md);
@@ -630,4 +630,20 @@
   .wv-memory__card {
     transition: none !important;
   }
+}
+
+/* M4: touch targets (≥ 44 px) for compact controls */
+.wv-section__head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min-parent);
+  min-width: var(--hit-min-parent);
+  justify-content: center;
+}
+.wv-chip {
+  min-height: var(--hit-min-parent);
+  min-width: var(--hit-min-parent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

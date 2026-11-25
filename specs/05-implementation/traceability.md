@@ -8,10 +8,10 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | I18N-1 nine languages, extensible | features.md §Routing | `i18n/languages.ts`, `locales/*`, `languages` table | U `locales.test.ts` | V |
 | I18N-2 independent axes | features.md §Localization | `AppState.prefs.contentLang`, URL `:ui` | U `App.test.tsx`; E2E J1 | V |
 | I18N-3 RTL | design-system | `loadLanguage` sets dir/lang | U `App.test.tsx`; E2E J7 | V |
-| I18N-4 fonts | localization.md | `languages.ts` font stacks | U `locales.test.ts` | P (stacks set; Noto fonts not bundled) |
+| I18N-4 fonts (Latin+Tamil bundled; others system) | localization.md | `languages.ts` font stacks | U `locales.test.ts` | P (stacks set; Noto fonts not bundled) |
 | I18N-5 fallback | features.md | `content/localize.ts` | U `content.test.ts`; E2E | V |
 | I18N-6 translation availability | api-and-database.md | `content_translations.status`, CMS coverage | DB; E2E J9 | V |
-| I18N-7 localized URLs/hreflang/sitemap | features.md | `lib/seo.ts`, `scripts/gen-sitemap.mjs` | U `seo.test.ts` | P (client-side only; sitemap from sample) |
+| I18N-7 localized URLs/hreflang/sitemap | features.md | `lib/seo.ts`, `scripts/gen-sitemap.mjs`, `_redirects`, ADR-006 (proposed) | U `seo.test.ts` | P (client-side only; sitemap from sample; placeholder domain) |
 | I18N-8 multilingual search | features.md §Search | `search_content` RPC | DB (ta/ja/ar/hi/zh); E2E J5 | V |
 | CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/20261125100000_*.sql` | DB | V |
 | CAT-3 only published public | architecture.md | RLS policies | DB RLS suite | V |
@@ -32,10 +32,10 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | SEC-3/7 gates | security.md | `ui/ParentGate.tsx` | E2E J8 | V |
 | SEC-4 validation | security.md | `content/admin.ts` | U, DB | V |
 | SEC-5 headers | deployment.md | `public/_headers` (strict CSP, COOP) | U `headers.test.ts` | P (policy verified statically; enforcement on live host unverified) |
-| A11Y-1..4 | design-system.md | skip link, focus, aria, reduced motion | E2E `audits.spec.ts` (axe) | V (no screen-reader testing) |
+| A11Y-1..4 | design-system.md | skip link, focus, aria, reduced motion, content `lang`/`dir` | E2E `audits.spec.ts` (axe), `keyboard.spec.ts`, `bidi.spec.ts` | V (no screen-reader testing) |
 | SEO-1 | features.md | `lib/seo.ts`, sitemap, robots | U | P |
 | NFR-1 budget | requirements.md | code split admin + language bundles | `npm run weight` (241.5 KB / 256 KB) | V |
 | NFR-2 query perf | api-and-database.md | trigram index on `search_text`, partial indexes | — | I (not benchmarked) |
-| NFR-3 slow networks | — | lazy images, PWA shell cache | E2E offline (shell) | P |
-| NFR-4 responsive | design-system.md | CSS grid/rails | E2E 360/768/1280 | V |
+| NFR-3 slow networks | — | lazy images, PWA shell cache | E2E offline (shell); `slow-network.spec.ts` (shell 8.4 s @ 400 kbps; content latency unverified) | P |
+| NFR-4 responsive | design-system.md | CSS grid/rails, 44 px targets | E2E `responsive.spec.ts`: 10 routes × en/ar/ta × 360/768/1280, no overflow, no undersized controls | V |
 | NFR-6 deploy docs | deployment.md | `_headers`, `health.json`, CI | — | I (nothing deployed) |

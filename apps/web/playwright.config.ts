@@ -13,7 +13,20 @@ export default defineConfig({
     baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Cross-engine coverage of the core journeys (Playwright WebKit approximates, but is not, Safari).
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testMatch: /(journeys|keyboard|bidi)\.spec\.ts/,
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: /(journeys|keyboard|bidi)\.spec\.ts/,
+    },
+  ],
   webServer: {
     command:
       'npx vite build --mode e2e && npm run preview -- --port 4173 --strictPort',

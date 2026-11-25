@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { availableLanguages } from '../content/localize'
-import { LANGUAGES } from '../i18n/languages'
+import { LANGUAGES, languageInfo } from '../i18n/languages'
 import { useSeo } from '../lib/seo'
 import { countryName, flagEmoji, sectionForPath } from '../lib/sections'
 import { useAppState } from '../state/AppState'
@@ -74,8 +74,14 @@ export default function Detail() {
               <Link className="wv-crumb" to={`/${ui}/${section}`}>
                 ← {def ? t(`section.${def.type}.title`) : t('common.back')}
               </Link>
-              <h1 lang={l.language}>{l.title}</h1>
-              <p className="wv-lead" lang={l.language}>
+              <h1 lang={l.language} dir={languageInfo(l.language).dir}>
+                {l.title}
+              </h1>
+              <p
+                className="wv-lead"
+                lang={l.language}
+                dir={languageInfo(l.language).dir}
+              >
                 {l.description}
               </p>
               <div className="wv-chips">

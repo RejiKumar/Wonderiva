@@ -2,8 +2,13 @@
 | ID | Risk | Sev | Mitigation | Status |
 |---|---|---|---|---|
 | R-01 | Live Supabase key in .env.local | High | gitignored; local DB only | Open |
-| R-02 | No git history | Med | commit once owner asks | Open |
+| R-02 | No git history | Med | local commits made (owner authorized 2026-11-25); not pushed | Mitigated |
 | R-03 | Legacy constraint conflict | Low | D-004 | Closed |
 | R-04 | No real media/narration/translation professionals | High | sample content flagged; translations need human review before launch | Open |
 | R-05 | COPPA/GDPR-K legal review not performed | High | needs counsel; data-minimal design | Open |
 | R-06 | Offline/CDN/Domain/Hosting unknown | Med | documented as external dependencies | Open |
+| R-07 | Hosted Supabase path (auth, storage bucket, delete-account function, CMS roles) never exercised | High | local PGlite RLS tests (34); `scripts/staging-smoke.mjs` + `docs/staging-checklist.md` ready for a staging project | Open (external) |
+| R-08 | Non-Latin/Tamil fonts not bundled; rendering varies by device | Med | system font stacks; bundling decision in `docs/content-readiness.md` | Open |
+| R-09 | SPA-only SEO: weak non-Google indexing, no rich previews | Med | ADR-006 proposes prerender; awaiting approval | Open |
+| R-10 | No published takedown/contact route for child-safety reports | Med | needs owner-supplied contact; process in `docs/content-readiness.md` §4 | Open |
+| R-11 | Slow-network content latency unmeasured against real backend | Low | shell load measured under throttling (8.4 s @ 400 kbps, e2e build); content needs staging | Open |

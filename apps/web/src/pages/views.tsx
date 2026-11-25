@@ -84,7 +84,11 @@ export function StoryView({ item, loc }: ViewProps) {
           style={{ width: '100%' }}
         />
       ) : null}
-      <div className="wv-reader" lang={loc.language}>
+      <div
+        className="wv-reader"
+        lang={loc.language}
+        dir={languageInfo(loc.language).dir}
+      >
         {atEnd ? (
           <>
             <p className="wv-h2" data-testid="story-end">
@@ -418,7 +422,11 @@ export function ActivityView({ loc }: ViewProps) {
         ) : null}
       </section>
       {steps.length ? (
-        <section className="wv-panel" lang={loc.language}>
+        <section
+          className="wv-panel"
+          lang={loc.language}
+          dir={languageInfo(loc.language).dir}
+        >
           <h2>{t('create.steps')}</h2>
           <ol className="wv-steps">
             {steps.map((s, i) => (
