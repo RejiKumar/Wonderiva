@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Navigate,
@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom'
 import { applyUiConfigCssVars } from './config/ui.config'
 import { DEFAULT_LANGUAGE, detectLanguage, isSupported } from './i18n/languages'
+import { loadLanguage } from './i18n'
 import Layout from './layout/Layout'
 import Catalogue from './pages/Catalogue'
 import Detail from './pages/Detail'
@@ -39,6 +40,14 @@ function UiGuard() {
   return <Layout />
 }
 
+/** The grown-up account lives outside /:ui, so load the visitor's detected language itself (I18N-2/3). */
+function DetectedLanguage({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    void loadLanguage(detectLanguage())
+  }, [])
+  return <>{children}</>
+}
+
 function SourceGate({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation()
   const { source } = useData()
@@ -62,9 +71,11 @@ export default function App() {
       <Route
         path="/parent"
         element={
-          <RequireAuth>
-            <ParentArea />
-          </RequireAuth>
+          <DetectedLanguage>
+            <RequireAuth>
+              <ParentArea />
+            </RequireAuth>
+          </DetectedLanguage>
         }
       />
       <Route path="/:ui" element={<UiGuard />}>

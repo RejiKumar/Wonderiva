@@ -8,6 +8,8 @@
 - App: language-prefixed routes, home with 10 sections, catalogues with filters, story reader (+read-aloud), song player (WebAudio), 3 playable games, explore/country pages, drawing/colouring/story-starter, multilingual search, parents area with gate and device settings, staff CMS with workflow/translations/media.
 - i18n for en/ta/ml/hi/ar/es/fr/ja/zh incl. RTL; SEO helpers, sitemap/robots generators, security headers, health file.
 - Playwright journeys J1–J12, axe-core a11y audits, responsive, reduced-motion, no-third-party tests.
+### Security / privacy
+- Authorization DB tests, tighter CSP, privacy disclosure for grown-up account data, `zod` advisory fixed.
 ### Changed
-- Product rebranded from Mannvaasam to WONDERIVA (owner-approved). Superseded Mannvaasam tests updated; legacy files left unrouted.
+- Product rebranded from Mannvaasam to WONDERIVA (owner-approved). Superseded Mannvaasam tests updated; legacy scene/ChildHome code removed (D-008); grown-up account localized.
 - Fixed: counting-game distractor generator could loop forever at range edges (found by unit test).

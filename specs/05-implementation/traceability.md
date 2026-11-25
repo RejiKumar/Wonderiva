@@ -24,14 +24,14 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | MOD-CREATE | features.md §Create | `create/Create.tsx` | E2E J11 | P (modest scope) |
 | MOD-MEMORY | features.md §Memories | content type + `FactsView` | E2E J10 | I |
 | MOD-SEARCH | features.md §Search | `pages/SearchPage.tsx` | E2E J5, J6 | V |
-| MOD-PARENT | features.md §Parents | `pages/Parents.tsx`, legacy `/parent` | E2E J8 | V |
+| MOD-PARENT | features.md §Parents | `pages/Parents.tsx`, `/parent` (localized, privacy disclosure) | E2E J8, `account-i18n` (ar/ta/ja) | V (sign-in verified; signed-in flows only with fake session) |
 | CMS-1..4 | features.md §CMS | `pages/Admin.tsx`, `content/admin.ts`, workflow trigger | DB; U; E2E J9 | V |
 | CMS-5 media storage | api-and-database.md | `migrations/…media_storage.sql` | — | B (needs hosted Supabase) |
-| SEC-1 | security.md | RLS | DB | V |
+| SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts` (34 tests) | V (local Postgres only; hosted Supabase unverified) |
 | SEC-2/6 no trackers/UGC | security.md | — | E2E third-party request test | V |
 | SEC-3/7 gates | security.md | `ui/ParentGate.tsx` | E2E J8 | V |
 | SEC-4 validation | security.md | `content/admin.ts` | U, DB | V |
-| SEC-5 headers | deployment.md | `public/_headers` | — | I (verify on live host) |
+| SEC-5 headers | deployment.md | `public/_headers` (strict CSP, COOP) | U `headers.test.ts` | P (policy verified statically; enforcement on live host unverified) |
 | A11Y-1..4 | design-system.md | skip link, focus, aria, reduced motion | E2E `audits.spec.ts` (axe) | V (no screen-reader testing) |
 | SEO-1 | features.md | `lib/seo.ts`, sitemap, robots | U | P |
 | NFR-1 budget | requirements.md | code split admin + language bundles | `npm run weight` (241.5 KB / 256 KB) | V |

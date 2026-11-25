@@ -9,10 +9,10 @@ Updated: 2026-11-25
 - Remote Supabase never touched (owner decision) → live-project integration, storage bucket, real auth for CMS untested. **B**
 - No real media, human-reviewed translations, logo artwork. **B (owner/content)**
 - Prerender/SSR for SEO (needs approval, ADR-005). Legal child-privacy review (R-05).
-- Legacy Mannvaasam files still on disk (D-007) — awaiting owner OK to delete.
+- (resolved D-008) legacy scene/ChildHome code removed.
 
 ## Pending owner decisions
-1. Delete legacy Mannvaasam files (village scene, ChildHome, scene art/tests)?
+1. (done) legacy cleanup.
 2. Hosting target, domain, Supabase production plan (costs).
 3. Source for real media and native-speaker translation review.
 4. Approve prerender/SSR as a major architectural change?
@@ -26,3 +26,11 @@ Findings: F-1 legacy `/parent` account stores child nickname+age band server-sid
 Verified: production build contains no PGlite/local data source.
 ### M1 (partial)
 Done: F-3 (`npm audit fix`; 4 moderate remain, all build-time via workbox/glob), F-5 (.gitignore). Gates re-run green: tsc, 227 unit, build, weight 241.6 KB/256 KB.
+
+### M1/M2/M3 (2026-11-25) done
+- Commits: 546c248 baseline; legacy removal + authz tests + CSP. Legacy scene/ChildHome/ObjectTile/Toast removed (import graph proved unused).
+- DB: 34 tests incl. role escalation, non-staff CMS writes, parent/child isolation, nickname/age constraints, cascade delete, SECURITY DEFINER search_path.
+- Security headers tightened + `headers.test.ts`. Privacy page discloses grown-up account data (9 languages).
+- Grown-up account localized (9 languages, RTL verified); fixed /parent ignoring browser language.
+- Test fix: J5 no longer depends on result order (seed ids random).
+- Gates: tsc clean, lint 0 errors, 173 unit, 34 DB, e2e 112 (J5 fixed after run).

@@ -8,3 +8,6 @@
 | D-005 | 2026-11-25 | URL scheme `/:ui/...` (ui language prefix); content language is a separate query/filter `?cl=ta` | Assumed |
 | D-006 | 2026-11-25 | All sample content is original/CC0 text & procedurally generated media, flagged `is_sample=true` | Assumed |
 | D-007 | 2026-11-25 | Superseded Mannvaasam tests updated (title, root route, gradient ban, profile picker at /). Legacy ChildHome/scene files remain on disk, unrouted; deletion deferred to owner (auto-mode blocked bulk delete, no git history) | Assumed |
+| D-008 | 2026-11-25 | Owner granted autonomous delivery authority. Unrouted Mannvaasam scene/ChildHome/ObjectTile/Toast code removed after import-graph proof (supersedes D-007); recoverable from commit 546c248. | Owner |
+| D-009 | 2026-11-25 | Keep grown-up account (`/parent`): required by MOD-PARENT (sign-in, delete account). Localized to 9 languages; privacy page discloses stored data. | Engineering |
+| D-010 | 2026-11-25 | CSP tightened: no remote https images/media, no wasm-unsafe-eval (prod build has no PGlite). Test bootstrap mirrors Supabase default grants so RLS is the sole gate in tests. | Engineering |

@@ -49,6 +49,9 @@ const REQUIRED = [
   'external',
   'footer',
   'notFound',
+  'parentArea',
+  'auth',
+  'account',
 ]
 const en = flatten(load('en'))
 const placeholders = (s: string) =>

@@ -51,6 +51,7 @@ export default function Parents() {
           t('parents.privacy1'),
           t('parents.privacy2'),
           t('parents.privacy3'),
+          t('parents.privacy4'),
         ]}
       />
       <Block

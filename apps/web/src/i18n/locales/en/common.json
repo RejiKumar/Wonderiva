@@ -216,6 +216,7 @@
     "privacy1": "Children never create accounts or give personal details.",
     "privacy2": "Progress, playlists and drawings stay on this device.",
     "privacy3": "We do not use advertising or tracking cookies.",
+    "privacy4": "If a grown-up creates an account, we store their email and the nicknames and age bands of any child profiles they add. Deleting the account removes all of it.",
     "howTitle": "How it works",
     "how1": "Choose the interface language and the content language separately.",
     "how2": "Content can exist in many languages. Where a translation is missing we show the closest available one.",
@@ -241,15 +242,6 @@
   "footer": {
     "made": "Made for curious children everywhere.",
     "sample": "Sample content for demonstration."
-  },
-  "childHome": {
-    "tagline": "Watch a little, then go play outside.",
-    "sceneLabel": "Village scene",
-    "needParent": "Ask a grown-up to sign in to pick a profile.",
-    "chooseProfile": "Who's watching?",
-    "loading": "Getting things ready...",
-    "profilesUnavailable": "Profiles are unavailable right now. Try again in a moment.",
-    "noProfiles": "No profiles yet. Ask a grown-up to add one."
   },
   "parentArea": {
     "title": "Grown-up area",

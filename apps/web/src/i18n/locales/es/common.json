@@ -15,7 +15,9 @@
     "search": "Buscar",
     "parents": "Familias",
     "main": "Navegación principal",
-    "interfaceLanguage": "Idioma de la interfaz"
+    "interfaceLanguage": "Idioma de la interfaz",
+    "parentArea": "Zona de adultos",
+    "backToChild": "Volver"
   },
   "common": {
     "loading": "Cargando…",
@@ -31,7 +33,8 @@
     "next": "Siguiente",
     "previous": "Anterior",
     "stop": "Detener",
-    "empty": "Aún no hay nada aquí."
+    "empty": "Aún no hay nada aquí.",
+    "unconfigured": "La fuente de datos no está configurada."
   },
   "type": {
     "story": "Cuento",
@@ -213,6 +216,7 @@
     "privacy1": "Los niños no crean cuentas ni dan datos personales.",
     "privacy2": "El progreso, las listas y los dibujos se quedan en este dispositivo.",
     "privacy3": "No usamos cookies de publicidad ni de seguimiento.",
+    "privacy4": "Si un adulto crea una cuenta, guardamos su correo electrónico y los apodos y rangos de edad de los perfiles infantiles que añada. Al eliminar la cuenta se borra todo.",
     "howTitle": "Cómo funciona",
     "how1": "Elige por separado el idioma de la interfaz y el del contenido.",
     "how2": "Si falta una traducción, mostramos el idioma disponible más cercano.",
@@ -242,5 +246,44 @@
   "notFound": {
     "title": "Página no encontrada",
     "message": "Volvamos al inicio."
+  },
+  "parentArea": {
+    "title": "Zona de adultos",
+    "profiles": "Perfiles infantiles",
+    "addProfile": "Añadir un perfil",
+    "nickname": "Apodo",
+    "ageRange": "Edad",
+    "create": "Añadir perfil",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Quitar este perfil?",
+    "cancel": "Cancelar",
+    "confirm": "Quitar",
+    "none": "Aún no hay perfiles.",
+    "loading": "Cargando perfiles...",
+    "profilesError": "No se pudieron cargar los perfiles. Inténtalo de nuevo en un momento.",
+    "createError": "No se pudo añadir el perfil. Inténtalo de nuevo.",
+    "signOut": "Cerrar sesión",
+    "language": "Idioma",
+    "age45": "4-5",
+    "age67": "6-7"
+  },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "passwordRule": "La contraseña debe tener al menos 8 caracteres.",
+    "newHere": "¿Eres nuevo? Crea una cuenta",
+    "haveAccount": "¿Ya tienes cuenta? Inicia sesión",
+    "checkEmail": "¡Casi listo! Revisa tu correo para el enlace de confirmación y luego inicia sesión.",
+    "loading": "Un momento...",
+    "genericError": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "account": {
+    "title": "Zona de peligro",
+    "deletePrompt": "Al eliminar se borran todos los perfiles y tu cuenta. Escribe DELETE para confirmar.",
+    "typeDelete": "Escribe DELETE",
+    "deleteButton": "Eliminar mi cuenta",
+    "error": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
   }
 }

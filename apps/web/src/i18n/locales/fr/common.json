@@ -15,7 +15,9 @@
     "search": "Rechercher",
     "parents": "Parents",
     "main": "Navigation principale",
-    "interfaceLanguage": "Langue de l’interface"
+    "interfaceLanguage": "Langue de l’interface",
+    "parentArea": "Espace adultes",
+    "backToChild": "Retour"
   },
   "common": {
     "loading": "Chargement…",
@@ -31,7 +33,8 @@
     "next": "Suivant",
     "previous": "Précédent",
     "stop": "Arrêter",
-    "empty": "Rien ici pour le moment."
+    "empty": "Rien ici pour le moment.",
+    "unconfigured": "La source de données n'est pas configurée."
   },
   "type": {
     "story": "Histoire",
@@ -213,6 +216,7 @@
     "privacy1": "Les enfants ne créent pas de compte et ne donnent aucune donnée personnelle.",
     "privacy2": "La progression, les listes et les dessins restent sur cet appareil.",
     "privacy3": "Nous n’utilisons pas de cookies publicitaires ni de suivi.",
+    "privacy4": "Si un adulte crée un compte, nous conservons son e-mail ainsi que les pseudonymes et tranches d'âge des profils d'enfants qu'il ajoute. La suppression du compte efface tout.",
     "howTitle": "Comment ça marche",
     "how1": "Choisissez séparément la langue de l’interface et celle du contenu.",
     "how2": "Si une traduction manque, nous affichons la langue disponible la plus proche.",
@@ -242,5 +246,44 @@
   "notFound": {
     "title": "Page introuvable",
     "message": "Retournons à l’accueil."
+  },
+  "parentArea": {
+    "title": "Espace adultes",
+    "profiles": "Profils d'enfants",
+    "addProfile": "Ajouter un profil",
+    "nickname": "Pseudo",
+    "ageRange": "Âge",
+    "create": "Ajouter le profil",
+    "delete": "Supprimer",
+    "confirmDelete": "Retirer ce profil ?",
+    "cancel": "Annuler",
+    "confirm": "Retirer",
+    "none": "Aucun profil pour l'instant.",
+    "loading": "Chargement des profils...",
+    "profilesError": "Impossible de charger les profils. Réessayez dans un instant.",
+    "createError": "Impossible d'ajouter le profil. Réessayez.",
+    "signOut": "Se déconnecter",
+    "language": "Langue",
+    "age45": "4-5",
+    "age67": "6-7"
+  },
+  "auth": {
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordRule": "Le mot de passe doit comporter au moins 8 caractères.",
+    "newHere": "Nouveau ? Créez un compte",
+    "haveAccount": "Déjà un compte ? Connectez-vous",
+    "checkEmail": "Presque fini ! Consultez votre e-mail pour le lien de confirmation, puis connectez-vous.",
+    "loading": "Un instant...",
+    "genericError": "Une erreur s'est produite. Veuillez réessayer."
+  },
+  "account": {
+    "title": "Zone de danger",
+    "deletePrompt": "La suppression efface tous les profils et votre compte. Saisissez DELETE pour confirmer.",
+    "typeDelete": "Saisissez DELETE",
+    "deleteButton": "Supprimer mon compte",
+    "error": "Impossible de supprimer le compte. Veuillez réessayer."
   }
 }

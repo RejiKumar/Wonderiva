@@ -28,9 +28,9 @@ describe('security headers (SEC-5)', () => {
   })
   it('only talks to self and Supabase', () => {
     const connect = directive('connect-src') ?? ''
-    expect(connect.replace('connect-src', '').trim().split(/\s+/).sort()).toEqual(
-      ["'self'", 'https://*.supabase.co', 'wss://*.supabase.co'].sort(),
-    )
+    expect(
+      connect.replace('connect-src', '').trim().split(/\s+/).sort(),
+    ).toEqual(["'self'", 'https://*.supabase.co', 'wss://*.supabase.co'].sort())
   })
   it('sets the baseline hardening headers', () => {
     for (const h of [

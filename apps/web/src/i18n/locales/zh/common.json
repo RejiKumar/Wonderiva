@@ -1,5 +1,9 @@
 {
-  "app": { "title": "WONDERIVA", "tagline": "奇妙的宇宙", "skip": "跳到正文" },
+  "app": {
+    "title": "WONDERIVA",
+    "tagline": "奇妙的宇宙",
+    "skip": "跳到正文"
+  },
   "nav": {
     "home": "首页",
     "stories": "故事",
@@ -11,7 +15,9 @@
     "search": "搜索",
     "parents": "家长",
     "main": "主导航",
-    "interfaceLanguage": "界面语言"
+    "interfaceLanguage": "界面语言",
+    "parentArea": "成人专区",
+    "backToChild": "返回"
   },
   "common": {
     "loading": "加载中…",
@@ -27,7 +33,8 @@
     "next": "下一个",
     "previous": "上一个",
     "stop": "停止",
-    "empty": "这里还什么都没有。"
+    "empty": "这里还什么都没有。",
+    "unconfigured": "数据源未配置。"
   },
   "type": {
     "story": "故事",
@@ -57,8 +64,14 @@
       "title": "故事",
       "lead": "童话、动物故事和睡前故事，可以读也可以听。"
     },
-    "song": { "title": "歌曲与音乐", "lead": "来自各地的摇篮曲、儿歌和民歌。" },
-    "game": { "title": "游戏", "lead": "锻炼记忆、数数和专注力的小游戏。" },
+    "song": {
+      "title": "歌曲与音乐",
+      "lead": "来自各地的摇篮曲、儿歌和民歌。"
+    },
+    "game": {
+      "title": "游戏",
+      "lead": "锻炼记忆、数数和专注力的小游戏。"
+    },
     "discovery": {
       "title": "探索与发现",
       "lead": "国家、自然、太空、节日和传统。"
@@ -203,6 +216,7 @@
     "privacy1": "孩子不需要创建账号，也不提供个人信息。",
     "privacy2": "进度、歌单和图画只保存在这台设备上。",
     "privacy3": "我们不使用广告或跟踪类 Cookie。",
+    "privacy4": "如果成年人创建账户，我们会保存其电子邮件，以及其添加的儿童资料中的昵称和年龄段。删除账户后，这些信息将全部清除。",
     "howTitle": "使用说明",
     "how1": "界面语言和内容语言可以分别选择。",
     "how2": "缺少翻译时，会显示最接近的可用语言。",
@@ -229,5 +243,47 @@
     "made": "献给世界各地充满好奇的孩子。",
     "sample": "仅用于演示的示例内容。"
   },
-  "notFound": { "title": "页面未找到", "message": "我们回首页吧。" }
+  "notFound": {
+    "title": "页面未找到",
+    "message": "我们回首页吧。"
+  },
+  "parentArea": {
+    "title": "成人专区",
+    "profiles": "儿童资料",
+    "addProfile": "添加资料",
+    "nickname": "昵称",
+    "ageRange": "年龄",
+    "create": "添加资料",
+    "delete": "删除",
+    "confirmDelete": "要移除此资料吗？",
+    "cancel": "取消",
+    "confirm": "移除",
+    "none": "还没有资料。",
+    "loading": "正在加载资料...",
+    "profilesError": "无法加载资料，请稍后再试。",
+    "createError": "无法添加资料，请重试。",
+    "signOut": "退出登录",
+    "language": "语言",
+    "age45": "4-5",
+    "age67": "6-7"
+  },
+  "auth": {
+    "signIn": "登录",
+    "signUp": "创建账户",
+    "email": "电子邮件",
+    "password": "密码",
+    "passwordRule": "密码至少需要 8 个字符。",
+    "newHere": "新用户？创建账户",
+    "haveAccount": "已有账户？登录",
+    "checkEmail": "快完成了！请查收确认邮件中的链接，然后登录。",
+    "loading": "请稍候...",
+    "genericError": "出了点问题，请重试。"
+  },
+  "account": {
+    "title": "危险区域",
+    "deletePrompt": "删除将移除所有资料和您的账户。请输入 DELETE 以确认。",
+    "typeDelete": "输入 DELETE",
+    "deleteButton": "删除我的账户",
+    "error": "无法删除账户，请重试。"
+  }
 }

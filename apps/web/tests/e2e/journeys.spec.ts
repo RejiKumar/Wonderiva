@@ -153,14 +153,18 @@ test('J5 multilingual search from an English interface, plus empty state', async
   await page.goto('/en/search')
   await page.getByTestId('search-input').fill('காகம்')
   await page.getByTestId('search-input').press('Enter')
-  await expect(page.getByTestId('content-card').first()).toContainText(
-    'The Crow and the Clever Pot',
-  )
+  await expect(
+    page
+      .getByTestId('content-card')
+      .filter({ hasText: 'The Crow and the Clever Pot' }),
+  ).toHaveCount(1)
   await page.getByTestId('search-input').fill('さくら')
   await page.getByTestId('search-input').press('Enter')
-  await expect(page.getByTestId('content-card').first()).toContainText(
-    'Cherry Blossom Breeze',
-  )
+  await expect(
+    page
+      .getByTestId('content-card')
+      .filter({ hasText: 'Cherry Blossom Breeze' }),
+  ).toHaveCount(1)
   await page.getByTestId('search-input').fill('zzzqqqxxx')
   await page.getByTestId('search-input').press('Enter')
   await expect(page.getByTestId('search-empty')).toBeVisible()

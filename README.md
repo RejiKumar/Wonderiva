@@ -25,4 +25,4 @@ No Docker, Supabase CLI or credentials are needed for development. Details: `doc
 ## Principles
 No ads, chat, comments or uploads by children; children never create accounts; progress and drawings stay on the device; external links sit behind a grown-up check. See `specs/07-governance/constitution.md`.
 
-Legacy note: the earlier "Mannvaasam" village-scene files remain unrouted on disk pending owner approval to delete (decision D-007).
+Legacy note: the earlier "Mannvaasam" village-scene code was removed (decision D-008); see git history.

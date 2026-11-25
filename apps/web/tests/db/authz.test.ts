@@ -44,7 +44,9 @@ describe('role escalation (SEC-1)', () => {
       ),
     ).rejects.toThrow()
     await as(db, 'authenticated', EDITOR, () =>
-      db.exec(`update public.user_roles set role='admin' where user_id='${EDITOR}'`),
+      db.exec(
+        `update public.user_roles set role='admin' where user_id='${EDITOR}'`,
+      ),
     )
     expect(
       await n(
@@ -55,13 +57,18 @@ describe('role escalation (SEC-1)', () => {
     ).toBe(1)
   })
   it('anon has no access to roles', async () => {
-    expect(await n('anon', null, 'select count(*) n from public.user_roles')).toBe(0)
+    expect(
+      await n('anon', null, 'select count(*) n from public.user_roles'),
+    ).toBe(0)
   })
 })
 
 describe('non-staff CMS access (CMS-1, SEC-1)', () => {
   const tables: Array<[string, string]> = [
-    ['content_translations', "update public.content_translations set title='x'"],
+    [
+      'content_translations',
+      "update public.content_translations set title='x'",
+    ],
     ['media_assets', "update public.media_assets set alt_text='x'"],
     ['content_topics', 'delete from public.content_topics'],
     ['categories', "update public.categories set slug='zz'"],
@@ -69,7 +76,11 @@ describe('non-staff CMS access (CMS-1, SEC-1)', () => {
   ]
   for (const [name, sql] of tables)
     it(`non-staff cannot modify ${name}`, async () => {
-      const before = await n('authenticated', ADMIN, `select count(*) n from public.${name}`)
+      const before = await n(
+        'authenticated',
+        ADMIN,
+        `select count(*) n from public.${name}`,
+      )
       for (const [role, uid] of [
         ['authenticated', NOBODY],
         ['anon', null],
@@ -77,7 +88,13 @@ describe('non-staff CMS access (CMS-1, SEC-1)', () => {
         // RLS may reject loudly or silently affect zero rows; either way nothing changes.
         await as(db, role, uid, () => db.exec(sql)).catch(() => undefined)
       }
-      expect(await n('authenticated', ADMIN, `select count(*) n from public.${name}`)).toBe(before)
+      expect(
+        await n(
+          'authenticated',
+          ADMIN,
+          `select count(*) n from public.${name}`,
+        ),
+      ).toBe(before)
       expect(
         await n(
           'authenticated',
@@ -90,12 +107,28 @@ describe('non-staff CMS access (CMS-1, SEC-1)', () => {
 
 describe('legacy grown-up account isolation (SEC-1, constitution §3)', () => {
   it('anon sees no parents or children', async () => {
-    expect(await n('anon', null, 'select count(*) n from public.children')).toBe(0)
-    expect(await n('anon', null, 'select count(*) n from public.parents')).toBe(0)
+    expect(
+      await n('anon', null, 'select count(*) n from public.children'),
+    ).toBe(0)
+    expect(await n('anon', null, 'select count(*) n from public.parents')).toBe(
+      0,
+    )
   })
   it("a parent cannot read another parent's children", async () => {
-    expect(await n('authenticated', PARENT_A, 'select count(*) n from public.children')).toBe(0)
-    expect(await n('authenticated', PARENT_B, 'select count(*) n from public.children')).toBe(1)
+    expect(
+      await n(
+        'authenticated',
+        PARENT_A,
+        'select count(*) n from public.children',
+      ),
+    ).toBe(0)
+    expect(
+      await n(
+        'authenticated',
+        PARENT_B,
+        'select count(*) n from public.children',
+      ),
+    ).toBe(1)
   })
   it('a parent cannot create or delete children under another parent', async () => {
     await expect(
@@ -108,7 +141,13 @@ describe('legacy grown-up account isolation (SEC-1, constitution §3)', () => {
     await as(db, 'authenticated', PARENT_A, () =>
       db.exec(`delete from public.children where parent_id='${PARENT_B}'`),
     )
-    expect(await n('authenticated', PARENT_B, 'select count(*) n from public.children')).toBe(1)
+    expect(
+      await n(
+        'authenticated',
+        PARENT_B,
+        'select count(*) n from public.children',
+      ),
+    ).toBe(1)
   })
   it('enforces nickname and age-band constraints (minimal child data)', async () => {
     for (const row of [
@@ -118,13 +157,17 @@ describe('legacy grown-up account isolation (SEC-1, constitution §3)', () => {
     ])
       await expect(
         as(db, 'authenticated', PARENT_A, () =>
-          db.exec(`insert into public.children(parent_id, nickname, age_range) values (${row})`),
+          db.exec(
+            `insert into public.children(parent_id, nickname, age_range) values (${row})`,
+          ),
         ),
       ).rejects.toThrow()
   })
   it('deleting the auth user cascades the grown-up and child data', async () => {
     await db.exec(`delete from auth.users where id='${PARENT_B}'`)
-    expect(await n('authenticated', ADMIN, 'select count(*) n from public.children')).toBe(0)
+    expect(
+      await n('authenticated', ADMIN, 'select count(*) n from public.children'),
+    ).toBe(0)
   })
 })
 
