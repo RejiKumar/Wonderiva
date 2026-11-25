@@ -26,7 +26,10 @@ test('J1 interface language and content language are independent', async ({
   await page.getByTestId('content-card').first().click()
   await expect(page.getByTestId('story-reader')).toBeVisible()
   await expect(page.getByTestId('story-text')).toContainText('கோடைக்காலத்தில்')
-  await expect(page.getByTestId('read-aloud')).toBeVisible()
+  // Read-aloud is capability-gated on speechSynthesis (absent in some engines): degrade, don't fail.
+  if (await page.evaluate(() => 'speechSynthesis' in window))
+    await expect(page.getByTestId('read-aloud')).toBeVisible()
+  else await expect(page.getByTestId('read-aloud')).toHaveCount(0)
   await page.getByTestId('story-next').click()
   await page.goBack()
 
@@ -44,6 +47,12 @@ test('J1 interface language and content language are independent', async ({
 
 test('J2 song playback, repeat and playlist', async ({ page }) => {
   await page.goto('/en/songs')
+  test.skip(
+    !(await page.evaluate(
+      () => 'AudioContext' in window || 'webkitAudioContext' in window,
+    )),
+    'no WebAudio in this engine; the player hides Play (capability-gated)',
+  )
   await page
     .getByTestId('content-card')
     .filter({ hasText: 'Little Star Lullaby' })

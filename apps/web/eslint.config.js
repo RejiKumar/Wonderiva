@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import noLiteralString from './lint-rules/no-literal-string.js'
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage'] },
+  { ignores: ['dist', 'dist-e2e', 'coverage'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

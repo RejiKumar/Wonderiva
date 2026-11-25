@@ -20,7 +20,13 @@ async function focusedInfo(page: Page) {
 
 test('skip link is first, becomes visible, and moves focus to main', async ({
   page,
+  browserName,
 }) => {
+  // Safari/WebKit does not Tab to links unless the user enables it (Option+Tab), so this check is Chromium/Firefox only.
+  test.skip(
+    browserName === 'webkit',
+    'WebKit skips links when tabbing by default',
+  )
   await page.goto('/en')
   await expect(page.locator('.wv-skip')).toBeAttached()
   await page.keyboard.press('Tab')

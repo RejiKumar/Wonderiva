@@ -5,8 +5,16 @@ export interface Melody {
   notes: [number, number][] // [midi, beats]
 }
 
-export const canSynth = (): boolean =>
-  typeof window !== 'undefined' && 'AudioContext' in window
+type AudioCtor = typeof AudioContext
+const audioCtor = (): AudioCtor | undefined =>
+  typeof window === 'undefined'
+    ? undefined
+    : (window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: AudioCtor })
+        .webkitAudioContext)
+
+/** True when the browser can synthesize audio (older Safari exposes only the prefixed constructor). */
+export const canSynth = (): boolean => audioCtor() !== undefined
 
 const midiToHz = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
 
@@ -22,7 +30,7 @@ export function playMelody(
   volume = 0.18,
 ): MelodyHandle {
   if (!canSynth()) return { stop: () => undefined, done: Promise.resolve() }
-  const ctx = new AudioContext()
+  const ctx = new (audioCtor() as AudioCtor)()
   const beat = 60 / melody.tempo
   let t = ctx.currentTime + 0.05
   const timers: number[] = []

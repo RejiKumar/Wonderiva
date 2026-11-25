@@ -22,3 +22,6 @@ Grown-up accounts (legacy, optional): email, password hash (Supabase), UI langua
 - Legal review (COPPA/GDPR-K/DPDP) and a cookie/consent decision are outstanding (R-05).
 - `apps/web/.env.local` in this workspace contains a real Supabase project URL/key from the legacy project; it is git-ignored. Rotate if the repository is ever shared.
 - No critical/high issues known in implemented code; an independent security review is recommended before launch.
+
+## Dependency advisories
+Runtime dependencies: 0 known advisories (`zod` fixed). Dev/build-time: 4 moderate (glob, minimatch via vite-plugin-pwa/workbox-build); no compatible fix exists; accepted as R-12.

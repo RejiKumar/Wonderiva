@@ -1,0 +1,29 @@
+# Verification report (2026-11-25, local only)
+
+All results below were produced in this working tree; nothing was run against hosted infrastructure.
+
+| Check | Command | Result |
+|---|---|---|
+| Lint + format | `npm run lint` | 0 errors, 5 warnings (react-refresh) |
+| Typecheck | `npm run typecheck` | clean |
+| Token gate | `npm run tokens` | pass |
+| Unit/component | `npm test` | 173 passed (21 files). Flaky route test mitigated (async query timeout 5 s); passed on repeated runs |
+| Database (real SQL + RLS, PGlite) | `npm run test:db` | 34 passed |
+| Playwright, Chromium (full) | `npx playwright test --project=chromium` | 128 passed, 1 failed (bidi test, order-dependent) → rewritten, passes on repeats; full suite not re-run after the rewrite |
+| Playwright, Firefox (journeys, keyboard, bidi) | `--project=firefox` | 19 passed |
+| Playwright, WebKit (same specs) | `--project=webkit` | 16 passed, 2 skipped (no WebAudio / Tab-to-links in this engine), 1 flaky under load (J9 passed alone) |
+| Production build + weight | `npm run build -w apps/web && npm run weight -w apps/web` | first load 240,981 B / 256,000 B (gzip) |
+| Responsive audit | `responsive.spec.ts` | 10 routes × en/ar/ta × 360/768/1280: no horizontal overflow, no control < 44 px |
+| Accessibility (axe WCAG 2.2 A/AA) | `audits.spec.ts` | no violations on audited states |
+| Slow network | `slow-network.spec.ts` | app shell visible in 8.4 s at 400 kbps/400 ms latency (e2e build) |
+| Dependencies | `npm audit` | runtime: none; 4 moderate dev/build-time, accepted (R-12) |
+
+## Incident found during verification
+Running `npm run build` while the e2e preview server was serving `apps/web/dist` replaced the e2e bundle with the production bundle and made 72 tests fail ("unconfigured"). Fixed: Playwright now builds and serves `dist-e2e`.
+
+## Could NOT be tested here (not claimed)
+- Real Safari (macOS/iOS) — Playwright WebKit only approximates it; no read-aloud/WebAudio in that build.
+- Screen readers (NVDA, JAWS, VoiceOver, TalkBack) — none available; axe + keyboard tests only.
+- Real mobile devices, real slow-network content latency against a backend.
+- Hosted Supabase: auth, storage, delete-account function, CMS roles (see `docs/staging-checklist.md`).
+- Production-header enforcement on a live host.

@@ -12,3 +12,4 @@
 | R-09 | SPA-only SEO: weak non-Google indexing, no rich previews | Med | ADR-006 proposes prerender; awaiting approval | Open |
 | R-10 | No published takedown/contact route for child-safety reports | Med | needs owner-supplied contact; process in `docs/content-readiness.md` §4 | Open |
 | R-11 | Slow-network content latency unmeasured against real backend | Low | shell load measured under throttling (8.4 s @ 400 kbps, e2e build); content needs staging | Open |
+| R-12 | 4 moderate npm advisories (glob/minimatch via vite-plugin-pwa → workbox-build) | Low | Build-time only (runs on our own file tree in CI/dev; nothing ships to users). The only `npm audit fix --force` path downgrades vite-plugin-pwa to 1.1.0, incompatible with Vite 8 — not applied. Re-check when workbox-build updates. | Accepted (2026-11-25) |
