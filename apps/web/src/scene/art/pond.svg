@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">
-  <ellipse cx="60" cy="46" rx="54" ry="27" fill="var(--color-slate)" opacity="0.4" />
-  <ellipse cx="60" cy="43" rx="45" ry="21" fill="var(--color-sky)" opacity="0.9" />
-  <g stroke="var(--color-paper)" stroke-width="2" fill="none" opacity="0.75">
-    <path d="M36 40 Q46 34 56 40" />
-    <path d="M60 48 Q72 43 84 48" />
-    <path d="M46 52 Q54 48 62 52" />
-  </g>
-</svg>

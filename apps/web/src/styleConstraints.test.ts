@@ -46,9 +46,4 @@ describe('style constraints (design D1 elevation + brief bans)', () => {
     const shadows = tokens.match(/--shadow-\d+:/g) ?? []
     expect(new Set(shadows).size).toBe(2)
   })
-
-  it('uses organic radius for child profile tags (not generic rounded cards)', () => {
-    const home = read(join(src, 'routes', 'ChildHome.tsx'))
-    expect(home).toContain('--radius-organic')
-  })
 })

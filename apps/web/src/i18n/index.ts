@@ -1,8 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import en from './locales/en/common.json'
-import enScene from './locales/en/scene.json'
-import taScene from './locales/ta/scene.json'
 import { DEFAULT_LANGUAGE, isSupported, languageInfo } from './languages'
 
 // English is bundled; every other language is a lazily loaded chunk (NFR-1).
@@ -13,8 +11,7 @@ const loaders = import.meta.glob(
 
 void i18n.use(initReactI18next).init({
   resources: {
-    en: { common: en, scene: enScene },
-    ta: { scene: taScene },
+    en: { common: en },
   },
   lng: DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,

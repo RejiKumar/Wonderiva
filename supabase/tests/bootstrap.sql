@@ -8,3 +8,5 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
 end $$;
 grant usage on schema public, auth to anon, authenticated;
+-- Hosted Supabase grants all privileges on new public tables to these roles; RLS is the only gate. Mirror that.
+alter default privileges in schema public grant all on tables to anon, authenticated;
