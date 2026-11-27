@@ -26,3 +26,4 @@
 | D-023 | 2026-11-27 | The edit-time trigger runs with the caller's rights (no `SECURITY DEFINER`), fires only when content or status changes, and has no `EXECUTE` grant. | Engineering |
 | D-024 | 2026-11-27 | A language save is successful only when the account row returns the new value; otherwise the screen says so and restores the last confirmed language. | Owner (requirement) / Engineering |
 | D-025 | 2026-11-27 | No server or database text is shown in the grown-up screens; existing localized strings are used now, specific messages are ACC-9. | Owner |
+| D-026 | 2026-11-27 | A test that switches the interface language waits for the switch to be applied before asserting on it. The CI failure was fixed in the test, without changing timeouts, retries, the workflow or the application. | Engineering |

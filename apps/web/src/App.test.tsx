@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -128,6 +128,9 @@ describe('content language is independent of interface language (I18N-2)', () =>
 
     await user.selectOptions(screen.getByTestId('ui-language'), 'ml')
     expect(screen.getByTestId('location')).toHaveTextContent('/ml/stories')
+    // The Malayalam bundle loads lazily and <html lang> is set after it, so
+    // wait for the switch before checking what it left unchanged.
+    await waitFor(() => expect(document.documentElement.lang).toBe('ml'))
     // interface changed, content-language filter and shown content did not
     expect(await screen.findByTestId('filter-content-language')).toHaveValue(
       'ta',
@@ -135,7 +138,6 @@ describe('content language is independent of interface language (I18N-2)', () =>
     const after = await screen.findAllByTestId('content-card')
     expect(after).toHaveLength(1)
     expect(after[0]).toHaveTextContent('தமிழ் கதை')
-    expect(document.documentElement.lang).toBe('ml')
   })
 
   it('sets rtl for Arabic', async () => {

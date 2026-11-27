@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — CI fix (2026-11-27)
+- Tests: the interface-language test waits for the new language to be applied, fixing a race that failed CI. No application change.
+
 ## Unreleased — readiness fixes (2026-11-27)
 - Added migration `20261127110000_backfill_parents.sql` (7th): accounts that existed before the schema can use the grown-up area (not applied to any hosted project).
 - Fixed: the account-deletion placeholder was cut off in Tamil and Malayalam on narrow screens; it now shows the word to type.

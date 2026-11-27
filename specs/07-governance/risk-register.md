@@ -2,7 +2,7 @@
 | ID | Risk | Sev | Mitigation | Status |
 |---|---|---|---|---|
 | R-01 | Live Supabase key in .env.local | High | gitignored; local DB only | Open |
-| R-02 | No git history | Med | local commits made (owner authorized 2026-11-25); not pushed | Mitigated |
+| R-02 | No git history | Med | local commits made (owner authorized 2026-11-25); pushed to GitHub `main` up to `5fcef4a` (2026-11-27) | Mitigated |
 | R-03 | Legacy constraint conflict | Low | D-004 | Closed |
 | R-04 | No real media/narration/translation professionals | High | sample content flagged; translations need human review before launch | Open |
 | R-05 | COPPA/GDPR-K legal review not performed | High | needs counsel; data-minimal design | Open |
@@ -19,3 +19,5 @@
 | R-16 | The deployed app never updated `content_translations.updated_at` | Low | Database trigger (D-022, D-023); earlier times are not corrected | Fixed in the repository 2026-11-27; not applied |
 | R-17 | Grown-up screens showed raw database text, and a language save that changed nothing reported success | Low | Raw text removed and the save is confirmed (D-024, D-025). Some messages are still English text written by the app (nickname validation, duplicate nickname, not-connected notice): ACC-9 | Partly fixed; localization open |
 | R-18 | The language saved on the account is never read back, so a later visit or another device uses the browser language | Low | Found 2026-11-27 while fixing the save. Needs a read on sign-in with its own acceptance test | Open |
+| R-19 | Choosing a second interface language while the first is still downloading can leave the interface in the first one, although the address and selector show the second (I18N-2, I18N-3) | Low | Found 2026-11-27; reproduced with a delayed bundle (`loadLanguage('ml')` then `('en')` ends in `ml`). `loadLanguage` should apply only the latest request, with a test | Open |
+| R-20 | CI failed on `fca10f8` and `5fcef4a`: a test read `<html lang>` before the lazy language bundle had arrived, so later CI steps never ran | Med | Test waits for the switch (D-026); CI steps replayed locally (`docs/staging-acceptance-report.md` §K) | Fixed locally 2026-11-27; not committed, CI not re-run |

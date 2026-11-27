@@ -1,6 +1,6 @@
 # WONDER — consolidated local verification and staging readiness report
 
-Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §J**; §I is its first half, §H describes `ea74541`, §G `56f8eb6`, and §A–§F `54c9d19`.
+Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §K**; §J describes `5fcef4a`, §I is its first half, §H describes `ea74541`, §G `56f8eb6`, and §A–§F `54c9d19`.
 
 ## A. Local verification results (actual exit codes)
 Runner: `node scripts/verify-local.mjs` (records real child exit codes and logs in `verification-logs/`, git-ignored). Run on 2026-11-27, overall exit **0**.
@@ -251,4 +251,46 @@ Extends §I (same uncommitted tree) and is committed with it. No GitHub or Supab
 | Firefox | `… --project=firefox --workers=1` | 0 | 166 s | **38 passed** |
 | WebKit | `… --project=webkit --workers=1` | 0 | 173 s | **36 passed, 2 skipped** (J2 song playback: no WebAudio; skip link: WebKit does not Tab to links) |
 
-No retries or failures. CI has not run. Hosted Supabase behaviour is unverified.
+No retries or failures. CI had not run when this was written (see §K). Hosted Supabase behaviour is unverified.
+
+## K. CI failure on `5fcef4a` and its fix (2026-11-27; not committed)
+GitHub Actions was read only, in the browser. No push, repository or workflow setting change, Supabase action or deployment.
+
+### What failed
+Run [45969270738](https://github.com/RejiKumar/Wonderiva/actions/runs/45969270738) (push to `main`, commit `5fcef4a`), job `check`, step `npm run check`:
+- `src/App.test.tsx` › content language is independent of interface language (I18N-2) › Tamil content stays Tamil after switching the interface language
+- `AssertionError: expected 'en' to be 'ml'` at `src/App.test.tsx:138`
+- 1 failed, 223 passed (224). Exit code 1.
+
+Skipped as a result: the database tests, build, bundle gate, browser install and browser tests. The same assertion failed in run 45612185455 (`fca10f8`).
+
+### Cause
+`loadLanguage` imports the Malayalam bundle on demand and sets `<html lang>` only after it arrives. The test read the attribute straight after choosing the language; the queries before it found elements without waiting for that import. It passed when the import was quick (local runs) and failed when it was slow. For the same reason the content assertions could run before the interface had changed. Reproduced locally: the unchanged test with the import delayed by 300 ms gives the same error on the same line.
+
+### Fix
+`App.test.tsx` only: wait (`waitFor`) for `<html lang="ml">` directly after switching, before the unchanged checks that the content filter and the Tamil card stayed the same. No assertion removed, no timeout, retry, workflow or application change.
+
+| Check of the fixed test | Result |
+|---|---|
+| `App.test.tsx`, normal | 10 / 10 passed |
+| Malayalam and Arabic imports delayed 300, 1500, 3000 ms | 10 / 10 passed each time |
+| Malayalam import never finishes (the test must fail) | failed (timed out at the default 5 s) |
+| 20 repeated runs of the file | 20 / 20 passed |
+
+### Replay of the CI steps
+Fresh clone of `5fcef4a` plus the fix, LF checkout, `npm ci --offline`, `CI=1`, no Supabase variables, on Windows with Node 24. Browsers were already installed, so the install step was not run. Documents were edited afterwards; no code, test or migration file changed.
+
+| Command | Exit | Time | Result |
+|---|---|---|---|
+| `npm run check` | 0 | 52 s | 0 lint errors / 5 warnings; formatting, token gate and typecheck passed; **224** unit/component; **283** DB |
+| `npm run test -w apps/web -- --maxWorkers=2` (extra) | 0 | 37 s | 224 passed |
+| `npm run build -w apps/web` | 0 | 5 s | warning: a chunk exceeds 500 kB minified |
+| `npm run weight -w apps/web` | 0 | 1 s | **243,038 B / 256,000 B** (§J's 243,071 B was built with fake Supabase values) |
+| `npm run test:e2e` (three engines together, 2 workers) | 0 | 666 s | **268 passed, 2 skipped**: Chromium 194, Firefox 38, WebKit 36 + the 2 known skips |
+
+A first replay stopped at the format check because Windows Git checked the clone out with CRLF line endings; that was the replay's setup, and it was repeated with LF.
+
+### Still open
+- CI has not run on the fix. The browser, build and bundle steps have never run in CI for `54c9d19` to `5fcef4a`; the replay ran on a faster Windows machine, not on the Ubuntu runner (fonts, speed).
+- R-19: a slow earlier language switch can override a later one (application defect, not fixed here).
+- Annotation on the run: `actions/checkout@v4` and `actions/setup-node@v4` target Node.js 20, which GitHub is deprecating.
