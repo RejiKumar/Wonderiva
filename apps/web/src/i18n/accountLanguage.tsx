@@ -61,6 +61,8 @@ interface Session {
   standIn: boolean
   /** The grown-up screens have been left since the latest choice. */
   left: boolean
+  /** A save failed while a newer choice was downloading, so the screen has still to be put back. */
+  owed: boolean
 }
 
 const newSession = (userId: string | null): Session => ({
@@ -76,6 +78,7 @@ const newSession = (userId: string | null): Session => ({
   failedChoice: null,
   standIn: false,
   left: false,
+  owed: false,
 })
 
 /**
@@ -179,12 +182,18 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
       // D2: only a language that has been shown is saved.
       if (outcome !== 'applied') {
         if (outcome === 'failed') mine.failedChoice = language
+        if (mine.choice !== choice) return
         // Nobody is there to keep a screen for, or the choice was left before it appeared.
-        if (mine.choice === choice && (outcome === 'superseded' || mine.left))
-          patch(mine, { hold: null })
+        if (outcome === 'superseded' || mine.left) patch(mine, { hold: null })
+        // This choice will not appear, so an earlier one that was never saved must not stay (A-8).
+        else if (mine.owed) {
+          mine.owed = false
+          patch(mine, {}, true)
+        }
         return
       }
       if (session.current !== mine) return
+      mine.owed = false
       if (mine.choice === choice) patch(mine, { hold: language })
 
       const save = ++mine.save
@@ -217,6 +226,7 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
             return
           }
           mine.standIn = !mine.confirmed
+          mine.owed = !!mine.pending?.isLatest()
           // The grown-up screen, if it is still there, follows this back. No other screen is touched (A-7).
           patch(
             mine,

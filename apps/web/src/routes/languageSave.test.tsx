@@ -166,6 +166,33 @@ describe('save only what has been shown (A-8, D2)', () => {
   })
 })
 
+describe('a failed save overtaken by a choice that also fails (A-8)', () => {
+  it.each(['save first', 'download first'])(
+    'settles on the account’s language when the %s answers',
+    async (order) => {
+      const fake = await openArea()
+      const answer = heldSaves(fake)
+      choose('ml')
+      await bundles.arrive('ml')
+      await waitFor(() => expect(writes(fake)).toEqual(['ml']))
+      choose('ta')
+      if (order === 'save first') {
+        await answer(0, refused)
+        await bundles.fail('ta')
+      } else {
+        await bundles.fail('ta')
+        await answer(0, refused)
+      }
+      // the account still holds what was there before: so do the screen and the selector
+      await waitFor(() => expect(document.documentElement.lang).toBe('en'))
+      expect(select().value).toBe('en')
+      expect(screen.getByTestId('language-error')).toBeInTheDocument()
+      expect(screen.queryByTestId('language-saved')).not.toBeInTheDocument()
+      expect(writes(fake)).toEqual(['ml'])
+    },
+  )
+})
+
 describe('leaving, signing out and the child area (A-7, D4)', () => {
   it('a save that fails after the area was left does not change the language', async () => {
     const fake = await openArea()
