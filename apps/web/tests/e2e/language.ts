@@ -61,9 +61,18 @@ export async function controlBundle(page: Page, code: string, mode: Mode) {
     /** Lets the held download finish and waits until the app has had it. */
     async release() {
       await expect.poll(() => held.length).toBeGreaterThan(0)
+      // From now on this bundle arrives, whoever asks: WebKit sometimes requests it a second time for the
+      // import below, and a request held after the release would never be answered.
+      state.mode = 'pass'
+      const url = requests[0]!
+      const delivered = page.waitForEvent(
+        'requestfinished',
+        (r) => r.url() === url,
+      )
       for (const finish of held.splice(0)) await finish()
-      // Awaiting the same module resolves after the app's own continuation has run.
-      await page.evaluate((url) => import(url).then(() => true), requests[0]!)
+      await delivered
+      // The module resolves after the app's own continuation has run.
+      await page.evaluate((module) => import(module).then(() => true), url)
     },
   }
 }
