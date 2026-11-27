@@ -37,7 +37,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | CMS-1, CMS-2, CMS-4 | features.md §CMS | `pages/Admin.tsx`, `content/admin.ts`, workflow trigger | DB; U; E2E J9 | V |
 | CMS-3 | features.md §CMS | translations, media, featured flag | DB; E2E J9 | **P** (PARTIAL: no categories, countries or cultures management; needs a dedicated secure admin workflow, D-019) |
 | CMS-5 media storage | api-and-database.md | `migrations/…media_storage.sql`, `…hardening.sql` (SVG ban) | DB `hardening.test.ts` (against a storage stub) | P (policy logic tested; real bucket needs hosted Supabase) |
-| SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts`, `hardening.test.ts` (198 database tests in total, 2026-11-27) | V (local Postgres only; hosted Supabase unverified) |
+| SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts`, `hardening.test.ts` (313 database tests in total, 2026-11-27) | V (local Postgres only; hosted Supabase unverified) |
 | SEC-8 least-privilege grants | requirements.md, api-and-database.md "Privileges", ADR-007 | `migrations/20261127100000_explicit_grants.sql`; `localRepository.ts` applies all migrations | DB `cleanup.test.ts` (removed privileges, edit-time trigger), `grants.test.ts` (open and revoked default privileges, cross-parent, upgrade path), `authz.test.ts`; E2E J9 (staff flow through the grants) | P (local Postgres only; hosted unverified) |
 | SEC-2/6 no trackers/UGC | security.md | — | E2E third-party request test | V |
 | SEC-3/7 gates | security.md | `ui/ParentGate.tsx` | E2E J8 | V |
@@ -45,7 +45,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | SEC-5 headers | deployment.md | `public/_headers` (strict CSP, COOP) | U `headers.test.ts` | P (policy verified statically; enforcement on live host unverified) |
 | A11Y-1..4 | design-system.md | skip link, focus, aria, reduced motion, content `lang`/`dir` | E2E `audits.spec.ts` (axe), `keyboard.spec.ts`, `bidi.spec.ts` | V (no screen-reader testing) |
 | SEO-1 | features.md | `lib/seo.ts`, WebSite + item JSON-LD, og tags, noscript, noindex on soft-404/admin/search | U `seo.test.ts`; E2E `seo.spec.ts` | P (client-rendered only; ADR-006 proposed) |
-| NFR-1 budget | requirements.md | code split admin + language bundles | `npm run weight` (241.5 KB / 256 KB) | V |
+| NFR-1 budget | requirements.md | code split admin + language bundles | `npm run weight` (245,513 B / 256,000 B, 2026-11-27) | V |
 | NFR-2 query perf | api-and-database.md | trigram index on `search_text`, partial indexes | — | I (not benchmarked) |
 | NFR-3 slow networks | — | lazy images, PWA shell cache | E2E offline (shell); `slow-network.spec.ts` (shell 8.4 s @ 400 kbps; content latency unverified) | P |
 | NFR-4 responsive | design-system.md | CSS grid/rails, 44 px targets | E2E `responsive.spec.ts`: 10 routes × en/ar/ta × 360/768/1280, no overflow, no undersized controls | V |

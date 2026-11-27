@@ -1,6 +1,6 @@
 # Milestone plan: language reliability (R-19, R-18)
 
-**Status: APPROVED 2026-11-27 by the owner, with the changes in §4.1. Not yet implemented.** Baseline `14e9870` (CI run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510) passed).
+**Status: IMPLEMENTED and verified locally, 2026-11-27; not pushed, not run in CI, nothing applied to a hosted project.** Approved with the changes in §4.1. Baseline `14e9870` (CI run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510) passed). §2 and §3 describe the baseline; evidence is in §12.
 
 ## 1. Scope
 Two tasks, each verifiable and committable on its own.
@@ -113,14 +113,14 @@ The recommendations as put to the owner. **§4.1 is what was approved and is bin
 
 ### Design
 - One controller in `i18n/index.ts`: a request counter; after each await, a request that is no longer newest stops. It returns `applied`, `superseded` or `failed` and does not throw.
-- It publishes `{ requested, shown, failed }` for React (`useSyncExternalStore`, no new dependency). A request for the shown language still supersedes a pending one.
-- A failed download is not remembered by the app. Because the tested Chromium kept the failed import (B1), **Reload** is the recovery to rely on: it worked in all three engines.
+- It publishes `{ requested, shown, status }` for React (`useSyncExternalStore`, no new dependency). A request for the shown language still supersedes a pending one.
+- A failed download is not remembered by the app. Because the tested Chromium kept the failed import (B1), a retry fetches the bundle as a file (`i18n/bundles.ts`), so **Try again** works without a reload in all three engines; **Reload** remains.
 - One notice component used by the public layout and the grown-up screens. Two new strings (message with the language's native name, Reload) in nine languages.
-- `ParentArea` replaces its own parallel load/save handling with: request → if `applied`, save → on save failure, request the last confirmed language only if still mounted and still newest.
+- The account provider replaces `ParentArea`'s parallel load/save handling: request → if `applied`, save → on save failure, a mounted grown-up screen goes back to the last confirmed language; no other screen changes.
 
 ### Files
-Application: `i18n/index.ts`, `layout/Layout.tsx`, `App.tsx` (`DetectedLanguage`), `routes/ParentArea.tsx`, new `components/LanguageNotice.tsx`, `i18n/locales/*/common.json`, styles if needed (token gate applies).
-Tests: new `i18n/loadLanguage.test.ts`; `App.test.tsx`; `routes/parentArea.test.tsx`; new `tests/e2e/language-switch.spec.ts`; `playwright.config.ts` (add that spec to the Firefox and WebKit `testMatch`; no timeout, retry or worker change).
+Application: `i18n/index.ts`, `controller.ts`, `bundles.ts`, `useLanguageState.ts`, `accountLanguage.tsx`, `accountLanguageContext.ts`, `layout/Layout.tsx`, `App.tsx`, `routes/ParentArea.tsx`, `components/LanguageNotice.tsx`, `lib/auth.ts`, `auth/AuthContext.tsx`, `i18n/locales/*/common.json`.
+Tests: new `i18n/controller.test.ts`, `bundles.test.ts`, `startup.test.ts`, `languageSwitch.test.tsx`, `routes/languageSave.test.tsx`; changed `routes/parentArea.test.tsx`, `lib/auth.test.ts`, `tests/e2e/pwa.spec.ts`; new `tests/e2e/language-switch.spec.ts`; `playwright.config.ts` (add that spec to the Firefox and WebKit `testMatch`; no timeout, retry or worker change).
 
 ## 6. Task B — ACC-10 saved language restored
 
@@ -149,14 +149,14 @@ Order of precedence on the grown-up screens: a choice made in this visit → the
 
 ### Design
 - `lib/auth.ts`: `readLanguage(client, userId)` returns a supported code, "none", or "failed"; never passes database text on.
-- A hook under `AuthProvider`, keyed on the user id, reads in an effect (not inside the auth state callback) and asks the Task A controller. A choice counter and the user id guard against late results.
-- One resolver for the preferred language, used by `RootRedirect`, `UiGuard` and `DetectedLanguage`, so detection cannot overwrite a saved value.
+- `AccountLanguageProvider`, keyed on the user id, reads in an effect (not inside the auth state callback). The user id and a count of confirmed writes guard against late results.
+- It gives one answer for the grown-up screens and one for `/`, so detection cannot overwrite a saved value. `UiGuard` keeps browser detection (D3).
 - Device copy through `lib/localState.ts` (`wonderiva.uiLang`).
 - `ParentArea`: the last confirmed value starts from the read; saves are queued.
 
 ### Files
-Application: `lib/auth.ts`, `auth/AuthContext.tsx`, new `i18n/preferredLanguage.ts` (resolver and hook), `lib/localState.ts`, `App.tsx`, `routes/ParentArea.tsx`, `lib/types.ts` if a row type is added, locale files.
-Tests: `lib/auth.test.ts`; new `routes/savedLanguage.test.tsx`; `routes/parentArea.test.tsx`; `routes/recovery.test.tsx`; `test/fakes.ts` (add `parents` select); new `tests/e2e/saved-language.spec.ts`; `tests/e2e/helpers.ts` and account specs that mock `parents`; `playwright.config.ts` `testMatch`.
+Application: `lib/auth.ts`, `auth/AuthContext.tsx`, `i18n/accountLanguage.tsx`, `deviceLanguage.ts`, `useStartPageLanguage.ts`, `lib/localState.ts`, `App.tsx`, `layout/Layout.tsx`, `routes/ParentArea.tsx`, locale files.
+Tests: `lib/auth.test.ts`; new `routes/savedLanguage.test.tsx`; changed `routes/routes.test.tsx`; `test/fakes.ts` (add `parents` select); new `tests/e2e/saved-language.spec.ts`; changed `tests/e2e/helpers.ts`; `playwright.config.ts` `testMatch`.
 
 ### Database (D5; nothing is applied to any hosted project)
 Existing rows cannot show whether `en` was chosen: it is the column default, migration 7 writes it for older accounts, only `en` was allowed before migration 4, and `parents` has no edit time.
@@ -222,6 +222,29 @@ B depends on A's controller. A does not depend on B or on any database change.
 
 ## 12. Implementation evidence
 
+### Task A (I18N-9)
+Tests were written first and seen failing on the unchanged behaviour: 26 unit and component tests (`verification-logs/lang-reliability/red-A-unit.log`), then all 11 browser tests of `language-switch.spec.ts` against `d688131` (`red-A.log`).
+
+| Criterion | Unit and component tests | Browser tests (3 engines) |
+|---|---|---|
+| A-1 latest wins | `controller.test`; `languageSwitch.test` "latest request wins" | A-1 (two) |
+| A-2 superseded has no effect | `controller.test`; "superseded download that fails" | — |
+| A-3 pending state | "keeps the previous language whole" | A-3 |
+| A-4 failure notice | "keeps the address, shows the language in use", "words the notice" | A-4 (failure, narrow screens) |
+| A-5 recovery | `bundles.test`; "Try again", "choosing the same language again" | A-5 (abort, 404, Reload) |
+| A-6 navigation | "navigation during a download" | A-6 (two) |
+| A-7 nothing after leaving | `languageSave.test` "leaving, signing out"; "removing the app" | — |
+| A-8 account agrees | `languageSave.test` "save only what has been shown"; `auth.test` session guard | A-8 (two) |
+| A-9 independence | "leaves the content filter alone" | journeys J1 |
+| A-10 first visit fails | `startup.test`; "on a first visit" | A-10 |
+| Offline (precache) | — | `pwa.spec` (Chromium) |
+
+Found by the new tests and fixed: a first visit whose download failed had no `dir` or font on `<html>`; the notice was hidden under the sticky header at 320 px.
+One existing test changed its set-up only (`parentArea.test`, "lets only the latest choice decide"): under D2 a choice is saved after it is shown and writes are sequential, so the test now waits for the first choice to appear before making the second. Its assertions are unchanged.
+
+### Migration 9 (ACC-10 data, B-15, B-17)
+`tests/db/languageChoice.test.ts` (30 tests, both privilege baselines) failed before the file existed (`red-migration9.log`) and passes after: fresh project, upgrade from migration 8 with no value changed and no choice invented, second run, rollback and reapply, cross-parent and API-role refusals, no policy change and no new privilege beyond reading the new column. Existing database tests are unchanged except the migration count in `cleanup.test.ts`.
+
 ### Task B (ACC-10)
 Unit and component tests were written first and seen failing (59 failures, `red-B-unit.log`); the browser tests were then run against `21ce60f` (`red-B.log`).
 
@@ -247,25 +270,6 @@ Unit and component tests were written first and seen failing (59 failures, `red-
 Found by tests and fixed during the task: a failed save before the account had answered kept a stand-in language; a failed save could change a child page just opened, away from its address; a failure after leaving could hide the saved language on return; restoring through a changed value alone did not work when the server answered at once.
 Test changes beyond new tests: the shared fake account can be read; the browser sign-in helper simulates the account row every account has (ACC-8); `routes.test` "creates a profile" now waits for the name, a race reproduced on the earlier code with a 20 ms delay (`profile-race-before.log`). `saved-language.spec` blocks the service worker: in Playwright's WebKit a controlled page's account requests skipped the simulation after a reload (`sw-probe.log`).
 
-### Migration 9 (ACC-10 data, B-15, B-17)
-`tests/db/languageChoice.test.ts` (30 tests, both privilege baselines) failed before the file existed (`red-migration9.log`) and passes after: fresh project, upgrade from migration 8 with no value changed and no choice invented, second run, rollback and reapply, cross-parent and API-role refusals, no policy change and no new privilege beyond reading the new column. Existing database tests are unchanged except the migration count in `cleanup.test.ts`.
-
-### Task A (I18N-9)
-Tests were written first and seen failing on the unchanged behaviour: 26 unit and component tests (`verification-logs/lang-reliability/red-A-unit.log`), then all 11 browser tests of `language-switch.spec.ts` against `d688131` (`red-A.log`).
-
-| Criterion | Unit and component tests | Browser tests (3 engines) |
-|---|---|---|
-| A-1 latest wins | `controller.test`; `languageSwitch.test` "latest request wins" | A-1 (two) |
-| A-2 superseded has no effect | `controller.test`; "superseded download that fails" | — |
-| A-3 pending state | "keeps the previous language whole" | A-3 |
-| A-4 failure notice | "keeps the address, shows the language in use", "words the notice" | A-4 (failure, narrow screens) |
-| A-5 recovery | `bundles.test`; "Try again", "choosing the same language again" | A-5 (abort, 404, Reload) |
-| A-6 navigation | "navigation during a download" | A-6 (two) |
-| A-7 nothing after leaving | `languageSave.test` "leaving, signing out"; "removing the app" | — |
-| A-8 account agrees | `languageSave.test` "save only what has been shown"; `auth.test` session guard | A-8 (two) |
-| A-9 independence | "leaves the content filter alone" | journeys J1 |
-| A-10 first visit fails | `startup.test`; "on a first visit" | A-10 |
-| Offline (precache) | — | `pwa.spec` (Chromium) |
-
-Found by the new tests and fixed: a first visit whose download failed had no `dir` or font on `<html>`; the notice was hidden under the sticky header at 320 px.
-One existing test changed its set-up only (`parentArea.test`, "lets only the latest choice decide"): under D2 a choice is saved after it is shown and writes are sequential, so the test now waits for the first choice to appear before making the second. Its assertions are unchanged.
+### Full verification and what is open
+All A and B criteria have passing local evidence. On a fresh clone of `81817f4` the CI steps passed (329 unit/component, 313 database, 326 browser + 2 known skips, 245,513 B) on the second run. The first run failed two WebKit tests that did not fail again (R-23, cause not established). Results: `docs/staging-acceptance-report.md` §L.
+Open: CI, staging (reading, writing, RLS, migration 9, a real second device), R-22, R-23, native review of three strings.

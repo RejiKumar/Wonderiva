@@ -1,6 +1,6 @@
 # SDD Execution Controller (single authoritative execution record)
 
-Updated: 2026-11-27 (**CI passed on `14e9870`**; language reliability milestone **approved**; earlier CI evidence in `docs/staging-acceptance-report.md` §K; **8 migrations**, none applied to a hosted project; local and CI results recorded in that report). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
+Updated: 2026-11-27 (**language reliability implemented and verified locally, not pushed**: `docs/staging-acceptance-report.md` §L; last CI run passed on `14e9870`; **9 migrations**, none applied to a hosted project). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
 
 ## State model
 `PROPOSED` → `SPECIFIED` → `APPROVED` → `IMPLEMENTING` → `IMPLEMENTED` → `LOCALLY_VERIFIED` → `STAGING_VERIFIED` → `PRODUCTION_READY`
@@ -17,7 +17,7 @@ Rules: a state needs evidence (test name, log or screenshot). Nothing is `STAGIN
 | Staging auth/email settings (site URL, redirect URLs, password length, current-password rule) | Awaiting owner approval (external settings change). Read 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, confirmation on (intended), minimum password length 6 (target 8), current password not required (target required) |
 | Legal/privacy review, native translation review, media licensing | External, not started |
 | Prerender/SSR (ADR-006) | Proposed, awaiting owner approval |
-| Commits and CI | `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a`, `f3e1105`, `14e9870` are on GitHub `main` (2026-11-27). CI **failed** on `5fcef4a` (one test race), fixed in `f3e1105`; **CI passed** on it: run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/45978872373), 224 unit/component, 283 DB, browser 269 passed + 1 skipped (§K). CI also passed on `14e9870` (run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510): same test counts) |
+| Commits and CI | `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a`, `f3e1105`, `14e9870` are on GitHub `main` (2026-11-27). CI **failed** on `5fcef4a` (one test race), fixed in `f3e1105`; **CI passed** on it: run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/45978872373), 224 unit/component, 283 DB, browser 269 passed + 1 skipped (§K). CI also passed on `14e9870` (run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510): same test counts). Local only, not pushed and **not run in CI**: `d688131`, `da9f600`, `21ce60f`, `81817f4` and the records commit after them (§L; R-23) |
 
 ## Requirement register
 Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `apps/web/tests/e2e`. Evidence = latest recorded result in `docs/staging-acceptance-report.md` unless noted.
@@ -52,7 +52,7 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | **SEC-8** least-privilege grants | requirements, api-and-database, ADR-007 | LOCALLY_VERIFIED (new) | `20261127100000_explicit_grants.sql`, `20261127120000_…` | DB `grants.test`, `cleanup.test` on both default-privilege baselines; E2E J9 | SEC-1 | **not applied to staging; real PostgREST behaviour unverified** | owner (2026-11-27 instruction) |
 | A11Y-1..4 | design | LOCALLY_VERIFIED | skip link, focus, aria, `lang`/`dir` | E2E `audits` (axe), `keyboard`, `responsive` | — | screen-reader testing (external) | owner |
 | SEO-1 | features | IMPLEMENTED | `lib/seo.ts`, JSON-LD, noindex | U; E2E `seo` | — | ADR-006 | pending |
-| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 243,038 / 256,000 B without Supabase variables (local and CI, 2026-11-27) | — | — | owner |
+| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 245,513 / 256,000 B without Supabase variables (local replay, 2026-11-27) | — | — | owner |
 | NFR-2 query perf | api-db | IMPLEMENTED | trigram + partial indexes | — | — | not benchmarked | owner |
 | NFR-3 slow networks | requirements | IMPLEMENTED | lazy images, PWA shell | E2E `slow-network` (shell ~8.6 s @ 400 kbps) | — | content latency needs staging | owner |
 | NFR-4 responsive | design | LOCALLY_VERIFIED | grid/rails, 44 px targets | E2E `responsive` (10 routes × en/ar/ta × 3 widths), `account-narrow` (9 languages × 320/360, 3 engines) | — | — | owner |
@@ -62,7 +62,7 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | **ACC-3** password recovery | requirements §ACC | LOCALLY_VERIFIED | `AuthContext` (recovery state), `lib/auth.ts`, `SignInScreen`, `routes/ResetPassword.tsx`, route `/parent/reset` | U `auth.test`, `routes/recovery.test`; E2E `recovery.spec` (Back after sign-out, forged/expired/used links, ordinary session refused, valid recovery, 9 languages × mobile/desktop) | ACC-2 | **hosted email delivery, real token validation, redirect allow-list, rate limits NOT verified (staging only)** | owner |
 | **ACC-4** language preference | requirements §ACC | LOCALLY_VERIFIED | `ParentArea`, `hardening.sql` | DB `hardening`; U `routes.test`, `parentArea.test`, `languageSave.test`, `savedLanguage.test`, `auth.test`; E2E `account-i18n`, `account-narrow` | I18N-1 | staging | owner |
 | **ACC-5** account deletion | requirements §ACC | IMPLEMENTED | edge function `delete-account`, cascades | DB cascade (`authz`, `hardening`); E2E `account-narrow` (confirmation box) | SEC-1 | **function unverified; deploy to staging needs approval** | owner |
-| **I18N-9** reliable language switching | `milestone-language-reliability.md` §5, §12 | LOCALLY_VERIFIED (new) | `i18n/controller.ts`, `bundles.ts`, `accountLanguage.tsx`, `LanguageNotice.tsx` | U 5 files; E2E `language-switch`, `pwa` | I18N-1, I18N-3 | CI not run; native review of 2 strings | owner (2026-11-27) |
+| **I18N-9** reliable language switching | `milestone-language-reliability.md` §5, §12 | LOCALLY_VERIFIED (new) | `i18n/controller.ts`, `bundles.ts`, `accountLanguage.tsx`, `LanguageNotice.tsx` | U 5 files; E2E `language-switch`, `pwa` | I18N-1, I18N-3 | CI not run (R-23); native review of 2 strings | owner (2026-11-27) |
 | **ACC-10** saved language restored | `milestone-language-reliability.md` §6, §12 | LOCALLY_VERIFIED (new) | migration `20261127130000_language_choice.sql`, `lib/auth.ts`, `i18n/accountLanguage.tsx`, `deviceLanguage.ts`, `useStartPageLanguage.ts` | U `auth.test`, `savedLanguage.test`; DB `languageChoice.test`; E2E `saved-language` | I18N-9, ACC-4 | **migration not applied; hosted reading and cross-device behaviour unverified**; native review | owner (2026-11-27) |
 | **ACC-6** localized account messages | requirements §ACC | LOCALLY_VERIFIED (new) | `AuthResult.code`, `lib/authMessage.ts`, `auth.err.*` ×9 | U `auth.test`; E2E `recovery.spec` (text equals each locale's string, no English fallback; Malayalam overflow found and fixed) | I18N-1 | native review of strings | owner |
 | **ACC-9** specific localized grown-up messages | requirements §ACC | SPECIFIED | — | — | ACC-6 | **next localization work item**; native review | pending |
@@ -72,8 +72,8 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | **AGE-1** age bands 0–3/4–6/7–9/10–12 | requirements §AGE | LOCALLY_VERIFIED (new) | migration `20261126100000_age_bands.sql`, `lib/ageBands.ts`, `Catalogue.tsx`, `Parents.tsx`, `ParentArea.tsx`, `types.ts` | DB `agebands.test` (7); U `types.test`; E2E J13 | CAT-1 | staging apply (5th migration) | owner (2026-11-26 instruction) |
 | **BRAND-1** WONDER product identity | `specs/03-design/brand.md` | IMPLEMENTED (product-facing) | locales ×9, `index.html`, manifest, `seo.ts`, JSON-LD, docs | U `locales.test`, `seo.test`; E2E `pwa`, `smoke` | — | brand clearance (external, legal); no logo artwork | owner (working name; clearance pending) |
 
-## Next milestone: language reliability (approved)
-`specs/05-implementation/milestone-language-reliability.md` (R-19, then R-18). Decisions D1–D8 recorded in its §4.1; implementation approved 2026-11-27.
+## Language reliability (implemented locally)
+`specs/05-implementation/milestone-language-reliability.md` (R-19, then R-18). Decisions D1–D8 in its §4.1, evidence in its §12. I18N-9 and ACC-10 are LOCALLY_VERIFIED. Open: push and CI, migration 9 on staging, staging checks, R-22, R-23, native review.
 
 ## Next localization work item
 ACC-9 (`requirements.md`): specific, localized messages in the grown-up screens, with the six acceptance criteria listed there. Not started.
@@ -89,7 +89,7 @@ Owner approval status (same numbering as `specs/07-governance/approval-register.
 5. ~~Push the local commits~~ done 2026-11-27.
 6. ~~Commit and push the CI fix, then confirm the CI run~~ done 2026-11-27: `f3e1105`, CI passed.
 7. ~~Push the CI closure record~~ done 2026-11-27: `14e9870`, CI passed.
-8. Commit the language-reliability planning records (approved 2026-11-27); push not approved.
-9. Implement the milestone with local commits (approved 2026-11-27); push not approved.
+8. ~~Commit the language-reliability planning records~~ done 2026-11-27: `d688131`; push not approved.
+9. ~~Implement the milestone with local commits~~ done 2026-11-27; push not approved.
 
-After 2–4: staging verification of ACC-1..7, CMS-5, SEC-1, I18N-8 using real staging; screenshots; promote states to `STAGING_VERIFIED` with evidence.
+After 2–4: staging verification of ACC-1..8, ACC-10, CMS-5, SEC-1, SEC-8, I18N-8 using real staging; screenshots; promote states to `STAGING_VERIFIED` with evidence.

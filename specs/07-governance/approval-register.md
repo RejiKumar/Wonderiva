@@ -1,25 +1,26 @@
 # Outstanding decisions and approval register (2026-11-27)
 
-On 2026-11-27 the owner approved local engineering work and these local commits: `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a` (backfill / grant cleanup), `f3e1105` (CI fix) and `14e9870` (CI closure record). GitHub `main` is at `14e9870` and its CI run passed. On the same day the owner approved the language-reliability plan with decisions D1–D8 and local commits for it. **Operations 2–4, and any push under 8 or 9, are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
+On 2026-11-27 the owner approved local engineering work and these local commits: `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a` (backfill / grant cleanup), `f3e1105` (CI fix) and `14e9870` (CI closure record). GitHub `main` is at `14e9870` and its CI run passed. On the same day the owner approved the language-reliability plan with decisions D1–D8 and local commits for it; they are made (`d688131`, `da9f600`, `21ce60f`, `81817f4`, records) and **not pushed**. **Operations 2–4, and any push under 8 or 9, are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
 
 ## A. Approval requests
 | # | Operation | Impact | Status |
 |---|---|---|---|
 | 1 | Local commits | Local history only | **Approved 2026-11-27** (`54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a`) |
-| 2 | `supabase db push` of the **9** migrations to `wonder-staging` (`htvwbvkeeyghsknocxbl`) | Creates schema, RLS, grants, trigger, storage bucket/policies; completes any existing accounts. Staging migration history empty at the last check (2026-11-27) | **Not approved.** Set `SUPABASE_DB_PASSWORD` to avoid a temporary login role |
+| 2 | `supabase db push` of the **9** migrations to `wonder-staging` (`htvwbvkeeyghsknocxbl`) | Creates schema, RLS, grants, trigger, storage bucket/policies; completes any existing accounts; adds the language-choice column and trigger (no value changed). Staging migration history empty at the last check (2026-11-27) | **Not approved.** Set `SUPABASE_DB_PASSWORD` to avoid a temporary login role |
 | 3 | Set staging Auth settings by hand in the dashboard: Site URL; redirect allow-list incl. `/parent`, `/parent/reset`; minimum password length 8; require current password on | External settings change. Read on 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, email confirmation **on** (keep), minimum password length **6**, current password required **off** | **Not approved** |
 | 4 | Deploy edge function `delete-account` to staging | Needs the service-role secret to exist server-side in the project (set by Supabase; not shared with the assistant) | **Not approved** |
 | 5 | Push local commits to GitHub `main` | Publishes the work and starts CI | **Approved 2026-11-27** for the four commits; done. CI then failed on `5fcef4a` |
 | 6 | Commit the CI fix and its records, and push it | Local commit; the push starts CI again | Commit **approved 2026-11-27** (`f3e1105`); pushed to `main`; CI run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/45978872373) **passed** |
 | 7 | Push the CI closure record (documents only) to GitHub `main` | Publishes the record and starts CI | **Approved 2026-11-27** (`14e9870`); done; CI run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510) **passed** |
-| 8 | Commit the language-reliability planning records (documents only), and push them | Local commit; a push starts CI | Local commit **approved 2026-11-27**; push **not approved** |
-| 9 | Implement the language-reliability milestone with local commits, and push them | Application, tests, one new migration file, records; a push starts CI | Local work and commits **approved 2026-11-27**; push **not approved** |
+| 8 | Commit the language-reliability planning records (documents only), and push them | Local commit; a push starts CI | Committed **2026-11-27** (`d688131`); push **not approved** |
+| 9 | Implement the language-reliability milestone with local commits, and push them | Application, tests, one new migration file, records; a push starts CI | Local commits **done 2026-11-27**; push **not approved** |
 
 `supabase config push` is **not** part of this register. It would apply every local default that differs from staging (OTP length, TOTP MFA, SMS confirmation, pooler, storage and more), not only the settings in operation 3 (`supabase config diff`, 2026-11-27).
 
 ## B. Other open decisions
 | Decision | Owner | Notes |
 |---|---|---|
+| Should English saved before choices were recorded be restored? (R-22) | Owner | Default under D5: kept, not applied. Restoring it would treat every old default as a choice. No change without a decision |
 | Specify the dedicated, secure administrative workflow (CMS-3, role assignment) | Owner | PARTIAL until then (D-018, D-019) |
 | Temporary database login role | Owner | Evidence in `docs/supabase-login-role-report.md`; no cleanup performed. Decide whether to inspect/remove the role |
 | Staging front-end origin | Owner | None exists; only localhost URLs can be allow-listed today |
@@ -30,6 +31,12 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 | Native-speaker translation review; licensed media; logo artwork | Owner / external | `docs/content-readiness.md` |
 | Legal/privacy review | Counsel | No compliance claim made |
 | Bundling Noto fonts (size vs rendering consistency) | Owner/engineering | `docs/content-readiness.md` |
+
+## D. Prepared external operations (none approved)
+| Operation | Target and command | Effect | Rollback |
+|---|---|---|---|
+| Push (rows 8, 9) | GitHub `main`: `git push origin HEAD:refs/heads/main` from local `master`, never forced | Publishes the five local commits and starts CI (about 18–25 min). Migration files are published, not applied | New revert commits, pushed with approval; history is not rewritten |
+| Apply migrations (row 2) | `wonder-staging`: `supabase db push` with `SUPABASE_DB_PASSWORD`, **before or with** any app release | All 9 migrations; checks in `docs/staging-checklist.md` §A | Per migration in `docs/deployment.md`; for 9: drop trigger, function and column (values kept, recorded choices lost) |
 
 ## C. Closed
 | Item | Result |

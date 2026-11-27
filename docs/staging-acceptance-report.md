@@ -1,6 +1,6 @@
 # WONDER — consolidated local verification and staging readiness report
 
-Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §K**; §J describes `5fcef4a`, §I is its first half, §H describes `ea74541`, §G `56f8eb6`, and §A–§F `54c9d19`.
+Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §L**; §K records the CI failure and fix, §J describes `5fcef4a`, §I is its first half, §H describes `ea74541`, §G `56f8eb6`, and §A–§F `54c9d19`.
 
 ## A. Local verification results (actual exit codes)
 Runner: `node scripts/verify-local.mjs` (records real child exit codes and logs in `verification-logs/`, git-ignored). Run on 2026-11-27, overall exit **0**.
@@ -320,3 +320,56 @@ Run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/4597887237
 - R-13 (WebKit admin test) and R-18 (saved language not read back) are unchanged.
 - The Node.js 20 deprecation notice above.
 - Hosted Supabase behaviour is unverified.
+
+## L. Language reliability, R-19 and R-18 (2026-11-27; committed locally, not pushed)
+No push, GitHub or Supabase contact, hosted migration, Auth change, deployment or data change. Browser tests use a simulated account on a local build.
+
+| Commit | Content |
+|---|---|
+| `d688131` | Plan and the owner's decisions D1–D8 |
+| `da9f600` | I18N-9: reliable language switching (R-19) |
+| `21ce60f` | Migration 9 `20261127130000_language_choice.sql` and its tests (D5) |
+| `81817f4` | ACC-10: saved language restored (R-18) |
+| the commit holding this section | Records |
+
+The migration precedes the application part of ACC-10 because the app reads the new column.
+
+### Replay of the CI steps on `81817f4`
+Fresh clone, LF checkout, `npm ci --offline`, `CI=1`, no `VITE_` variables, Windows, Node 24; browser install skipped (already installed).
+
+| Command | Exit | Time | Result |
+|---|---|---|---|
+| `npm run check` | 0 | 76 s | 0 lint errors / 5 existing warnings; formatting, token gate, typecheck; **329** unit/component (30 files); **313** database (8 files) |
+| `npm run build -w apps/web` | 0 | 6 s | existing warning: a chunk exceeds 500 kB minified |
+| `npm run weight -w apps/web` | 0 | 1 s | **245,513 B / 256,000 B** (baseline 243,038; 10,487 B left) |
+| `npm run test:e2e`, **first run** | **1** | 929 s | **324 passed, 2 failed (WebKit)**, 2 skipped |
+| `npm run test:e2e`, **second run** (same commit, new clone) | 0 | 765 s | **326 passed, 2 skipped**: Chromium 214, Firefox 57, WebKit 55 + 2 known skips (J2 song playback on this Windows build; skip link) |
+
+Slowest browser test in the passing run: Chromium 36.3 s of 90 s, WebKit 49.9 s of 180 s. Slow-network shell 8.8 s. No retry, timeout, worker or budget setting changed.
+
+### The failure in the first run (R-23, cause not established)
+`language-switch.spec` "A-1 a slow earlier choice never replaces a faster later one" and "A-8 account area: a slow earlier choice is neither shown nor saved" each timed out at 180 s in WebKit. Both stopped in the test helper, in `page.evaluate(() => import(chunkUrl))`, which runs after the test releases a held download.
+- Not reproduced: the same six release-using tests ran about 290 times in WebKit in total (alone, repeated, under 8 workers, inside full runs, with temporary diagnostics), with these two hangs the only ones.
+- The clone's traces were not kept, so it is unknown whether the application had received the bundle. It cannot be said whether this is the test harness or the browser's module loading, and it may recur in CI.
+- The helper and tests are unchanged. The replay script now keeps traces when a run fails.
+
+### Evidence that the tests detect the defects
+| Run on the earlier code | Failed as expected |
+|---|---|
+| Task A unit/component tests | 26 |
+| `language-switch.spec` on `d688131` (Chromium) | 11 of 11 |
+| `languageChoice.test` without migration 9 | 22 failed, 6 not run |
+| Task B unit/component tests | 59 |
+| `saved-language.spec` on `21ce60f` (Chromium) | 8 of 8 |
+
+Unit suite repeated 16 times on the Task B tree (default, 2 and 32 workers): 329 passed every time. Full browser runs also passed on the Task A tree (302 + 2 skipped) and the Task B tree (326 + 2 skipped).
+
+### Changes to earlier tests
+- `parentArea.test` "lets only the latest choice decide": waits for the first choice to appear before the second (writes are sequential, D2). Assertions unchanged.
+- `routes.test` "creates a profile": waits for the name it asserts. The race was reproduced on earlier code with a 20 ms delay.
+- Shared fake account: can be read; `getUser` follows the session. Browser sign-in helper: simulates the account row every account has (ACC-8).
+- `cleanup.test`: 9 migrations.
+- `playwright.config.ts`: Firefox and WebKit also run `language-switch` and `saved-language`.
+
+### Not verified
+CI on these commits; hosted Supabase (reading, writing, RLS, migration 9); real devices and screen readers; installed Safari and Chrome versions' handling of a failed import; behaviour after a real redeployment; native review of the new strings (`common.languageFailed`, `common.reload`, `parentArea.languageNotLoaded`).

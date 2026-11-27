@@ -1,6 +1,6 @@
 # Verification report (2026-11-25, local only)
 
-> Superseded for current numbers by `docs/staging-acceptance-report.md` §K (CI failure fix; 224 unit, 283 DB, Chromium 194, Firefox 38, WebKit 36 + 2 skipped; 243,038 B first load without Supabase variables). The tables below are the 2026-11-25 record.
+> Superseded for current numbers by `docs/staging-acceptance-report.md` §L (language reliability, 2026-11-27: 329 unit, 313 DB, Chromium 214, Firefox 57, WebKit 55 + 2 skipped; 245,513 B first load; one earlier run had 2 intermittent WebKit failures, R-23). The tables below are the 2026-11-25 record.
 
 All results below were produced in this working tree; nothing was run against hosted infrastructure.
 
