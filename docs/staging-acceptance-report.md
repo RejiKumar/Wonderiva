@@ -330,28 +330,44 @@ No push, GitHub or Supabase contact, hosted migration, Auth change, deployment o
 | `da9f600` | I18N-9: reliable language switching (R-19) |
 | `21ce60f` | Migration 9 `20261127130000_language_choice.sql` and its tests (D5) |
 | `81817f4` | ACC-10: saved language restored (R-18) |
-| the commit holding this section | Records |
+| `c3b4955` | Records |
+| `bf645ee` | A-8 fix: the saved language returns after a failed save and a failed download |
+| `107ac5e` | R-23 fix in the browser test helper |
+| the commit after these | Records (this text) |
 
 The migration precedes the application part of ACC-10 because the app reads the new column.
 
-### Replay of the CI steps on `81817f4`
-Fresh clone, LF checkout, `npm ci --offline`, `CI=1`, no `VITE_` variables, Windows, Node 24; browser install skipped (already installed).
+### Replay of the CI steps
+Fresh clone each time, LF checkout, `npm ci --offline`, `CI=1`, no `VITE_` variables, Windows, Node 24; browser install skipped (already installed).
 
+Final code, `107ac5e`:
 | Command | Exit | Time | Result |
 |---|---|---|---|
-| `npm run check` | 0 | 76 s | 0 lint errors / 5 existing warnings; formatting, token gate, typecheck; **329** unit/component (30 files); **313** database (8 files) |
+| `npm run check` | 0 | 77 s | 0 lint errors / 5 existing warnings; formatting, token gate, typecheck; **331** unit/component (30 files); **313** database (8 files) |
 | `npm run build -w apps/web` | 0 | 6 s | existing warning: a chunk exceeds 500 kB minified |
-| `npm run weight -w apps/web` | 0 | 1 s | **245,513 B / 256,000 B** (baseline 243,038; 10,487 B left) |
-| `npm run test:e2e`, **first run** | **1** | 929 s | **324 passed, 2 failed (WebKit)**, 2 skipped |
-| `npm run test:e2e`, **second run** (same commit, new clone) | 0 | 765 s | **326 passed, 2 skipped**: Chromium 214, Firefox 57, WebKit 55 + 2 known skips (J2 song playback on this Windows build; skip link) |
+| `npm run weight -w apps/web` | 0 | 1 s | **245,546 B / 256,000 B** (baseline 243,038; 10,454 B left) |
+| `npm run test:e2e` | 0 | 757 s | **326 passed, 2 skipped**: Chromium 214, Firefox 57, WebKit 55 + 2 known skips (J2 song playback on this Windows build; skip link) |
 
-Slowest browser test in the passing run: Chromium 36.3 s of 90 s, WebKit 49.9 s of 180 s. Slow-network shell 8.8 s. No retry, timeout, worker or budget setting changed.
+Slowest browser test: Chromium 34.7 s of 90 s, WebKit 48.6 s of 180 s. Slow-network shell 8.7 s. No retry, timeout, worker or budget setting changed.
 
-### The failure in the first run (R-23, cause not established)
-`language-switch.spec` "A-1 a slow earlier choice never replaces a faster later one" and "A-8 account area: a slow earlier choice is neither shown nor saved" each timed out at 180 s in WebKit. Both stopped in the test helper, in `page.evaluate(() => import(chunkUrl))`, which runs after the test releases a held download.
-- Not reproduced: the same six release-using tests ran about 290 times in WebKit in total (alone, repeated, under 8 workers, inside full runs, with temporary diagnostics), with these two hangs the only ones.
-- The clone's traces were not kept, so it is unknown whether the application had received the bundle. It cannot be said whether this is the test harness or the browser's module loading, and it may recur in CI.
-- The helper and tests are unchanged. The replay script now keeps traces when a run fails.
+All four replays:
+| # | Commit | Check, build, weight | Browser tests |
+|---|---|---|---|
+| 1 | `81817f4` | passed | **failed**: 324 passed, 2 WebKit failed (R-23) |
+| 2 | `81817f4` | passed | 326 passed, 2 skipped |
+| 3 | `bf645ee` | passed | **failed**: 325 passed, 1 WebKit failed (R-23) |
+| 4 | `107ac5e` | passed | 326 passed, 2 skipped |
+
+### R-23: intermittent WebKit hang in the test helper (cause established, fixed)
+Two `language-switch.spec` cases (both in run 1, one of them again in run 3) stopped at 180 s inside `page.evaluate(() => import(chunkUrl))`. The first run's traces were lost and about 290 repeats did not reproduce it; the replay script was changed to keep traces. The third run did, and its trace shows:
+- the application's request for the held Tamil chunk was released and the page was fully in Tamil;
+- the helper's own `import()` made WebKit request the chunk a second time;
+- the helper was still holding requests, so that second request was never answered.
+
+A defect in the test helper; the application behaved correctly. `107ac5e`: after a release every later request for the bundle goes through, and the helper first waits for the application's request to finish. Assertions unchanged. Afterwards: 198 of 198 repeated language tests in three engines, all 11 still failing for the original reason on `d688131`, and replay 4.
+
+### A-8 defect found in final review (fixed)
+If the save of one choice failed while a later choice was downloading, and that download then failed, the grown-up screen stayed on a language the account did not hold. Before `bf645ee` a test failed when the save failed first (the other order passed); both orders pass after.
 
 ### Evidence that the tests detect the defects
 | Run on the earlier code | Failed as expected |
@@ -362,7 +378,7 @@ Slowest browser test in the passing run: Chromium 36.3 s of 90 s, WebKit 49.9 s 
 | Task B unit/component tests | 59 |
 | `saved-language.spec` on `21ce60f` (Chromium) | 8 of 8 |
 
-Unit suite repeated 16 times on the Task B tree (default, 2 and 32 workers): 329 passed every time. Full browser runs also passed on the Task A tree (302 + 2 skipped) and the Task B tree (326 + 2 skipped).
+Unit suite repeated 16 times on the Task B tree (default, 2 and 32 workers): 329 passed every time; 6 more times with the A-8 fix: 331 passed. Full browser runs also passed on the Task A tree (302 + 2 skipped) and the Task B tree (326 + 2 skipped).
 
 ### Changes to earlier tests
 - `parentArea.test` "lets only the latest choice decide": waits for the first choice to appear before the second (writes are sequential, D2). Assertions unchanged.

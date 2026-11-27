@@ -1,6 +1,6 @@
 # Outstanding decisions and approval register (2026-11-27)
 
-On 2026-11-27 the owner approved local engineering work and these local commits: `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a` (backfill / grant cleanup), `f3e1105` (CI fix) and `14e9870` (CI closure record). GitHub `main` is at `14e9870` and its CI run passed. On the same day the owner approved the language-reliability plan with decisions D1–D8 and local commits for it; they are made (`d688131`, `da9f600`, `21ce60f`, `81817f4`, records) and **not pushed**. **Operations 2–4, and any push under 8 or 9, are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
+On 2026-11-27 the owner approved local engineering work and these local commits: `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a` (backfill / grant cleanup), `f3e1105` (CI fix) and `14e9870` (CI closure record). GitHub `main` is at `14e9870` and its CI run passed. On the same day the owner approved the language-reliability plan with decisions D1–D8 and local commits for it; they are made (`d688131`, `da9f600`, `21ce60f`, `81817f4`, `c3b4955`, `bf645ee`, `107ac5e` and a final records commit) and **not pushed**. **Operations 2–4, and any push under 8 or 9, are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
 
 ## A. Approval requests
 | # | Operation | Impact | Status |
@@ -35,7 +35,7 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 ## D. Prepared external operations (none approved)
 | Operation | Target and command | Effect | Rollback |
 |---|---|---|---|
-| Push (rows 8, 9) | GitHub `main`: `git push origin HEAD:refs/heads/main` from local `master`, never forced | Publishes the five local commits and starts CI (about 18–25 min). Migration files are published, not applied | New revert commits, pushed with approval; history is not rewritten |
+| Push (rows 8, 9) | GitHub `main`: `git push origin HEAD:refs/heads/main` from local `master`, never forced | Publishes the eight local commits and starts CI (about 18–25 min). Migration files are published, not applied | New revert commits, pushed with approval; history is not rewritten |
 | Apply migrations (row 2) | `wonder-staging`: `supabase db push` with `SUPABASE_DB_PASSWORD`, **before or with** any app release | All 9 migrations; checks in `docs/staging-checklist.md` §A | Per migration in `docs/deployment.md`; for 9: drop trigger, function and column (values kept, recorded choices lost) |
 
 ## C. Closed

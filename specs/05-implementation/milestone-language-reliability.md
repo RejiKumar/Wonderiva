@@ -271,5 +271,5 @@ Found by tests and fixed during the task: a failed save before the account had a
 Test changes beyond new tests: the shared fake account can be read; the browser sign-in helper simulates the account row every account has (ACC-8); `routes.test` "creates a profile" now waits for the name, a race reproduced on the earlier code with a 20 ms delay (`profile-race-before.log`). `saved-language.spec` blocks the service worker: in Playwright's WebKit a controlled page's account requests skipped the simulation after a reload (`sw-probe.log`).
 
 ### Full verification and what is open
-All A and B criteria have passing local evidence. On a fresh clone of `81817f4` the CI steps passed (329 unit/component, 313 database, 326 browser + 2 known skips, 245,513 B) on the second run. The first run failed two WebKit tests that did not fail again (R-23, cause not established). Results: `docs/staging-acceptance-report.md` §L.
-Open: CI, staging (reading, writing, RLS, migration 9, a real second device), R-22, R-23, native review of three strings.
+All A and B criteria have passing local evidence. Found afterwards and fixed: an A-8 case (two overlapping failures, `bf645ee`) and an intermittent WebKit hang in the test helper (R-23, `107ac5e`). On a fresh clone of `107ac5e` the CI steps passed: 331 unit/component, 313 database, 326 browser + 2 known skips, 245,546 B. Results and the two earlier failed runs: `docs/staging-acceptance-report.md` §L.
+Open: CI, staging (reading, writing, RLS, migration 9, a real second device), R-22, native review of three strings.

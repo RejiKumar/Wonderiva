@@ -1,6 +1,6 @@
 # Verification report (2026-11-25, local only)
 
-> Superseded for current numbers by `docs/staging-acceptance-report.md` §L (language reliability, 2026-11-27: 329 unit, 313 DB, Chromium 214, Firefox 57, WebKit 55 + 2 skipped; 245,513 B first load; one earlier run had 2 intermittent WebKit failures, R-23). The tables below are the 2026-11-25 record.
+> Superseded for current numbers by `docs/staging-acceptance-report.md` §L (language reliability, 2026-11-27: 331 unit, 313 DB, Chromium 214, Firefox 57, WebKit 55 + 2 skipped; 245,546 B first load). The tables below are the 2026-11-25 record.
 
 All results below were produced in this working tree; nothing was run against hosted infrastructure.
 

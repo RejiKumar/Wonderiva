@@ -45,7 +45,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | SEC-5 headers | deployment.md | `public/_headers` (strict CSP, COOP) | U `headers.test.ts` | P (policy verified statically; enforcement on live host unverified) |
 | A11Y-1..4 | design-system.md | skip link, focus, aria, reduced motion, content `lang`/`dir` | E2E `audits.spec.ts` (axe), `keyboard.spec.ts`, `bidi.spec.ts` | V (no screen-reader testing) |
 | SEO-1 | features.md | `lib/seo.ts`, WebSite + item JSON-LD, og tags, noscript, noindex on soft-404/admin/search | U `seo.test.ts`; E2E `seo.spec.ts` | P (client-rendered only; ADR-006 proposed) |
-| NFR-1 budget | requirements.md | code split admin + language bundles | `npm run weight` (245,513 B / 256,000 B, 2026-11-27) | V |
+| NFR-1 budget | requirements.md | code split admin + language bundles | `npm run weight` (245,546 B / 256,000 B, 2026-11-27) | V |
 | NFR-2 query perf | api-and-database.md | trigram index on `search_text`, partial indexes | — | I (not benchmarked) |
 | NFR-3 slow networks | — | lazy images, PWA shell cache | E2E offline (shell); `slow-network.spec.ts` (shell 8.4 s @ 400 kbps; content latency unverified) | P |
 | NFR-4 responsive | design-system.md | CSS grid/rails, 44 px targets | E2E `responsive.spec.ts`: 10 routes × en/ar/ta × 360/768/1280, no overflow, no undersized controls | V |
