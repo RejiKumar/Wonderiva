@@ -108,23 +108,18 @@ describe('RLS (CAT-3, SEC-1)', () => {
     ).toBe(1)
     await as(db, 'authenticated', EDITOR, () => db.exec(ins('editor-made')))
   })
-  it('editor cannot delete, admin can', async () => {
-    await as(db, 'authenticated', EDITOR, () =>
-      db.exec("delete from public.content_items where slug='editor-made'"),
-    )
+  it('neither editor nor admin can delete through the API', async () => {
+    for (const staff of [EDITOR, ADMIN])
+      await expect(
+        as(db, 'authenticated', staff, () =>
+          db.exec("delete from public.content_items where slug='editor-made'"),
+        ),
+      ).rejects.toThrow(/permission denied/)
     expect(
       await count(
         "select count(*) n from public.content_items where slug='editor-made'",
       ),
     ).toBe(1)
-    await as(db, 'authenticated', ADMIN, () =>
-      db.exec("delete from public.content_items where slug='editor-made'"),
-    )
-    expect(
-      await count(
-        "select count(*) n from public.content_items where slug='editor-made'",
-      ),
-    ).toBe(0)
   })
   it('anon cannot see unfinished translations of published items', async () => {
     await db.exec(

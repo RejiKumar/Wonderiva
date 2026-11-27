@@ -20,7 +20,7 @@
 
 ## Release steps
 1. `npm run check && npm run test:e2e` green; `npm run weight -w apps/web` within budget.
-2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted. There are **6** migrations; the last one grants API access, so the app does not work if it is skipped on a project without default grants.
+2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted. There are **8** migrations, applied in file-name order in one run: 6 grants API access (the app does not work without it on a project without default grants), 7 completes existing accounts, 8 narrows the grants and adds the translation edit-time trigger.
 3. Create the first staff user and insert the `admin` role (see `docs/api-and-database.md`).
 4. Build: `VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=… npm run build`. Deploy `apps/web/dist`.
 5. Smoke: `/health.json` returns `{"status":"ok"}`; `/en` shows catalogue rows; `/en/admin` requires sign-in; headers present (`curl -I`).
@@ -46,9 +46,45 @@ It also removes anything granted by hand to those roles on the listed objects, i
 **Recovery**
 - Symptom: `permission denied for table …` (code 42501). Add the single missing privilege in a **new** migration, with its justification and test. This is the preferred fix.
 - Emergency: grant that one privilege in the SQL editor, then record it in a migration. Do not use `grant all`: it restores `TRUNCATE`, which RLS does not restrict.
-- The file can be run again to return to the intended state (tested locally). If it stops part-way, fix the cause and run it again.
+- To return to the intended state, run this file **and then** `20261127120000_grant_cleanup_and_translation_time.sql` (tested locally). Running this one alone grants back three removed privileges. If either stops part-way, fix the cause and run it again.
 - Full reversal: restore the saved privileges. On a project that had no default grants, the previous state leaves signed-in parents without access, so reversal is not a recovery there.
 - On the current empty staging project, dropping the created objects or recreating the project loses nothing.
+
+### Account backfill migration `20261127110000_backfill_parents.sql`
+Inserts one `parents` row for each live account that has none. No table, policy, privilege or function change.
+
+**Sequence:** apply it after migrations 1–6, in the same `db push` or later. It needs no maintenance window: accounts created meanwhile get their row from the trigger, and a conflict is ignored.
+
+**Check before and after** (read-only, SQL editor):
+```sql
+select count(*) from auth.users u left join public.parents p on p.id = u.id
+ where p.id is null and u.deleted_at is null;
+```
+After applying it must return 0.
+
+**Recovery**
+- If it fails (for example the migration role cannot read `auth.users`), no row is written: fix the cause and run it again. Not verified on hosted Supabase.
+- If a row is missing later, run the same file again.
+- Do not delete backfilled rows to undo it: deleting a `parents` row also deletes that account's child profiles. An unused row holds only the account id, language and a timestamp, and is removed when the account is deleted.
+
+### Grant cleanup and translation time `20261127120000_grant_cleanup_and_translation_time.sql`
+Adds one function and trigger, and removes three privileges. No row, policy or RLS change.
+
+**Sequence:** after migration 6 (and normally 7), in the same `db push` or later. Release the application in the same or an earlier step: it never used the removed privileges. A local development build older than this change writes `updated_at` and would be refused.
+
+**Check after applying** (read-only, SQL editor): the first three return `false`, the last returns the trigger's name.
+```sql
+select has_table_privilege('authenticated', 'public.languages', 'select');
+select has_table_privilege('authenticated', 'public.content_items', 'delete');
+select has_column_privilege('authenticated', 'public.content_translations', 'updated_at', 'update');
+select tgname from pg_trigger where tgrelid = 'public.content_translations'::regclass and tgname = 'content_translations_touch';
+```
+
+**Recovery / rollback** (write it as a **new** migration, with the reason)
+- A signed-in feature needs the language list: `grant select on table public.languages to authenticated;`
+- Content must be deletable through the API (needs a requirement and an admin workflow first): `grant delete on table public.content_items to authenticated;` the admin-only policy then applies.
+- The trigger misbehaves: `drop trigger content_translations_touch on public.content_translations;` Edit times then stop moving. Do not grant `updated_at` back to clients.
+- Edit times written before this migration are not corrected: they may show the creation time.
 
 ## Backups
 Enable Supabase daily backups / point-in-time recovery on the production project. Before each migration run `pg_dump` of `public` (owner action). Media bucket: enable bucket versioning or periodic export.

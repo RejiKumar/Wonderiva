@@ -10,6 +10,7 @@ export const DUPLICATE_NICKNAME_ERROR =
 
 export interface ChildResult {
   ok: boolean
+  /** Text written by this app only. Database errors carry no message: the screen shows its own words. */
   message?: string
   profile?: ChildProfile
 }
@@ -46,7 +47,7 @@ export async function createChild(
   if (error) {
     if (error.code === '23505')
       return { ok: false, message: DUPLICATE_NICKNAME_ERROR }
-    return { ok: false, message: error.message }
+    return { ok: false }
   }
   return { ok: true, profile: data as ChildProfile }
 }
@@ -56,6 +57,6 @@ export async function deleteChild(
   id: string,
 ): Promise<ChildResult> {
   const { error } = await client.from('children').delete().eq('id', id)
-  if (error) return { ok: false, message: error.message }
+  if (error) return { ok: false }
   return { ok: true }
 }

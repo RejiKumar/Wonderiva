@@ -16,7 +16,11 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | ACC-1 registration, ACC-2 session | requirements.md §ACC | `lib/auth.ts`, `AuthContext`, `SignInScreen` | U `auth.test.ts`, `configPolicy.test.ts`; E2E `recovery.spec.ts` (simulated auth) | P (hosted auth unverified) |
 | ACC-3 password recovery | requirements.md §ACC | `AuthContext` recovery state, `routes/ResetPassword.tsx` | U `auth.test.ts`, `recovery.test.tsx`; E2E `recovery.spec.ts` | P (simulated auth; hosted email and token checks unverified) |
 | ACC-7 password change | requirements.md §ACC | `routes/ChangePassword.tsx`, `lib/auth.ts` | U `auth.test.ts`; E2E `recovery.spec.ts`, `account-i18n` | P (server setting not applied to staging) |
-| CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/` (6 files) | DB | V |
+| ACC-8 account rows | requirements.md §ACC, api-and-database.md "Account rows" | `migrations/20261127110000_backfill_parents.sql` | DB `backfill.test.ts` (open and revoked baselines) | P (local Postgres only; hosted unverified) |
+| ACC-4 language saving, ACC-6 no raw error text | requirements.md §ACC | `lib/auth.ts` (`updateLanguage`), `routes/ParentArea.tsx`, `lib/children.ts`, `lib/authMessage.ts` | U `auth.test.ts`, `parentArea.test.tsx`; E2E `account-narrow` (9 languages × 2 widths × 3 engines) | P (simulated server; saved value not read back on a later visit, R-18) |
+| ACC-9 specific localized grown-up messages | requirements.md §ACC | — | — | N (next localization work item) |
+| ACC-5 delete confirmation, NFR-4 grown-up area | requirements.md | `routes/ParentArea.tsx` | E2E `account-narrow.spec.ts` (9 languages × 320/360 px, Chromium, Firefox, WebKit) | V (simulated auth; no real devices) |
+| CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/` (8 files) | DB | V |
 | CAT-3 only published public | architecture.md | RLS policies | DB RLS suite | V |
 | CAT-5 sample content flagged | features.md | `supabase/seed/catalogue.mjs` → `seed.sql` | DB | V |
 | MOD-HOME | features.md §Home | `pages/Home.tsx` | U `App.test.tsx`; E2E `childhome-critique`, J10 | V |
@@ -32,7 +36,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | CMS-3 | features.md §CMS | translations, media, featured flag | DB; E2E J9 | **P** (PARTIAL: no categories, countries or cultures management; needs a dedicated secure admin workflow, D-019) |
 | CMS-5 media storage | api-and-database.md | `migrations/…media_storage.sql`, `…hardening.sql` (SVG ban) | DB `hardening.test.ts` (against a storage stub) | P (policy logic tested; real bucket needs hosted Supabase) |
 | SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts`, `hardening.test.ts` (198 database tests in total, 2026-11-27) | V (local Postgres only; hosted Supabase unverified) |
-| SEC-8 least-privilege grants | requirements.md, api-and-database.md "Privileges", ADR-007 | `migrations/20261127100000_explicit_grants.sql`; `localRepository.ts` applies all migrations | DB `grants.test.ts` (open and revoked default privileges, cross-parent, upgrade path), `authz.test.ts`; E2E J9 (staff flow through the grants) | P (local Postgres only; hosted unverified) |
+| SEC-8 least-privilege grants | requirements.md, api-and-database.md "Privileges", ADR-007 | `migrations/20261127100000_explicit_grants.sql`; `localRepository.ts` applies all migrations | DB `cleanup.test.ts` (removed privileges, edit-time trigger), `grants.test.ts` (open and revoked default privileges, cross-parent, upgrade path), `authz.test.ts`; E2E J9 (staff flow through the grants) | P (local Postgres only; hosted unverified) |
 | SEC-2/6 no trackers/UGC | security.md | — | E2E third-party request test | V |
 | SEC-3/7 gates | security.md | `ui/ParentGate.tsx` | E2E J8 | V |
 | SEC-4 validation | security.md | `content/admin.ts` | U, DB | V |

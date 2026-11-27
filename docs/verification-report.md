@@ -1,6 +1,6 @@
 # Verification report (2026-11-25, local only)
 
-> Superseded for current numbers by `docs/staging-acceptance-report.md` §H (2026-11-27: 208 unit, 198 DB, Chromium 194, Firefox 20, WebKit 18 + 2 skipped; 242,851 B first load). The tables below are the 2026-11-25 record.
+> Superseded for current numbers by `docs/staging-acceptance-report.md` §J (2026-11-27: 224 unit, 283 DB, Chromium 194, Firefox 38, WebKit 36 + 2 skipped; 243,071 B first load). The tables below are the 2026-11-25 record.
 
 All results below were produced in this working tree; nothing was run against hosted infrastructure.
 

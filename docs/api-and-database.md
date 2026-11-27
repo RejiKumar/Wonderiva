@@ -7,9 +7,9 @@ The backend is Supabase Postgres. The "API" is PostgREST (auto-generated from ta
 
 | Table | Purpose | Public read | API write |
 |---|---|---|---|
-| `languages` | registry (code, native/English name, dir, enabled, sort) | yes | none |
+| `languages` | registry (code, native/English name, dir, enabled, sort) | anonymous only | none |
 | `countries`, `cultures`, `categories`, `topics` | taxonomy (`names` jsonb with at least `en`) | yes | none |
-| `content_items` | one row per piece of content (type, category, original language, country, culture, age_min/max, duration, thumbnail, game_kind, status, featured, is_sample, published_at, search_text) | **published only** | staff: insert, update listed columns; admin: delete |
+| `content_items` | one row per piece of content (type, category, original language, country, culture, age_min/max, duration, thumbnail, game_kind, status, featured, is_sample, published_at, search_text) | **published only** | staff: insert, update listed columns; no delete |
 | `content_translations` | `(content_id, language)` → title, description, `body` jsonb, status draft/review/complete | **complete** translations of published items | staff: insert, update |
 | `media_assets` | images, audio versions, video, subtitles, lyrics; optional `language` | of published items | staff: insert, delete |
 | `content_topics` | item ↔ topic | of published items | none |
@@ -19,15 +19,15 @@ The backend is Supabase Postgres. The "API" is PostgREST (auto-generated from ta
 
 `body` shapes: story `{pages:[{text}]}` · song `{lyrics:[…], melody:{tempo, notes:[[midi,beats]…]}}` · game `{instructions:[…], config:{…}}` · discovery `{facts:[…]}` · memory `{sections:[…]}` · activity `{kind, steps, prompts?}`.
 
-## Privileges (SEC-8, migration `20261127100000_explicit_grants.sql`)
-Two independent layers: a **grant** decides whether an API role may attempt an operation; an **RLS policy** decides which rows. The migration removes every privilege of `public`, `anon`, `authenticated` and `service_role` on the 12 tables and 7 application functions, then grants only the following. `apps/web/tests/db/grants.test.ts` asserts this inventory exactly.
+## Privileges (SEC-8, migrations `20261127100000` and `20261127120000`)
+Two independent layers: a **grant** decides whether an API role may attempt an operation; an **RLS policy** decides which rows. The first removes every privilege of `public`, `anon`, `authenticated` and `service_role` on the 12 tables and the 7 application functions that existed then, then grants; `20261127120000_grant_cleanup_and_translation_time.sql` then removes three that nothing needs. The result is the following. `apps/web/tests/db/grants.test.ts` asserts this inventory exactly.
 
 ### Why each grant exists
 | Grant | Role | Needed by | Rows limited by |
 |---|---|---|---|
 | `USAGE` on schema `public` | anon, authenticated | reaching any object | — |
 | `SELECT` on `countries`, `cultures`, `categories`, `topics` | anon, authenticated | browsing filters, item pages, search by category (CAT-3) | public read |
-| `SELECT` on `languages` | anon, authenticated | public reference data (policy "languages public read"); read by the staging smoke check, **not queried by the app** | public read |
+| `SELECT` on `languages` | **anon only** | public reference data (policy "languages public read"); read by the staging smoke check. The app does not query it | public read |
 | `SELECT` on `content_items`, `content_translations`, `media_assets`, `content_topics` | anon, authenticated | catalogue, reader, search (CAT-3, I18N-8); staff lists drafts (CMS-1) | published / complete only unless staff |
 | `EXECUTE search_content` | anon, authenticated | search and listing RPC (runs with the caller's rights) | policies above |
 | `EXECUTE is_staff` | anon, authenticated | read policies call it; without it no public read works. Returns false for anon | — |
@@ -39,28 +39,29 @@ Two independent layers: a **grant** decides whether an API role may attempt an o
 | `INSERT (slug, content_type, original_language, age_min, age_max, thumbnail_url, category_id, country_code)` on `content_items` | authenticated | CMS "create draft" (CMS-1). `status` and `featured` cannot be set at creation, so the workflow cannot be skipped | staff |
 | `UPDATE (age_min, age_max, thumbnail_url, category_id, country_code, status, featured)` on `content_items` | authenticated | CMS edits, workflow, featured toggle (CMS-2, CMS-3) | staff; transitions checked by trigger |
 | `UPDATE (search_text)` on `content_items` | authenticated | the translation trigger rewrites the search index with the editor's rights (I18N-8) | staff |
-| `DELETE` on `content_items` | authenticated | documented admin-only deletion (staging checklist §C) | `has_role('admin')` |
 | `INSERT (content_id, language, title, description, body, status)` on `content_translations` | authenticated | saving a translation (CMS-3) | staff |
-| `UPDATE (content_id, language, title, description, body, status, updated_at)` on `content_translations` | authenticated | the same save when the row exists: an upsert updates every column it sends, including the key; the local repository also sets `updated_at` | staff |
+| `UPDATE (content_id, language, title, description, body, status)` on `content_translations` | authenticated | the same save when the row exists: an upsert updates every column it sends, including the key | staff |
 | `INSERT (content_id, kind, language, url, mime, label)`, `DELETE` on `media_assets` | authenticated | adding and removing media (CMS-3) | staff |
 | `EXECUTE refresh_search_text` | authenticated | called by the translation trigger with the editor's rights; for non-staff it changes nothing (RLS) | staff update policy |
 | `SELECT` on `user_roles` | authenticated | the admin screen checks the caller's role (CMS-1) | own row, or admin |
-| `EXECUTE has_role` | authenticated | admin and delete policies | caller only |
+| `EXECUTE has_role` | authenticated | role read policy (and the admin-only delete policy, which no grant currently reaches) | caller only |
 
-**Deliberately not granted:** any access for `service_role` (no server code uses these tables; `delete-account` calls the Auth admin API and rows cascade) · API writes to taxonomy, topics, `content_topics`, `languages` or `user_roles` · `UPDATE` on `children` or `media_assets` · `DELETE` on translations or accounts · `TRUNCATE`, `REFERENCES`, `TRIGGER` anywhere. The policies that would allow staff or admin writes on those tables remain in place but are unreachable until a migration grants the operation.
+**Deliberately not granted:** any access for `service_role` (no server code uses these tables; `delete-account` calls the Auth admin API and rows cascade) · API writes to taxonomy, topics, `content_topics`, `languages` or `user_roles` · `UPDATE` on `children` or `media_assets` · `DELETE` on content items, translations or accounts · `UPDATE (updated_at)` on translations · signed-in `SELECT` on `languages` · `TRUNCATE`, `REFERENCES`, `TRIGGER` anywhere. The policies that would allow staff or admin writes on those tables remain in place but are unreachable until a migration grants the operation.
 
 ### `service_role`
 It holds no privilege on any application table or function. It bypasses RLS, so grants are its only limit here: with the secret key, reads and writes on these tables are refused (42501). Sign-up and account deletion are unaffected (trigger and cascades do not use it). Storage and Auth privileges are managed by Supabase and not changed. Server code that needs a table must add a narrow grant in a new migration, with justification and a test. Tested: no table, column or function privilege on either default-privilege baseline.
 
-### Grants beyond what the deployed app calls
-Checked locally on 2026-11-27 by removing each of the 69 anon/authenticated grants in turn and running 29 operations modelled on the app's queries: 65 are needed by an app operation. The other four:
+### Grant review outcome (2026-11-27, approved)
+Of the 69 grants held after `20261127100000`, four were not needed by the deployed app. Migration `20261127120000` leaves 66.
 
-| Grant | Kept because |
+| Grant | Outcome |
 |---|---|
-| `anon`: `SELECT languages` | staging smoke check; public reference data |
-| `authenticated`: `SELECT languages` | same visibility signed in as signed out; no operation used it |
-| `authenticated`: `DELETE content_items` (admin by policy) | documented admin check (staging checklist §C); no button in the app |
-| `authenticated`: `UPDATE (updated_at) content_translations` (staff by policy) | only the local development data source writes it |
+| `anon`: `SELECT languages` | **Kept** for the staging smoke check |
+| `authenticated`: `SELECT languages` | **Removed**: no app query, script or requirement |
+| `authenticated`: `DELETE content_items` | **Removed**: no screen or query. Staff archive (CMS-2); the owner deletes in the SQL editor. Deletion cascades to translations and media and cannot be undone |
+| `authenticated`: `UPDATE (updated_at) content_translations` | **Removed**: the database now sets the time (below) |
+
+The policies "items admin delete" and "languages staff write" are unchanged; without a grant they cannot be reached through the API.
 
 ### CMS-3 limitation (PARTIAL)
 Managing categories, countries and cultures (CMS-3), and also topics, languages and role assignment, is **not available through the ordinary client API**. The owner uses the dashboard SQL editor. Future management requires a **dedicated, secure administrative workflow**, specified and approved before any privilege is added (who may act, server-side authorization, audit record, tests, new migration). Granting these writes to the ordinary client API, or weakening RLS, is not an acceptable shortcut.
@@ -69,12 +70,14 @@ Managing categories, countries and cultures (CMS-3), and also topics, languages 
 1. New tables, sequences and functions get **no** API access from default privileges; grant explicitly, enable RLS, and add the grant to the table above and to `grants.test.ts`.
 2. Postgres still lets `PUBLIC` execute a new function. Revoke it in the same migration; the test fails otherwise.
 3. A CMS field not listed above needs a column grant.
+4. If `20261127100000` is ever run again, run `20261127120000` after it: the first grants back what the second removes.
 
 ## Rules enforced in the database (not just the UI)
 - Slugs `^[a-z0-9-]+$`, `age_min ≤ age_max`, media URL must start with `http(s)://` or `/`, title 1–200 chars, description ≤ 2000.
 - Workflow trigger: `draft→review|archived`, `review→draft|published|archived`, `published→draft|archived`, `archived→draft`. Anything else raises `invalid status transition`.
 - Publishing requires a thumbnail and a **complete English translation**; sets `published_at`.
 - `search_text` is maintained by trigger from all complete translations (+ slug), lower-cased.
+- `content_translations.updated_at` is set by the database (CAT-1): the default on insert, and trigger `content_translations_touch` when the title, description, body, status or key changes. Saving identical values leaves it. API roles cannot write it. The function runs with the caller's rights (no `SECURITY DEFINER`), because assigning a column of the row being written needs no privilege.
 - RLS enabled on every table. Roles: `has_role('editor'|'admin')` / `is_staff()` (security definer, fixed search_path).
 
 ## RPC
@@ -87,7 +90,7 @@ Managing categories, countries and cultures (CMS-3), and also topics, languages 
 After the first staff member signs up (Supabase Auth), in the dashboard SQL editor:
 `insert into public.user_roles values ('<auth user uuid>', 'admin');`
 
-## Migrations (6)
+## Migrations (8)
 | # | File | Content |
 |---|---|---|
 | 1 | `20261007120000_parent_child.sql` | `parents`, `children`, sign-up trigger, owner-only policies |
@@ -96,8 +99,13 @@ After the first staff member signs up (Supabase Auth), in the dashboard SQL edit
 | 4 | `20261125120000_hardening.sql` | see below |
 | 5 | `20261126100000_age_bands.sql` | age bands, `search_content` overlap filter |
 | 6 | `20261127100000_explicit_grants.sql` | privileges above; no table, row, policy or RLS change |
+| 7 | `20261127110000_backfill_parents.sql` | adds the missing `parents` row for existing accounts (data only) |
+| 8 | `20261127120000_grant_cleanup_and_translation_time.sql` | translation edit-time trigger; removes three privileges. No row, policy or RLS change |
 
-None of the six is recorded as applied to a hosted project (staging history empty on 2026-11-27). Published migration files are never edited.
+None of the eight is recorded as applied to a hosted project (staging history empty at the last check, 2026-11-27). Published migration files are never edited.
+
+## Account rows (ACC-8)
+A `parents` row is created by the `on_auth_user_created` trigger (migration 1) when an account is inserted. The trigger does not run for accounts that already exist, so migration 1 alone leaves them without a row: adding a child profile then fails on `children_parent_id_fkey`, and saving the language updates nothing. It is a missing row, not a privilege or policy refusal (the table owner is refused too). Migration 7 inserts the missing rows with the trigger's defaults (`language = 'en'`, `created_at` = time of the migration, not of sign-up), skips soft-deleted accounts, and is safe to run again.
 
 ## Hardening migration `20261125120000_hardening.sql`
 - `media` bucket no longer accepts `image/svg+xml` (SVG can carry script). Existing SVG objects are not deleted: audit `storage.objects` after applying.

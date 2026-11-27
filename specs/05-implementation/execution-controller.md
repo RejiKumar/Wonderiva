@@ -1,6 +1,6 @@
 # SDD Execution Controller (single authoritative execution record)
 
-Updated: 2026-11-27 (explicit grants: **6 migrations**; admin test and Malayalam layout fixes, committed after approval; full local runner exit codes recorded in `docs/staging-acceptance-report.md`). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
+Updated: 2026-11-27 (**8 migrations**: account backfill, grant cleanup and translation time, delete box, language saving; commit approved; full local runner exit codes recorded in `docs/staging-acceptance-report.md`). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
 
 ## State model
 `PROPOSED` → `SPECIFIED` → `APPROVED` → `IMPLEMENTING` → `IMPLEMENTED` → `LOCALLY_VERIFIED` → `STAGING_VERIFIED` → `PRODUCTION_READY`
@@ -12,12 +12,12 @@ Rules: a state needs evidence (test name, log or screenshot). Nothing is `STAGIN
 ## Gates (global, external)
 | Gate | Status |
 |---|---|
-| Remote migrations applied to staging (`wonder-staging`, ref `htvwbvkeeyghsknocxbl`) | **Awaiting owner approval** — **6** migrations in the repository (preflight on 2026-11-27 listed the first 5; the 6th did not exist yet). Remote history empty at that check. No user tables and no buckets as of 2026-11-26 (not re-checked). The table-grants blocker is addressed **locally** by migration 6 (committed, not applied) |
+| Remote migrations applied to staging (`wonder-staging`, ref `htvwbvkeeyghsknocxbl`) | **Awaiting owner approval** — **8** migrations in the repository. The preflight on 2026-11-27 listed the first 5; later ones did not exist yet. Remote history empty at that check. No user tables and no buckets as of 2026-11-26 (not re-checked). No hosted check since |
 | Brand clearance for WONDER (trademark/domain/app stores) | External — preliminary report only (`docs/brand-clearance-report.md`); legal review required |
 | Staging auth/email settings (site URL, redirect URLs, password length, current-password rule) | Awaiting owner approval (external settings change). Read 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, confirmation on (intended), minimum password length 6 (target 8), current password not required (target required) |
 | Legal/privacy review, native translation review, media licensing | External, not started |
 | Prerender/SSR (ADR-006) | Proposed, awaiting owner approval |
-| Local commits | `54c9d19`, `56f8eb6`, and the explicit-grants commit (approved 2026-11-27; see `git log`). **Push awaiting owner approval** |
+| Local commits | `54c9d19`, `56f8eb6`, `ea74541`, and the backfill / grant-cleanup commit (approved 2026-11-27; see `git log`). **Push awaiting owner approval** |
 
 ## Requirement register
 Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `apps/web/tests/e2e`. Evidence = latest recorded result in `docs/staging-acceptance-report.md` unless noted.
@@ -49,31 +49,36 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | SEC-3/7 gates | security | LOCALLY_VERIFIED | `ParentGate` | E2E J8, `keyboard` | — | — | owner |
 | SEC-4 validation | security | LOCALLY_VERIFIED | `content/admin.ts`, DB constraints | U, DB | — | — | owner |
 | SEC-5 headers | deployment | IMPLEMENTED | `public/_headers` | U `headers.test` | — | live-host enforcement unverified | owner |
-| **SEC-8** least-privilege grants | requirements, api-and-database, ADR-007 | LOCALLY_VERIFIED (new) | `20261127100000_explicit_grants.sql` | DB `grants.test` on both default-privilege baselines; E2E J9 | SEC-1 | **not applied to staging; real PostgREST behaviour unverified** | owner (2026-11-27 instruction) |
+| **SEC-8** least-privilege grants | requirements, api-and-database, ADR-007 | LOCALLY_VERIFIED (new) | `20261127100000_explicit_grants.sql`, `20261127120000_…` | DB `grants.test`, `cleanup.test` on both default-privilege baselines; E2E J9 | SEC-1 | **not applied to staging; real PostgREST behaviour unverified** | owner (2026-11-27 instruction) |
 | A11Y-1..4 | design | LOCALLY_VERIFIED | skip link, focus, aria, `lang`/`dir` | E2E `audits` (axe), `keyboard`, `responsive` | — | screen-reader testing (external) | owner |
 | SEO-1 | features | IMPLEMENTED | `lib/seo.ts`, JSON-LD, noindex | U; E2E `seo` | — | ADR-006 | pending |
-| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 242,851 / 256,000 B (2026-11-27) | — | — | owner |
+| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 243,071 / 256,000 B (2026-11-27) | — | — | owner |
 | NFR-2 query perf | api-db | IMPLEMENTED | trigram + partial indexes | — | — | not benchmarked | owner |
 | NFR-3 slow networks | requirements | IMPLEMENTED | lazy images, PWA shell | E2E `slow-network` (shell ~8.6 s @ 400 kbps) | — | content latency needs staging | owner |
-| NFR-4 responsive | design | LOCALLY_VERIFIED | grid/rails, 44 px targets | E2E `responsive` (10 routes × en/ar/ta × 3 widths) | — | — | owner |
+| NFR-4 responsive | design | LOCALLY_VERIFIED | grid/rails, 44 px targets | E2E `responsive` (10 routes × en/ar/ta × 3 widths), `account-narrow` (9 languages × 320/360, 3 engines) | — | — | owner |
 | NFR-6 deploy docs | deployment | IMPLEMENTED | docs, CI, preflight scripts | — | — | staging acceptance | owner |
 | **ACC-1** registration + confirmation | requirements §ACC | IMPLEMENTED | `lib/auth.ts` (`emailRedirectTo`), `SignInScreen` | U `auth.test`; DB `authz` (no self-assigned role); E2E `recovery` (mocked auth) | SEC-1 | staging: real email, redirect URL allow-list | owner (2026-11-25 instruction) |
 | **ACC-2** sign-in/out/session | requirements §ACC | IMPLEMENTED | `AuthContext`, `lib/supabase.ts` (`persistSession`) | U; E2E (mocked) | — | staging E2E | owner |
 | **ACC-3** password recovery | requirements §ACC | LOCALLY_VERIFIED | `AuthContext` (recovery state), `lib/auth.ts`, `SignInScreen`, `routes/ResetPassword.tsx`, route `/parent/reset` | U `auth.test`, `routes/recovery.test`; E2E `recovery.spec` (Back after sign-out, forged/expired/used links, ordinary session refused, valid recovery, 9 languages × mobile/desktop) | ACC-2 | **hosted email delivery, real token validation, redirect allow-list, rate limits NOT verified (staging only)** | owner |
-| **ACC-4** language preference | requirements §ACC | LOCALLY_VERIFIED | `ParentArea`, `hardening.sql` | DB `hardening`; U `routes.test`; E2E `account-i18n` | I18N-1 | staging | owner |
-| **ACC-5** account deletion | requirements §ACC | IMPLEMENTED | edge function `delete-account`, cascades | DB cascade (`authz`, `hardening`) | SEC-1 | **function unverified; deploy to staging needs approval** | owner |
+| **ACC-4** language preference | requirements §ACC | LOCALLY_VERIFIED | `ParentArea`, `hardening.sql` | DB `hardening`; U `routes.test`, `parentArea.test`, `auth.test`; E2E `account-i18n`, `account-narrow` | I18N-1 | staging; saved value not read back (R-18) | owner |
+| **ACC-5** account deletion | requirements §ACC | IMPLEMENTED | edge function `delete-account`, cascades | DB cascade (`authz`, `hardening`); E2E `account-narrow` (confirmation box) | SEC-1 | **function unverified; deploy to staging needs approval** | owner |
 | **ACC-6** localized account messages | requirements §ACC | LOCALLY_VERIFIED (new) | `AuthResult.code`, `lib/authMessage.ts`, `auth.err.*` ×9 | U `auth.test`; E2E `recovery.spec` (text equals each locale's string, no English fallback; Malayalam overflow found and fixed) | I18N-1 | native review of strings | owner |
+| **ACC-9** specific localized grown-up messages | requirements §ACC | SPECIFIED | — | — | ACC-6 | **next localization work item**; native review | pending |
 | **ACC-7** password change with current password | requirements §ACC | IMPLEMENTED (new) | `routes/ChangePassword.tsx`, `lib/auth.ts` (`changePassword`), `config.jsonc` | U `auth.test`, `configPolicy.test`; E2E `recovery.spec`, `account-i18n` | ACC-2 | **staging `require_current_password` is off; server enforcement unverified**; native review of strings | owner (2026-11-27 instruction) |
+| **ACC-8** account rows for existing accounts | requirements §ACC | LOCALLY_VERIFIED (new) | `20261127110000_backfill_parents.sql` | DB `backfill.test` | ACC-1, SEC-8 | **not applied to staging; reading `auth.users` in a hosted migration unverified** | owner (2026-11-27) |
 
 | **AGE-1** age bands 0–3/4–6/7–9/10–12 | requirements §AGE | LOCALLY_VERIFIED (new) | migration `20261126100000_age_bands.sql`, `lib/ageBands.ts`, `Catalogue.tsx`, `Parents.tsx`, `ParentArea.tsx`, `types.ts` | DB `agebands.test` (7); U `types.test`; E2E J13 | CAT-1 | staging apply (5th migration) | owner (2026-11-26 instruction) |
 | **BRAND-1** WONDER product identity | `specs/03-design/brand.md` | IMPLEMENTED (product-facing) | locales ×9, `index.html`, manifest, `seo.ts`, JSON-LD, docs | U `locales.test`, `seo.test`; E2E `pwa`, `smoke` | — | brand clearance (external, legal); no logo artwork | owner (working name; clearance pending) |
+
+## Next localization work item
+ACC-9 (`requirements.md`): specific, localized messages in the grown-up screens, with the six acceptance criteria listed there. Not started.
 
 ## Next milestone
 Done: local regression (re-run 2026-11-27) → `docs/staging-acceptance-report.md`.
 
 Owner approval status (same numbering as `specs/07-governance/approval-register.md` §A; 2–5 are **not approved**):
-1. ~~Local commits~~ `54c9d19`, `56f8eb6` and the explicit-grants commit, approved 2026-11-27.
-2. Apply the **6** migrations to `wonder-staging` (first confirm no account exists yet, see R-15).
+1. ~~Local commits~~ `54c9d19`, `56f8eb6`, `ea74541` and the backfill / grant-cleanup commit, approved 2026-11-27.
+2. Apply the **8** migrations to `wonder-staging` (then run the checks in `docs/staging-checklist.md` §A).
 3. Set staging Auth settings: Site URL, redirect allow-list, minimum password length, require current password.
 4. Deploy `delete-account` to staging.
 5. Push the local commits (starts CI).

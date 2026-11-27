@@ -146,19 +146,61 @@ describe('signUp', () => {
   })
 })
 
-describe('updateLanguage', () => {
-  it('persists language on the parents row', async () => {
+describe('updateLanguage (ACC-4)', () => {
+  const saving = (answer: { data: unknown; error: unknown }) => {
     const c = fakeClient()
     c.auth.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
-    const eq = vi.fn().mockResolvedValue({ error: null })
+    const select = vi.fn().mockResolvedValue(answer)
+    const eq = vi.fn().mockReturnValue({ select })
     const update = vi.fn().mockReturnValue({ eq })
     c.from.mockReturnValue({ update })
+    return { c, update, eq, select }
+  }
 
-    const result = await updateLanguage(client(c), 'en')
-
-    expect(result.ok).toBe(true)
-    expect(update).toHaveBeenCalledWith({ language: 'en' })
+  it('succeeds only when the saved row comes back', async () => {
+    const { c, update, eq, select } = saving({
+      data: [{ id: 'u1', language: 'ta' }],
+      error: null,
+    })
+    expect(await updateLanguage(client(c), 'ta')).toEqual({ ok: true })
+    expect(update).toHaveBeenCalledWith({ language: 'ta' })
     expect(eq).toHaveBeenCalledWith('id', 'u1')
+    expect(select).toHaveBeenCalledWith('id, language')
+  })
+
+  it.each([
+    ['no row matched', { data: [], error: null }],
+    ['nothing was returned', { data: null, error: null }],
+    [
+      'another value is stored',
+      { data: [{ id: 'u1', language: 'en' }], error: null },
+    ],
+    [
+      'another row came back',
+      { data: [{ id: 'u2', language: 'ta' }], error: null },
+    ],
+    [
+      'the database refused',
+      { data: null, error: { message: 'permission denied for table parents' } },
+    ],
+  ])(
+    'fails when %s, without passing database text on',
+    async (_name, answer) => {
+      const { c } = saving(answer)
+      expect(await updateLanguage(client(c), 'ta')).toEqual({
+        ok: false,
+        code: 'generic',
+      })
+    },
+  )
+
+  it('fails when the request itself throws', async () => {
+    const { c, select } = saving({ data: null, error: null })
+    select.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await updateLanguage(client(c), 'ta')).toEqual({
+      ok: false,
+      code: 'generic',
+    })
   })
 
   it('fails when signed out', async () => {

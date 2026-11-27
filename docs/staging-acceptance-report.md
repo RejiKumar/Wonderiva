@@ -1,6 +1,6 @@
 # WONDER — consolidated local verification and staging readiness report
 
-Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §H**; §G describes `56f8eb6`, and §A–§F describe `54c9d19`.
+Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §J**; §I is its first half, §H describes `ea74541`, §G `56f8eb6`, and §A–§F `54c9d19`.
 
 ## A. Local verification results (actual exit codes)
 Runner: `node scripts/verify-local.mjs` (records real child exit codes and logs in `verification-logs/`, git-ignored). Run on 2026-11-27, overall exit **0**.
@@ -193,3 +193,62 @@ Real Supabase and PostgREST behaviour of the grants (including the upsert column
 | Found | an account that predates migration 1 cannot add child profiles (R-15) |
 
 Evidence: `verification-logs/grants-change/precommit-db.{mjs,log}`, `precommit-db-tests.log`, `placeholder.log`. App queries were modelled in SQL; real PostgREST is unverified.
+
+## I. Post-commit readiness review (2026-11-27, after `ea74541`; committed with §J)
+Scope: local repository and local tests only. No Supabase or GitHub call, push, migration to a hosted project, Auth change, function deployment, data change or database role action.
+
+### Existing accounts (ACC-8)
+- **Cause:** migration 1 creates `parents` rows only from an `AFTER INSERT` trigger on `auth.users` and never fills in existing accounts. Adding a child then violates `children_parent_id_fkey`; saving a language updates no row. Not a privilege or RLS refusal: the table owner gets the same error.
+- **Fix:** migration `20261127110000_backfill_parents.sql` (**7th**; data only). The six earlier files are unchanged.
+- **Tests** (`backfill.test.ts`, both default-privilege baselines): defect reproduced; fresh project; one run of all migrations over existing accounts; upgrade from migration 6; soft-deleted accounts skipped; existing rows unchanged; cross-parent read, insert, change and delete denied or empty; anon and API inserts refused; re-run; cascade on deletion.
+- **Grants and RLS before (6) and after (7):** 69 anon/authenticated grants, 31 policies (27 public, 4 storage), RLS on 12/12 tables, default privileges and function definitions identical on both baselines.
+
+### Account-deletion placeholder
+- Before: 10 of 54 cases (3 engines × 320/360 px × 9 languages) clipped, all Tamil or Malayalam. After: 0 of 54; typing `DELETE` enables the button in 54 of 54; smallest field 212 px wide, 44 px high; no sideways scroll; no outside network request.
+- Fix: the placeholder is the literal word `DELETE`; the translated instruction remains in the label.
+- Screenshots from the running test build: `verification-logs/screenshots-delete/{before,after}/` (git-ignored).
+
+### Grant review
+Recommendations in `docs/api-and-database.md`; nothing changed (D-022). Evidence: `verification-logs/grant-review/`.
+
+### Complete local suite
+Command: `node scripts/verify-local.mjs` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set to fake local values. No code, test or migration file changed afterwards.
+| Step | Command | Exit | Time | Result |
+|---|---|---|---|---|
+| Lint, format, token gate, typecheck, unit, DB | `npm run check` | 0 | 59 s | 0 lint errors / 5 warnings (`react-refresh/only-export-components`) · **208** unit/component · **220** DB |
+| Build | `npm run build -w apps/web` | 0 | 5 s | warning: a chunk exceeds 500 kB minified |
+| Bundle size | `npm run weight -w apps/web` | 0 | 1 s | **242,835 B / 256,000 B** |
+| Chromium | `playwright test --project=chromium` | 0 | 402 s | **194 passed** |
+| Firefox | `… --project=firefox --workers=1` | 0 | 135 s | **38 passed** |
+| WebKit | `… --project=webkit --workers=1` | 0 | 168 s | **36 passed, 2 skipped** (J2 song playback: no WebAudio; skip link: WebKit does not Tab to links) |
+| Clean clone of `ea74541` plus these changes | `npm ci`, check, build, weight | 0 each | — | 208 unit, 220 DB, 242,801 B; browser tests not run there |
+
+No retries or failures. Firefox and WebKit now also run the 18 narrow-screen tests. CI has not run.
+
+### Not verified
+Hosted Supabase behaviour of any migration, including whether the migration role can read `auth.users`; real devices; CI.
+
+## J. Final local migration and UI cleanup (2026-11-27; commit approved)
+Extends §I (same uncommitted tree) and is committed with it. No GitHub or Supabase contact, push, hosted migration, Auth change, function deployment, data change or login-role action.
+
+- **Migration 7** (existing accounts): unchanged since §I.
+- **Migration 8** `20261127120000_grant_cleanup_and_translation_time.sql`: removes signed-in `SELECT languages`, API `DELETE content_items` and `UPDATE (updated_at)` on translations; adds trigger `content_translations_touch` (caller's rights, fires only on content or status change, no `EXECUTE` grant). Anonymous language read kept.
+- **Compared with `ea74541` (6 migrations),** both default-privilege baselines, fresh and upgraded: 31 policies identical; RLS 12/12; grants 69 → 66, exactly those three removed and none added; child profiles and translations unchanged; documented check queries give the expected answers.
+- **Language saving:** success only when the account row returns the new value; failure is localized, restores the last confirmed language and can be retried; the selector shows the language in use.
+- **Errors:** no database or server text in the grown-up screens. Remaining English app messages are the next localization work item (ACC-9).
+- **Delete box:** 0 of 54 cases clipped on the final code; typing `DELETE` enables deletion in 54 of 54; no outside request. `before/`, `after/` and `final/` screenshots are kept in `verification-logs/screenshots-delete/`.
+- **Tests written first and seen failing:** backfill, migration 8, language saving and raw-text cases.
+- **Earlier expectations changed on purpose:** admin delete through the API and signed-in language read are now refused.
+
+### Complete local suite
+`node scripts/verify-local.mjs` with fake local Supabase values. No code, test or migration file changed afterwards.
+| Step | Command | Exit | Time | Result |
+|---|---|---|---|---|
+| Lint, format, token gate, typecheck, unit, DB | `npm run check` | 0 | 61 s | 0 lint errors / 5 warnings (`react-refresh/only-export-components`) · **224** unit/component · **283** DB |
+| Build | `npm run build -w apps/web` | 0 | 5 s | warning: a chunk exceeds 500 kB minified |
+| Bundle size | `npm run weight -w apps/web` | 0 | 1 s | **243,071 B / 256,000 B** |
+| Chromium | `playwright test --project=chromium` | 0 | 424 s | **194 passed** |
+| Firefox | `… --project=firefox --workers=1` | 0 | 166 s | **38 passed** |
+| WebKit | `… --project=webkit --workers=1` | 0 | 173 s | **36 passed, 2 skipped** (J2 song playback: no WebAudio; skip link: WebKit does not Tab to links) |
+
+No retries or failures. CI has not run. Hosted Supabase behaviour is unverified.

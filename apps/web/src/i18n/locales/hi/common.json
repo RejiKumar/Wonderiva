@@ -266,7 +266,9 @@
     "language": "भाषा",
     "age45": "4-5",
     "age67": "6-7",
-    "changePassword": "पासवर्ड बदलें"
+    "changePassword": "पासवर्ड बदलें",
+    "languageSaved": "भाषा सहेज ली गई।",
+    "languageNotSaved": "आपकी भाषा सहेजी नहीं जा सकी। फिर से कोशिश करें।"
   },
   "auth": {
     "signIn": "साइन इन",

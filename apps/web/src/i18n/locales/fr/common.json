@@ -266,7 +266,9 @@
     "language": "Langue",
     "age45": "4-5",
     "age67": "6-7",
-    "changePassword": "Changer le mot de passe"
+    "changePassword": "Changer le mot de passe",
+    "languageSaved": "Langue enregistrée.",
+    "languageNotSaved": "Impossible d'enregistrer votre langue. Veuillez réessayer."
   },
   "auth": {
     "signIn": "Se connecter",

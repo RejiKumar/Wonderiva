@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
@@ -11,6 +11,9 @@ import { loadLanguage } from '../i18n'
 import { createChild, deleteChild, listChildren } from '../lib/children'
 import { AGE_RANGES, type AgeRange, type ChildProfile } from '../lib/types'
 
+/** The word a grown-up types to confirm account deletion. Not translated: it is compared literally. */
+const DELETE_WORD = 'DELETE'
+
 export default function ParentArea() {
   const { t, i18n } = useTranslation()
   const { client, user, signOut, updateLanguage, deleteAccount } = useAuth()
@@ -21,8 +24,16 @@ export default function ParentArea() {
   const [formError, setFormError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<ChildProfile | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [language, setLanguage] = useState(i18n.language)
-  const [languageError, setLanguageError] = useState<string | null>(null)
+  /** Choice being applied; otherwise the selector shows the language in use, however late it loaded. */
+  const [pendingLanguage, setPendingLanguage] = useState<string | null>(null)
+  const [languageStatus, setLanguageStatus] = useState<
+    'saved' | 'failed' | null
+  >(null)
+  /** The language the account is known to hold (or showed before the first change), and request order. */
+  const confirmedLanguage = useRef<{ value: string; order: number } | null>(
+    null,
+  )
+  const languageOrder = useRef(0)
   const [accountConfirm, setAccountConfirm] = useState('')
   const [accountError, setAccountError] = useState<string | null>(null)
 
@@ -72,26 +83,45 @@ export default function ParentArea() {
     const result = await deleteChild(client, pendingDelete.id)
     setPendingDelete(null)
     if (!result.ok) {
-      setDeleteError(result.message ?? t('parentArea.createError'))
+      setDeleteError(t('auth.genericError'))
       return
     }
     setDeleteError(null)
     await refresh()
   }
 
+  // ACC-4: the interface switches at once; "saved" is shown only when the account row confirms it, and a
+  // failed save puts the last confirmed language back so the grown-up can choose again.
   async function changeLanguage(value: string) {
-    setLanguage(value)
-    void loadLanguage(value) // switch the interface immediately; the choice is also saved to the account
+    const order = ++languageOrder.current
+    confirmedLanguage.current ??= { value: i18n.language, order: 0 }
+    setPendingLanguage(value)
+    setLanguageStatus(null)
+    const applied = loadLanguage(value)
     const result = await updateLanguage(value)
-    setLanguageError(result.ok ? null : (result.message ?? ''))
+    if (result.ok && order > confirmedLanguage.current.order)
+      confirmedLanguage.current = { value, order }
+    if (order !== languageOrder.current) return // a newer choice decides what is shown
+    if (result.ok) {
+      setLanguageStatus('saved')
+      await applied
+      if (order === languageOrder.current) setPendingLanguage(null)
+      return
+    }
+    const previous = confirmedLanguage.current.value
+    await applied.catch(() => undefined) // so a slow load cannot override the restore
+    await loadLanguage(previous)
+    if (order !== languageOrder.current) return
+    setPendingLanguage(null)
+    setLanguageStatus('failed')
   }
 
-  const canDeleteAccount = accountConfirm === 'DELETE'
+  const canDeleteAccount = accountConfirm === DELETE_WORD
 
   async function confirmAccountDelete() {
     if (!canDeleteAccount) return
     const result = await deleteAccount()
-    if (!result.ok) setAccountError(result.message ?? t('account.error'))
+    if (!result.ok) setAccountError(t('account.error'))
   }
 
   const quietLink =
@@ -239,7 +269,7 @@ export default function ParentArea() {
         <ParentPanel title={t('parentArea.language')}>
           <select
             data-testid="language-select"
-            value={language}
+            value={pendingLanguage ?? i18n.language}
             onChange={(e) => void changeLanguage(e.target.value)}
             className="min-h-[var(--hit-min-parent)] w-full rounded-[var(--radius-sm)] border border-[var(--color-slate)] bg-[var(--color-paper)] px-2 text-[length:var(--text-base)]"
           >
@@ -249,13 +279,18 @@ export default function ParentArea() {
               </option>
             ))}
           </select>
-          {languageError ? (
+          {languageStatus === 'failed' ? (
             <p
               data-testid="language-error"
               role="alert"
               className="mt-2 text-[var(--color-danger)]"
             >
-              {languageError}
+              {t('parentArea.languageNotSaved')}
+            </p>
+          ) : null}
+          {languageStatus === 'saved' ? (
+            <p data-testid="language-saved" role="status" className="mt-2">
+              {t('parentArea.languageSaved')}
             </p>
           ) : null}
         </ParentPanel>
@@ -272,7 +307,7 @@ export default function ParentArea() {
             <TextField
               data-testid="delete-account-input"
               label={t('account.typeDelete')}
-              placeholder={t('account.typeDelete')}
+              placeholder={DELETE_WORD}
               value={accountConfirm}
               onChange={(e) => setAccountConfirm(e.target.value)}
               error={accountError}

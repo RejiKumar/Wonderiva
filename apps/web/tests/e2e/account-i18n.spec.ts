@@ -107,51 +107,15 @@ for (const c of area)
       await ctx.close()
     })
 
-// NFR-4: on narrow screens every control in the grown-up area shows its whole label. A page-level
-// overflow check alone misses a button whose text spills out of its own box.
-for (const locale of ['en', ...area.map((c) => c.locale)])
-  for (const width of [320, 360])
-    test(`grown-up area buttons are not clipped: ${locale} @ ${width}px`, async ({
-      browser,
-    }) => {
-      const ctx = await browser.newContext({
-        locale,
-        viewport: { width, height: 800 },
-      })
-      const page = await ctx.newPage()
-      await signIn(page)
-      await expect(page.locator('html')).toHaveAttribute('lang', locale)
-      await page.getByTestId('delete-profile').click() // opens the second button row
-      await expect(page.getByTestId('delete-confirm')).toBeVisible()
-      await page.evaluate(() => document.fonts.ready)
-      const clipped = await page.evaluate(() =>
-        [...document.querySelectorAll('button')]
-          .filter(
-            (b) =>
-              b.scrollWidth > b.clientWidth + 1 ||
-              b.scrollHeight > b.clientHeight + 1,
-          )
-          .map(
-            (b) =>
-              `${b.dataset.testid} box ${b.clientWidth} content ${b.scrollWidth}`,
-          ),
-      )
-      expect(clipped).toEqual([])
-      expect(
-        await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth -
-            document.documentElement.clientWidth,
-        ),
-      ).toBe(0)
-      await ctx.close()
-    })
-
 test('grown-up can switch the interface to Arabic from the account language setting', async ({
   page,
 }) => {
   await page.route('**/rest/v1/parents**', (r) =>
-    r.fulfill({ status: 204, body: '' }),
+    r.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ id: 'parent-1', language: 'ar' }]),
+    }),
   )
   await signIn(page)
   await page.getByTestId('language-select').selectOption('ar')

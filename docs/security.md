@@ -10,7 +10,7 @@
 | SEC-5 | CSP, frame denial, nosniff, referrer, permissions policy, HSTS in `public/_headers`; no secrets in source | `apps/web/public/_headers`; `.env.local` git-ignored |
 | SEC-6 | No analytics, no cookies beyond Supabase auth storage for grown-up accounts | code review |
 | SEC-7 | Parent gate: random localized arithmetic before settings/links | e2e J8 |
-| SEC-8 | Least-privilege grants: column-level writes, no `service_role` table access, no `TRUNCATE`; new objects start with no API access | `20261127100000_explicit_grants.sql`; `tests/db/grants.test.ts` on both default-privilege baselines (local Postgres; hosted unverified) |
+| SEC-8 | Least-privilege grants: column-level writes, no `service_role` table access, no `TRUNCATE`; new objects start with no API access | `20261127100000_explicit_grants.sql`, `20261127120000_…`; `tests/db/grants.test.ts`, `cleanup.test.ts` on both default-privilege baselines (local Postgres; hosted unverified) |
 
 ## Grown-up passwords (ACC-3, ACC-7)
 - Recovery (`/parent/reset`) works only in the session created by the emailed link; ordinary changes require the current password. At least 8 characters.

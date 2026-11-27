@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — readiness fixes (2026-11-27)
+- Added migration `20261127110000_backfill_parents.sql` (7th): accounts that existed before the schema can use the grown-up area (not applied to any hosted project).
+- Fixed: the account-deletion placeholder was cut off in Tamil and Malayalam on narrow screens; it now shows the word to type.
+- Added migration `20261127120000_grant_cleanup_and_translation_time.sql` (8th): signed-in language read, API content deletion and client timestamp writes removed; the database keeps translation edit times (not applied to any hosted project).
+- Fixed: saving a language could report nothing wrong when no account row changed; the selector could show the wrong language; raw database error text appeared in the grown-up area.
+- Tests: narrow-screen grown-up area in Chromium, Firefox and WebKit.
+
 ## Unreleased — least-privilege grants (2026-11-27)
 - Added migration `20261127100000_explicit_grants.sql` (6th): the app works on projects without default table grants; write access narrowed to the columns the app uses (not applied to any hosted project).
 - Fixed: Malayalam buttons in the grown-up area were clipped and widened the page on narrow screens.

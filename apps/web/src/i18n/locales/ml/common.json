@@ -266,7 +266,9 @@
     "language": "ഭാഷ",
     "age45": "4-5",
     "age67": "6-7",
-    "changePassword": "പാസ്‌വേഡ് മാറ്റുക"
+    "changePassword": "പാസ്‌വേഡ് മാറ്റുക",
+    "languageSaved": "ഭാഷ സേവ് ചെയ്തു.",
+    "languageNotSaved": "നിങ്ങളുടെ ഭാഷ സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക."
   },
   "auth": {
     "signIn": "സൈൻ ഇൻ",

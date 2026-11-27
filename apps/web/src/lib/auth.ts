@@ -168,19 +168,30 @@ async function currentUserId(client: SupabaseClient): Promise<string | null> {
   return data.user?.id ?? null
 }
 
+/**
+ * ACC-4: success means the account row came back holding the new value. An update that matches no row is
+ * not an error to the database, so the returned row is what proves the save. Database text is not passed on.
+ */
 export async function updateLanguage(
   client: SupabaseClient,
   language: string,
 ): Promise<AuthResult> {
-  const userId = await currentUserId(client)
-  if (!userId)
-    return { ok: false, message: GENERIC_AUTH_ERROR, code: 'invalid' }
-  const { error } = await client
-    .from('parents')
-    .update({ language })
-    .eq('id', userId)
-  if (error) return { ok: false, message: error.message }
-  return { ok: true }
+  try {
+    const userId = await currentUserId(client)
+    if (!userId)
+      return { ok: false, message: GENERIC_AUTH_ERROR, code: 'invalid' }
+    const { data, error } = await client
+      .from('parents')
+      .update({ language })
+      .eq('id', userId)
+      .select('id, language')
+    const row = data?.length === 1 ? data[0] : null
+    if (error || row?.id !== userId || row?.language !== language)
+      return { ok: false, code: 'generic' }
+    return { ok: true }
+  } catch {
+    return { ok: false, code: 'generic' }
+  }
 }
 
 export async function deleteAccount(

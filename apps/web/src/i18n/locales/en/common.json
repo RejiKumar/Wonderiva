@@ -262,7 +262,9 @@
     "createError": "Could not add the profile. Try again.",
     "signOut": "Sign out",
     "language": "Language",
-    "changePassword": "Change password"
+    "changePassword": "Change password",
+    "languageSaved": "Language saved.",
+    "languageNotSaved": "Your language could not be saved. Please try again."
   },
   "auth": {
     "signIn": "Sign in",

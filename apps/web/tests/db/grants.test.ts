@@ -9,8 +9,8 @@ import {
   type Role,
 } from './harness'
 
-// SEC-8: explicit least-privilege grants (migration 20261127100000). Grants decide whether a role may attempt
-// an operation; RLS decides which rows. Both are asserted here, positive and negative.
+// SEC-8: the privileges after every migration (explicit grants 20261127100000, narrowed by 20261127120000).
+// Grants decide whether a role may attempt an operation; RLS decides which rows. Positive and negative cases.
 const GRANTS = '20261127100000_explicit_grants.sql'
 const A = '00000000-0000-0000-0000-00000000000a'
 const B = '00000000-0000-0000-0000-00000000000b'
@@ -40,7 +40,6 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     categories: ['SELECT'],
     children: ['DELETE', 'INSERT(age_range,nickname,parent_id)', 'SELECT'],
     content_items: [
-      'DELETE',
       'INSERT(age_max,age_min,category_id,content_type,country_code,original_language,slug,thumbnail_url)',
       'SELECT',
       'UPDATE(age_max,age_min,category_id,country_code,featured,search_text,status,thumbnail_url)',
@@ -49,11 +48,10 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     content_translations: [
       'INSERT(body,content_id,description,language,status,title)',
       'SELECT',
-      'UPDATE(body,content_id,description,language,status,title,updated_at)',
+      'UPDATE(body,content_id,description,language,status,title)',
     ],
     countries: ['SELECT'],
     cultures: ['SELECT'],
-    languages: ['SELECT'],
     media_assets: [
       'DELETE',
       'INSERT(content_id,kind,label,language,mime,url)',
@@ -433,11 +431,11 @@ describe.each<DefaultPrivileges>(['open', 'revoked'])(
         )
         for (const sql of [
           "update public.content_items set status = 'archived'",
-          'delete from public.content_items',
           "update public.content_translations set title = 'x'",
           'delete from public.media_assets',
         ])
           expect(await changed('authenticated', A, sql), sql).toBe(0)
+        await denied('authenticated', A, 'delete from public.content_items')
       })
     })
 
@@ -460,11 +458,6 @@ describe.each<DefaultPrivileges>(['open', 'revoked'])(
         )
         await run('authenticated', EDITOR, upsert('Quokka lantern'))
         await run('authenticated', EDITOR, upsert('Quokka lantern two'))
-        await run(
-          'authenticated',
-          EDITOR,
-          'update public.content_translations set updated_at = now() where false',
-        )
         await run(
           'authenticated',
           EDITOR,
@@ -553,10 +546,11 @@ describe.each<DefaultPrivileges>(['open', 'revoked'])(
           ),
         ).toEqual([{ role: 'editor' }])
       })
-      it('lets only an admin delete an item, cascading its translations', async () => {
+      it('lets no staff member delete an item through the API', async () => {
         const del = `delete from public.content_items where slug = '${SLUG}'`
-        expect(await changed('authenticated', EDITOR, del)).toBe(0)
-        expect(await changed('authenticated', ADMIN, del)).toBe(1)
+        for (const staff of [EDITOR, ADMIN])
+          await denied('authenticated', staff, del)
+        await db.exec(del) // the owner can, in the SQL editor
         expect(
           await asOwner(
             "select * from public.content_translations where title like 'Quokka%'",
@@ -628,9 +622,10 @@ describe('applying SEC-8 to a database that already has data', () => {
     const before = { policies: await policies(db), counts: await counts() }
     expect((await tablePrivileges(db, 'anon')).children).toContain('TRUNCATE')
 
-    for (const file of migrationFiles().filter((f) => f >= GRANTS))
-      await applyMigration(db, file)
-    await applyMigration(db, GRANTS)
+    const pending = migrationFiles().filter((f) => f >= GRANTS)
+    for (const file of pending) await applyMigration(db, file)
+    // running the grant files again, in order, lands in the same place
+    for (const file of pending) await applyMigration(db, file)
 
     expect(await policies(db)).toEqual(before.policies)
     expect(await counts()).toEqual(before.counts)

@@ -18,6 +18,11 @@ export function fakeClient(options: FakeClientOptions = {}) {
     invokes: [] as string[],
   }
 
+  /** When set, child writes fail with this database error. */
+  let childrenError: { code: string; message: string } | null = null
+  /** Overrides the answer to a parents update; the default echoes the saved row. */
+  let parentsAnswer: (() => Promise<unknown>) | null = null
+
   function childrenBuilder() {
     return {
       select: () => ({
@@ -36,6 +41,7 @@ export function fakeClient(options: FakeClientOptions = {}) {
         return {
           select: () => ({
             single: async () => {
+              if (childrenError) return { data: null, error: childrenError }
               const nickname = String(payload.nickname ?? '')
               const parentId = String(payload.parent_id ?? '')
               const duplicate = childrenRows.some(
@@ -66,6 +72,7 @@ export function fakeClient(options: FakeClientOptions = {}) {
       },
       delete: () => ({
         eq: async (_column: string, value: unknown) => {
+          if (childrenError) return { error: childrenError }
           calls.deletes.push({ id: String(value) })
           childrenRows = childrenRows.filter((row) => row.id !== value)
           return { error: null }
@@ -79,7 +86,12 @@ export function fakeClient(options: FakeClientOptions = {}) {
       update: (payload: Record<string, unknown>) => {
         calls.updates.push(payload)
         return {
-          eq: async () => ({ error: null }),
+          eq: (_column: string, value: unknown) => ({
+            select: async () =>
+              parentsAnswer
+                ? parentsAnswer()
+                : { data: [{ id: value, ...payload }], error: null },
+          }),
         }
       },
     }
@@ -128,6 +140,12 @@ export function fakeClient(options: FakeClientOptions = {}) {
       table === 'children' ? childrenBuilder() : parentsBuilder(),
     ),
     __calls: calls,
+    __failChildren: (error: { code: string; message: string }) => {
+      childrenError = error
+    },
+    __answerParents: (answer: () => Promise<unknown>) => {
+      parentsAnswer = answer
+    },
     /** What the client currently has stored; set it before emitting the matching event. */
     __setSession: (next: unknown) => {
       session = next

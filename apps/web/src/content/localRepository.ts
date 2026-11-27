@@ -241,7 +241,7 @@ export function createLocalAdmin(): AdminRepository {
       await run('authenticated', (sql) =>
         sql(
           `insert into public.content_translations (content_id, language, title, description, body, status) values ($1,$2,$3,$4,$5::jsonb,$6)
-           on conflict (content_id, language) do update set title = excluded.title, description = excluded.description, body = excluded.body, status = excluded.status, updated_at = now()`,
+           on conflict (content_id, language) do update set title = excluded.title, description = excluded.description, body = excluded.body, status = excluded.status`,
           [
             id,
             t.language,
