@@ -20,7 +20,7 @@
 
 ## Release steps
 1. `npm run check && npm run test:e2e` green; `npm run weight -w apps/web` within budget.
-2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted. There are **8** migrations, applied in file-name order in one run: 6 grants API access (the app does not work without it on a project without default grants), 7 completes existing accounts, 8 narrows the grants and adds the translation edit-time trigger.
+2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted. There are **9** migrations, applied in file-name order in one run: 6 grants API access (the app does not work without it on a project without default grants), 7 completes existing accounts, 8 narrows the grants and adds the translation edit-time trigger, 9 records the chosen interface language (apply it before or with the app release: the app reads the new column).
 3. Create the first staff user and insert the `admin` role (see `docs/api-and-database.md`).
 4. Build: `VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=… npm run build`. Deploy `apps/web/dist`.
 5. Smoke: `/health.json` returns `{"status":"ok"}`; `/en` shows catalogue rows; `/en/admin` requires sign-in; headers present (`curl -I`).
@@ -85,6 +85,26 @@ select tgname from pg_trigger where tgrelid = 'public.content_translations'::reg
 - Content must be deletable through the API (needs a requirement and an admin workflow first): `grant delete on table public.content_items to authenticated;` the admin-only policy then applies.
 - The trigger misbehaves: `drop trigger content_translations_touch on public.content_translations;` Edit times then stop moving. Do not grant `updated_at` back to clients.
 - Edit times written before this migration are not corrected: they may show the creation time.
+
+### Language choice migration `20261127130000_language_choice.sql`
+Adds one nullable column, one function and one trigger. No existing value, grant or policy changes.
+
+**Sequence:** apply it **before or with** the app release that reads `language_selected_at`. An app released first reports that the saved language cannot be loaded; it writes nothing. The earlier app keeps working with the new column.
+
+**Check after applying** (read-only, SQL editor): the first returns `0` immediately after applying to a project with no choices made since, the second `false`, the third the trigger's name.
+```sql
+select count(*) from public.parents where language_selected_at is not null;
+select has_column_privilege('authenticated', 'public.parents', 'language_selected_at', 'update');
+select tgname from pg_trigger where tgrelid = 'public.parents'::regclass and tgname = 'parents_language_selected';
+```
+
+**Recovery / rollback** (a **new** migration, after releasing an app that does not read the column; tested locally)
+```sql
+drop trigger parents_language_selected on public.parents;
+drop function public.parents_language_selected();
+alter table public.parents drop column language_selected_at;
+```
+Language values are kept. Recorded choices are lost: a chosen English can then no longer be told from the default. If it stops part-way, fix the cause and run the file again; running it twice is safe.
 
 ## Backups
 Enable Supabase daily backups / point-in-time recovery on the production project. Before each migration run `pg_dump` of `public` (owner action). Media bucket: enable bucket versioning or periodic export.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — saved language (2026-11-27)
+- Added migration `20261127130000_language_choice.sql` (9th): records when the interface language was chosen; no existing value changes (not applied to any hosted project).
+
 ## Unreleased — reliable language switching (2026-11-27)
 - Fixed: a slow language download could replace a later choice; the account area could report "saved" for a language the account did not hold.
 - Added: a notice with Try again and Reload page when a language cannot be downloaded; the selector shows a download in progress.

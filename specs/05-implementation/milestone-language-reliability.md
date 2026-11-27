@@ -222,6 +222,9 @@ B depends on A's controller. A does not depend on B or on any database change.
 
 ## 12. Implementation evidence
 
+### Migration 9 (ACC-10 data, B-15, B-17)
+`tests/db/languageChoice.test.ts` (30 tests, both privilege baselines) failed before the file existed (`red-migration9.log`) and passes after: fresh project, upgrade from migration 8 with no value changed and no choice invented, second run, rollback and reapply, cross-parent and API-role refusals, no policy change and no new privilege beyond reading the new column. Existing database tests are unchanged except the migration count in `cleanup.test.ts`.
+
 ### Task A (I18N-9)
 Tests were written first and seen failing on the unchanged behaviour: 26 unit and component tests (`verification-logs/lang-reliability/red-A-unit.log`), then all 11 browser tests of `language-switch.spec.ts` against `d688131` (`red-A.log`).
 

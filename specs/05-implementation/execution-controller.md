@@ -12,7 +12,7 @@ Rules: a state needs evidence (test name, log or screenshot). Nothing is `STAGIN
 ## Gates (global, external)
 | Gate | Status |
 |---|---|
-| Remote migrations applied to staging (`wonder-staging`, ref `htvwbvkeeyghsknocxbl`) | **Awaiting owner approval** — **8** migrations in the repository. The preflight on 2026-11-27 listed the first 5; later ones did not exist yet. Remote history empty at that check. No user tables and no buckets as of 2026-11-26 (not re-checked). No hosted check since |
+| Remote migrations applied to staging (`wonder-staging`, ref `htvwbvkeeyghsknocxbl`) | **Awaiting owner approval** — **9** migrations in the repository. The preflight on 2026-11-27 listed the first 5; later ones did not exist yet. Remote history empty at that check. No user tables and no buckets as of 2026-11-26 (not re-checked). No hosted check since |
 | Brand clearance for WONDER (trademark/domain/app stores) | External — preliminary report only (`docs/brand-clearance-report.md`); legal review required |
 | Staging auth/email settings (site URL, redirect URLs, password length, current-password rule) | Awaiting owner approval (external settings change). Read 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, confirmation on (intended), minimum password length 6 (target 8), current password not required (target required) |
 | Legal/privacy review, native translation review, media licensing | External, not started |
@@ -63,7 +63,7 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | **ACC-4** language preference | requirements §ACC | LOCALLY_VERIFIED | `ParentArea`, `hardening.sql` | DB `hardening`; U `routes.test`, `parentArea.test`, `languageSave.test`, `auth.test`; E2E `account-i18n`, `account-narrow` | I18N-1 | staging; saved value not read back (R-18) | owner |
 | **ACC-5** account deletion | requirements §ACC | IMPLEMENTED | edge function `delete-account`, cascades | DB cascade (`authz`, `hardening`); E2E `account-narrow` (confirmation box) | SEC-1 | **function unverified; deploy to staging needs approval** | owner |
 | **I18N-9** reliable language switching | `milestone-language-reliability.md` §5, §12 | LOCALLY_VERIFIED (new) | `i18n/controller.ts`, `bundles.ts`, `accountLanguage.tsx`, `LanguageNotice.tsx` | U 5 files; E2E `language-switch`, `pwa` | I18N-1, I18N-3 | CI not run; native review of 2 strings | owner (2026-11-27) |
-| **ACC-10** saved language restored | `milestone-language-reliability.md` §6 | **APPROVED** | — | probes only (R-18 reproduced) | I18N-9, ACC-4 | implementation; migration 9; staging | owner (2026-11-27) |
+| **ACC-10** saved language restored | `milestone-language-reliability.md` §6 | IMPLEMENTING | migration `20261127130000_language_choice.sql` | DB `languageChoice.test` | I18N-9, ACC-4 | application part; staging | owner (2026-11-27) |
 | **ACC-6** localized account messages | requirements §ACC | LOCALLY_VERIFIED (new) | `AuthResult.code`, `lib/authMessage.ts`, `auth.err.*` ×9 | U `auth.test`; E2E `recovery.spec` (text equals each locale's string, no English fallback; Malayalam overflow found and fixed) | I18N-1 | native review of strings | owner |
 | **ACC-9** specific localized grown-up messages | requirements §ACC | SPECIFIED | — | — | ACC-6 | **next localization work item**; native review | pending |
 | **ACC-7** password change with current password | requirements §ACC | IMPLEMENTED (new) | `routes/ChangePassword.tsx`, `lib/auth.ts` (`changePassword`), `config.jsonc` | U `auth.test`, `configPolicy.test`; E2E `recovery.spec`, `account-i18n` | ACC-2 | **staging `require_current_password` is off; server enforcement unverified**; native review of strings | owner (2026-11-27 instruction) |
@@ -83,7 +83,7 @@ Done: local regression (re-run 2026-11-27) → `docs/staging-acceptance-report.m
 
 Owner approval status (same numbering as `specs/07-governance/approval-register.md` §A; 2–4, and any push under 8 or 9, are **not approved**):
 1. ~~Local commits~~ `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a`, approved 2026-11-27.
-2. Apply the **8** migrations to `wonder-staging` (then run the checks in `docs/staging-checklist.md` §A).
+2. Apply the **9** migrations to `wonder-staging` (then run the checks in `docs/staging-checklist.md` §A).
 3. Set staging Auth settings: Site URL, redirect allow-list, minimum password length, require current password.
 4. Deploy `delete-account` to staging.
 5. ~~Push the local commits~~ done 2026-11-27.

@@ -17,9 +17,9 @@
 - **ADR-006** (proposed, not approved) prerendering options for SEO: `adr-006-prerendering.md`.
 - **ADR-007** Explicit least-privilege grants in migrations (2026-11-27). Access needs both a grant (operation, columns) and an RLS policy (rows). Grants never depend on a project's default privileges, which differ between older and newer Supabase projects; migration `20261127100000` revokes everything first and stops new objects being granted automatically. Alt: restore the default grants on the project, rejected (includes `TRUNCATE`, which RLS does not restrict; hosted-only state not in the repository).
 
-## Data model (authoritative DDL in `supabase/migrations`, 8 files)
+## Data model (authoritative DDL in `supabase/migrations`, 9 files)
 `languages` · `countries` · `cultures` · `categories` · `topics` · `content_items` · `content_translations(content_id, language)` · `media_assets` · `content_topics` · `user_roles` · legacy `parents`, `children`.
 Content types: story, song, video, game, discovery, activity, memory.
 Privileges per role: `docs/api-and-database.md` "Privileges".
 Grown-up accounts: one `parents` row per `auth.users` row, made by trigger for new accounts and by backfill migration for older ones (ACC-8).
-Record times that clients must not set (translation edit time) are maintained by database triggers running with the caller's rights.
+Record times that clients must not set (translation edit time, language choice) are maintained by database triggers running with the caller's rights.

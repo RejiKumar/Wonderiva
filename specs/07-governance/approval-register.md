@@ -6,7 +6,7 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 | # | Operation | Impact | Status |
 |---|---|---|---|
 | 1 | Local commits | Local history only | **Approved 2026-11-27** (`54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a`) |
-| 2 | `supabase db push` of the **8** migrations to `wonder-staging` (`htvwbvkeeyghsknocxbl`) | Creates schema, RLS, grants, trigger, storage bucket/policies; completes any existing accounts. Staging migration history empty at the last check (2026-11-27) | **Not approved.** Set `SUPABASE_DB_PASSWORD` to avoid a temporary login role |
+| 2 | `supabase db push` of the **9** migrations to `wonder-staging` (`htvwbvkeeyghsknocxbl`) | Creates schema, RLS, grants, trigger, storage bucket/policies; completes any existing accounts. Staging migration history empty at the last check (2026-11-27) | **Not approved.** Set `SUPABASE_DB_PASSWORD` to avoid a temporary login role |
 | 3 | Set staging Auth settings by hand in the dashboard: Site URL; redirect allow-list incl. `/parent`, `/parent/reset`; minimum password length 8; require current password on | External settings change. Read on 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, email confirmation **on** (keep), minimum password length **6**, current password required **off** | **Not approved** |
 | 4 | Deploy edge function `delete-account` to staging | Needs the service-role secret to exist server-side in the project (set by Supabase; not shared with the assistant) | **Not approved** |
 | 5 | Push local commits to GitHub `main` | Publishes the work and starts CI | **Approved 2026-11-27** for the four commits; done. CI then failed on `5fcef4a` |

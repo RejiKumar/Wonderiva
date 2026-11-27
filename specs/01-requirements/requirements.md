@@ -92,6 +92,14 @@ Acceptance per module: spec in `04-features/`, working route(s) on real DB data,
   5. Tests: a unit test per code; a browser test per language at 320 px comparing the exact locale string, in Chromium, Firefox and WebKit.
   6. A native speaker's review of the new strings (and of those added on 2026-11-27) is recorded.
   Out of scope: the staff content studio, which still shows database messages to staff.
+- **ACC-10** The saved interface language is restored. P1. Deps ACC-4, ACC-8, I18N-9. Verify UT, CT, E2E, IT (DB), staging. Acceptance (detail in `05-implementation/milestone-language-reliability.md` §6):
+  1. It applies on the grown-up screens and on `/`, on later visits, after reload and on another device; an explicit language in the address wins (D3). The child-area selector never changes it (D4).
+  2. "Never chosen" is distinct from chosen English (`parents.language_selected_at`). Without a recorded choice, a non-English value counts as chosen and English counts as unknown: it is not applied and not changed (D5). Unsupported values are ignored. Reading never writes.
+  3. Reading never blocks the screen; a choice made meanwhile wins. Writes are sent one at a time.
+  4. A failed read is reported in the grown-up area with Retry, with a fallback and no claim of restoration (D7).
+  5. The device copy holds only the language code, is validated and is removed at sign-out (D6).
+  6. A parent reads and writes only their own value; API roles cannot write the marker. No new grant or policy.
+  7. Content, audio and subtitle language are unaffected.
 
 **Password rules (ACC-1, ACC-3, ACC-7):** at least 8 characters at registration, recovery and ordinary change. The app checks this (`PASSWORD_MIN_LENGTH`). The **intended** Supabase Auth settings, declared in `supabase/config.jsonc` and guarded by `configPolicy.test.ts`, are: minimum password length 8, email confirmation on, current password required. Hosted staging (read 2026-11-27) has confirmation on, but length 6 and current-password requirement off.
 

@@ -8,13 +8,14 @@ Run only against a **staging** Supabase project created by the owner. Never prod
 - A staging hosting target (or run `npm run build && npm run preview` locally against staging).
 
 ## A. Database (migrations)
-- [ ] Apply `supabase/migrations/*` in order to the staging project (`supabase db push` or SQL editor). No errors. All **8** apply.
+- [ ] Apply `supabase/migrations/*` in order to the staging project (`supabase db push` or SQL editor). No errors. All **9** apply.
 - [ ] ACC-8: the query in `docs/deployment.md` "Account backfill migration" returns 0. An account that existed before the push can add a child profile.
 - [ ] `select count(*) from public.languages` = 9; RLS enabled on every `public` table (`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity` returns no rows).
 - [ ] SEC-8: run the three privilege queries in `docs/deployment.md` "Grants migration"; the results match `docs/api-and-database.md` "Privileges", with nothing for `service_role`.
 - [ ] SEC-8: as a signed-in parent, read the account, change language, add and delete a child profile; a second parent's rows are never returned or changed. As anon, `children`, `parents` and `user_roles` return 42501.
 - [ ] SEC-8: as an editor, save a **new and then an existing** translation through the app (checks the upsert column grants against real PostgREST).
 - [ ] SEC-8: the four queries in `docs/deployment.md` "Grant cleanup and translation time" give the expected results; as a signed-in user, reading `languages` through the API returns 42501 while anon still lists nine.
+- [ ] ACC-10: the three queries in `docs/deployment.md` "Language choice migration" give the expected results; choosing a language on `/parent` sets `language_selected_at`; a direct API update of that column is refused (42501); signing in on a second device shows the chosen language.
 - [ ] CAT-1: editing a translation moves its `updated_at`; saving it unchanged does not.
 - [ ] ACC-4: changing the language on `/parent` shows "saved" and the new value is in `parents.language`; with the request blocked, a failure is shown and the previous language returns.
 - [ ] Optional: load `supabase/seed.sql` into staging only (sample content, flagged `is_sample`).

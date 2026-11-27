@@ -14,13 +14,13 @@ The backend is Supabase Postgres. The "API" is PostgREST (auto-generated from ta
 | `media_assets` | images, audio versions, video, subtitles, lyrics; optional `language` | of published items | staff: insert, delete |
 | `content_topics` | item ↔ topic | of published items | none |
 | `user_roles` | `editor` or `admin` per auth user | no | none (read: own row; admin: all) |
-| `parents` | grown-up account | no | owner: update `language` |
+| `parents` | grown-up account (`language`; `language_selected_at`, set by the database when the language is chosen) | no | owner: update `language` |
 | `children` | child profile (nickname + coarse age band only) | no | owner: insert, delete |
 
 `body` shapes: story `{pages:[{text}]}` · song `{lyrics:[…], melody:{tempo, notes:[[midi,beats]…]}}` · game `{instructions:[…], config:{…}}` · discovery `{facts:[…]}` · memory `{sections:[…]}` · activity `{kind, steps, prompts?}`.
 
 ## Privileges (SEC-8, migrations `20261127100000` and `20261127120000`)
-Two independent layers: a **grant** decides whether an API role may attempt an operation; an **RLS policy** decides which rows. The first removes every privilege of `public`, `anon`, `authenticated` and `service_role` on the 12 tables and the 7 application functions that existed then, then grants; `20261127120000_grant_cleanup_and_translation_time.sql` then removes three that nothing needs. The result is the following. `apps/web/tests/db/grants.test.ts` asserts this inventory exactly.
+Two independent layers: a **grant** decides whether an API role may attempt an operation; an **RLS policy** decides which rows. The first removes every privilege of `public`, `anon`, `authenticated` and `service_role` on the 12 tables and the 7 application functions that existed then, then grants; `20261127120000_grant_cleanup_and_translation_time.sql` then removes three that nothing needs. The result is the following. `apps/web/tests/db/grants.test.ts` asserts this inventory exactly. Migration `20261127130000` adds a column and one trigger function with no `EXECUTE` for any API role: no grant is added.
 
 ### Why each grant exists
 | Grant | Role | Needed by | Rows limited by |
@@ -31,7 +31,7 @@ Two independent layers: a **grant** decides whether an API role may attempt an o
 | `SELECT` on `content_items`, `content_translations`, `media_assets`, `content_topics` | anon, authenticated | catalogue, reader, search (CAT-3, I18N-8); staff lists drafts (CMS-1) | published / complete only unless staff |
 | `EXECUTE search_content` | anon, authenticated | search and listing RPC (runs with the caller's rights) | policies above |
 | `EXECUTE is_staff` | anon, authenticated | read policies call it; without it no public read works. Returns false for anon | — |
-| `SELECT` on `parents` | authenticated | account page; filter for the language update (ACC-4) | `auth.uid() = id` |
+| `SELECT` on `parents` | authenticated | account page; reading the saved language and its marker (ACC-10); filter for the language update (ACC-4) | `auth.uid() = id` |
 | `UPDATE (language)` on `parents` | authenticated | saving the interface language (ACC-4) | own row |
 | `SELECT` on `children` | authenticated | listing own profiles; returning the new row | `auth.uid() = parent_id` |
 | `INSERT (parent_id, nickname, age_range)` on `children` | authenticated | adding a profile; `id` and `created_at` stay server-set | own `parent_id` |
@@ -46,7 +46,7 @@ Two independent layers: a **grant** decides whether an API role may attempt an o
 | `SELECT` on `user_roles` | authenticated | the admin screen checks the caller's role (CMS-1) | own row, or admin |
 | `EXECUTE has_role` | authenticated | role read policy (and the admin-only delete policy, which no grant currently reaches) | caller only |
 
-**Deliberately not granted:** any access for `service_role` (no server code uses these tables; `delete-account` calls the Auth admin API and rows cascade) · API writes to taxonomy, topics, `content_topics`, `languages` or `user_roles` · `UPDATE` on `children` or `media_assets` · `DELETE` on content items, translations or accounts · `UPDATE (updated_at)` on translations · signed-in `SELECT` on `languages` · `TRUNCATE`, `REFERENCES`, `TRIGGER` anywhere. The policies that would allow staff or admin writes on those tables remain in place but are unreachable until a migration grants the operation.
+**Deliberately not granted:** any access for `service_role` (no server code uses these tables; `delete-account` calls the Auth admin API and rows cascade) · API writes to taxonomy, topics, `content_topics`, `languages` or `user_roles` · `UPDATE` on `children` or `media_assets` · `DELETE` on content items, translations or accounts · `UPDATE (updated_at)` on translations · `UPDATE (language_selected_at)` on `parents` · signed-in `SELECT` on `languages` · `TRUNCATE`, `REFERENCES`, `TRIGGER` anywhere. The policies that would allow staff or admin writes on those tables remain in place but are unreachable until a migration grants the operation.
 
 ### `service_role`
 It holds no privilege on any application table or function. It bypasses RLS, so grants are its only limit here: with the secret key, reads and writes on these tables are refused (42501). Sign-up and account deletion are unaffected (trigger and cascades do not use it). Storage and Auth privileges are managed by Supabase and not changed. Server code that needs a table must add a narrow grant in a new migration, with justification and a test. Tested: no table, column or function privilege on either default-privilege baseline.
@@ -78,6 +78,7 @@ Managing categories, countries and cultures (CMS-3), and also topics, languages 
 - Publishing requires a thumbnail and a **complete English translation**; sets `published_at`.
 - `search_text` is maintained by trigger from all complete translations (+ slug), lower-cased.
 - `content_translations.updated_at` is set by the database (CAT-1): the default on insert, and trigger `content_translations_touch` when the title, description, body, status or key changes. Saving identical values leaves it. API roles cannot write it. The function runs with the caller's rights (no `SECURITY DEFINER`), because assigning a column of the row being written needs no privilege.
+- `parents.language_selected_at` is set by the database (ACC-10): trigger `parents_language_selected` whenever an update names `language`, also with the same value. API roles cannot write it; the function runs with the caller's rights.
 - RLS enabled on every table. Roles: `has_role('editor'|'admin')` / `is_staff()` (security definer, fixed search_path).
 
 ## RPC
@@ -90,7 +91,7 @@ Managing categories, countries and cultures (CMS-3), and also topics, languages 
 After the first staff member signs up (Supabase Auth), in the dashboard SQL editor:
 `insert into public.user_roles values ('<auth user uuid>', 'admin');`
 
-## Migrations (8)
+## Migrations (9)
 | # | File | Content |
 |---|---|---|
 | 1 | `20261007120000_parent_child.sql` | `parents`, `children`, sign-up trigger, owner-only policies |
@@ -101,11 +102,24 @@ After the first staff member signs up (Supabase Auth), in the dashboard SQL edit
 | 6 | `20261127100000_explicit_grants.sql` | privileges above; no table, row, policy or RLS change |
 | 7 | `20261127110000_backfill_parents.sql` | adds the missing `parents` row for existing accounts (data only) |
 | 8 | `20261127120000_grant_cleanup_and_translation_time.sql` | translation edit-time trigger; removes three privileges. No row, policy or RLS change |
+| 9 | `20261127130000_language_choice.sql` | `parents.language_selected_at` and its trigger. No existing value, grant or policy changes |
 
-None of the eight is recorded as applied to a hosted project (staging history empty at the last check, 2026-11-27). Published migration files are never edited.
+None of the nine is recorded as applied to a hosted project (staging history empty at the last check, 2026-11-27). Published migration files are never edited.
 
 ## Account rows (ACC-8)
 A `parents` row is created by the `on_auth_user_created` trigger (migration 1) when an account is inserted. The trigger does not run for accounts that already exist, so migration 1 alone leaves them without a row: adding a child profile then fails on `children_parent_id_fkey`, and saving the language updates nothing. It is a missing row, not a privilege or policy refusal (the table owner is refused too). Migration 7 inserts the missing rows with the trigger's defaults (`language = 'en'`, `created_at` = time of the migration, not of sign-up), skips soft-deleted accounts, and is safe to run again.
+
+## Language choice (ACC-10)
+`parents.language` is `not null default 'en'`, so a stored `en` cannot show whether it was chosen: the sign-up trigger and migration 7 write it, only `en` was allowed before migration 4, and the table has no edit time. Migration 9 records choices from then on and rewrites nothing.
+
+| `language` | `language_selected_at` | Meaning to the app |
+|---|---|---|
+| any supported | set | the grown-up's choice, including English |
+| not `en` | null | chosen before migration 9 (the default is `en`, so someone wrote it): applied |
+| `en` | null | unknown: kept, not applied; the browser language is used |
+| unsupported code | any | ignored |
+
+Limit: whoever chose English before migration 9 must choose it once more to have it restored. An owner's SQL edit of `language` also records a choice.
 
 ## Hardening migration `20261125120000_hardening.sql`
 - `media` bucket no longer accepts `image/svg+xml` (SVG can carry script). Existing SVG objects are not deleted: audit `storage.objects` after applying.

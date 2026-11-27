@@ -22,7 +22,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | ACC-10 saved language restored (approved) | milestone-language-reliability.md §6 | planned: `lib/auth.ts`, `AuthContext`, resolver, migration 9 | planned B-1 to B-17: U, CT `savedLanguage.test.tsx`; DB `languageChoice.test.ts`; E2E `saved-language.spec.ts` | N |
 | ACC-9 specific localized grown-up messages | requirements.md §ACC | — | — | N (next localization work item) |
 | ACC-5 delete confirmation, NFR-4 grown-up area | requirements.md | `routes/ParentArea.tsx` | E2E `account-narrow.spec.ts` (9 languages × 320/360 px, Chromium, Firefox, WebKit) | V (simulated auth; no real devices) |
-| CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/` (8 files) | DB | V |
+| CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/` (9 files) | DB | V |
 | CAT-3 only published public | architecture.md | RLS policies | DB RLS suite | V |
 | CAT-5 sample content flagged | features.md | `supabase/seed/catalogue.mjs` → `seed.sql` | DB | V |
 | MOD-HOME | features.md §Home | `pages/Home.tsx` | U `App.test.tsx`; E2E `childhome-critique`, J10 | V |
