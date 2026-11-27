@@ -270,7 +270,8 @@
     "age67": "6-7",
     "changePassword": "Cambiar contraseña",
     "languageSaved": "Idioma guardado.",
-    "languageNotSaved": "No se pudo guardar tu idioma. Inténtalo de nuevo."
+    "languageNotSaved": "No se pudo guardar tu idioma. Inténtalo de nuevo.",
+    "languageNotLoaded": "No se pudo cargar tu idioma guardado."
   },
   "auth": {
     "signIn": "Iniciar sesión",

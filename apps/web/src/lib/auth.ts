@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { DEFAULT_LANGUAGE, isSupported } from '../i18n/languages'
 import {
   validateEmail,
   validatePassword,
@@ -195,6 +196,45 @@ export async function updateLanguage(
     return { ok: true }
   } catch {
     return { ok: false, code: 'generic' }
+  }
+}
+
+export type SavedLanguage =
+  { ok: true; language: string | null } | { ok: false }
+
+/**
+ * ACC-10 / D5: the language the grown-up chose, or null. A recorded choice counts, English included. Without a
+ * record, another language than English was still written on purpose; English is the column default, so it
+ * says nothing. Codes the app does not offer count as nothing.
+ */
+export function chosenLanguage(row: {
+  language: unknown
+  language_selected_at?: unknown
+}): string | null {
+  const { language } = row
+  if (typeof language !== 'string' || !isSupported(language)) return null
+  if (row.language_selected_at) return language
+  return language === DEFAULT_LANGUAGE ? null : language
+}
+
+/** Reads the signed-in account's saved language. Never writes; database text is not passed on. */
+export async function readLanguage(
+  client: SupabaseClient,
+  /** The account the screen is for; nothing is read if another one is signed in by now. */
+  expectedUserId: string,
+): Promise<SavedLanguage> {
+  try {
+    const userId = await currentUserId(client)
+    if (userId !== expectedUserId) return { ok: false }
+    const { data, error } = await client
+      .from('parents')
+      .select('id, language, language_selected_at')
+      .eq('id', userId)
+    const row = data?.length === 1 ? data[0] : null
+    if (error || row?.id !== userId) return { ok: false }
+    return { ok: true, language: chosenLanguage(row) }
+  } catch {
+    return { ok: false }
   }
 }
 

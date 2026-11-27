@@ -270,7 +270,8 @@
     "age67": "6-7",
     "changePassword": "修改密码",
     "languageSaved": "语言已保存。",
-    "languageNotSaved": "无法保存您的语言。请重试。"
+    "languageNotSaved": "无法保存您的语言。请重试。",
+    "languageNotLoaded": "无法加载您保存的语言。"
   },
   "auth": {
     "signIn": "登录",

@@ -19,7 +19,8 @@ export default function ParentArea() {
   const { t } = useTranslation()
   const { client, user, signOut, deleteAccount } = useAuth()
   const language = useLanguageState()
-  const { choose, saveStatus, clearSaveStatus } = useAccountLanguage()
+  const { choose, saveStatus, clearSaveStatus, read, retryRead } =
+    useAccountLanguage()
   const [profiles, setProfiles] = useState<ChildProfile[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
   const [nickname, setNickname] = useState('')
@@ -250,6 +251,24 @@ export default function ParentArea() {
               </option>
             ))}
           </select>
+          {read === 'failed' ? (
+            <div
+              role="alert"
+              data-testid="language-read-error"
+              className="mt-2 [overflow-wrap:anywhere]"
+            >
+              <p className="text-[var(--color-danger)]">
+                {t('parentArea.languageNotLoaded')}
+              </p>
+              <Button
+                data-testid="language-read-retry"
+                onClick={retryRead}
+                className="mt-2"
+              >
+                {t('common.retry')}
+              </Button>
+            </div>
+          ) : null}
           {saveStatus?.result === 'failed' ? (
             <p
               data-testid="language-error"

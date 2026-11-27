@@ -5,7 +5,7 @@
 - **Backend**: Supabase Postgres with RLS, Auth, Storage. Logic in SQL (constraints, triggers, RPC); no custom server (ADR-001).
 - **Admin**: same SPA, lazy chunk `/admin`, guarded by role from `user_roles`.
 - **Child state** (reading progress, game completion, playlists, drawings): localStorage/IndexedDB only; no server PII.
-- **i18n**: UI strings in `src/i18n/locales/<lng>/*.json`; content translations in DB (`content_translations`). One controller (`src/i18n/controller.ts`) owns the interface language: screens only request a language, the latest request wins, and text, `<html lang/dir>` and font change together (I18N-9). Bundles are lazy chunks, precached by the service worker; after a failed import the same bundle is fetched as a file, because some engines remember a failed import until reload. `src/i18n/accountLanguage.tsx` holds the grown-up's choice and saves it after it is shown.
+- **i18n**: UI strings in `src/i18n/locales/<lng>/*.json`; content translations in DB (`content_translations`). One controller (`src/i18n/controller.ts`) owns the interface language: screens only request a language, the latest request wins, and text, `<html lang/dir>` and font change together (I18N-9). Bundles are lazy chunks, precached by the service worker; after a failed import the same bundle is fetched as a file, because some engines remember a failed import until reload. `src/i18n/accountLanguage.tsx` reads the signed-in grown-up's saved language once, decides what the grown-up screens and `/` use, saves new choices after they are shown, and keeps a code-only device copy (ACC-10).
 - **Search**: trigram + ILIKE over aggregated `search_text` (ADR-002).
 
 ## ADRs

@@ -3,7 +3,7 @@
 ## Independent axes (I18N-2)
 | Axis | Where it lives | Changed by |
 |---|---|---|
-| Interface language | URL prefix `/:ui` | header selector |
+| Interface language | URL prefix `/:ui`; outside it, the grown-up's saved choice (ACC-10) | header selector (address only, never the account); account language panel (saved) |
 | Content language preference | device pref `contentLang` (localStorage `wonderiva.prefs`) | filter bar, "available in" buttons, parent settings |
 | Audio / subtitle language | `media_assets.language` | per-asset |
 | Country / cultural origin | `content_items.country_code`, `culture_id` | CMS |
@@ -16,6 +16,12 @@ Switching the interface language **never** changes the content-language preferen
 - A language selector shows `selectorValue(useLanguageState())`.
 - `<LanguageNotice>` reports a failed download. Place it after the page content so it stays at the bottom of the window.
 - Each non-English bundle is built twice: the chunk (precached) and the file used only to retry after a failed import.
+
+## Saved language (ACC-10)
+- Stored in `parents.language`; `parents.language_selected_at` records that it was chosen (`docs/api-and-database.md` "Language choice").
+- Read once per sign-in by `i18n/accountLanguage.tsx`; saved only after it is shown, one write at a time.
+- Device copy: `localStorage` `wonderiva.uiLang`, a language code only, removed at sign-out.
+- The note `parentArea.languageNotLoaded` (added 2026-11-27) awaits native review.
 
 ## Fallback (I18N-5)
 `localize(item, [contentLang?, ui])` → requested → base → `en` → original → first complete. The detail page shows a note when the shown language differs from the first preference. Only `complete` translations are public.

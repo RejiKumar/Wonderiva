@@ -12,6 +12,7 @@ import { DEFAULT_LANGUAGE, detectLanguage, isSupported } from './i18n/languages'
 import { requestLanguage } from './i18n'
 import { AccountLanguageProvider } from './i18n/accountLanguage'
 import { useAccountLanguage } from './i18n/accountLanguageContext'
+import { FROM_START } from './i18n/useStartPageLanguage'
 import LanguageNotice from './components/LanguageNotice'
 import Layout from './layout/Layout'
 import Catalogue from './pages/Catalogue'
@@ -30,9 +31,11 @@ applyUiConfigCssVars()
 
 const Admin = lazy(() => import('./pages/Admin'))
 
+/** The start page opens in the saved language, as far as it is known (D3). */
 function RootRedirect() {
   const { search } = useLocation()
-  return <Navigate to={`/${detectLanguage()}${search}`} replace />
+  const { start } = useAccountLanguage()
+  return <Navigate to={`/${start}${search}`} replace state={FROM_START} />
 }
 
 /** Guards /:ui — an unknown first segment is treated as a path under the default language. */
@@ -44,12 +47,14 @@ function UiGuard() {
   return <Layout />
 }
 
-/** The grown-up account lives outside /:ui, so it asks for its language itself (I18N-2/3/9). */
+/** The grown-up account lives outside /:ui, so it asks for its language itself (I18N-9, ACC-10). */
 function GrownUpLanguage({ children }: { children: React.ReactNode }) {
-  const { retryLanguage } = useAccountLanguage()
+  const { target, restore, isChoosing, leave, retryLanguage } =
+    useAccountLanguage()
+  useLayoutEffect(() => leave, [leave])
   useLayoutEffect(() => {
-    requestLanguage(detectLanguage())
-  }, [])
+    if (!isChoosing()) requestLanguage(target)
+  }, [target, restore, isChoosing])
   return (
     <>
       {children}

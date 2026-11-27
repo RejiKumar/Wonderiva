@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGUAGES, isSupported } from '../i18n/languages'
 import { requestLanguage } from '../i18n'
 import { selectorValue, useLanguageState } from '../i18n/useLanguageState'
+import { useStartPageLanguage } from '../i18n/useStartPageLanguage'
 import LanguageNotice from '../components/LanguageNotice'
 import { SECTIONS } from '../lib/sections'
 
@@ -22,6 +23,8 @@ export default function Layout() {
   const location = useLocation()
   const main = useRef<HTMLElement>(null)
   const language = useLanguageState()
+
+  useStartPageLanguage(ui)
 
   // Before paint, so the selector never flashes the old value after a choice.
   useLayoutEffect(() => {

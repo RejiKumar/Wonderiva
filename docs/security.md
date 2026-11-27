@@ -19,7 +19,8 @@
 
 ## Data inventory
 Children: nothing server-side. Device only: content-language and max-age preferences, reading progress, completed games, playlist (`localStorage`, key prefix `wonderiva.`).
-Grown-up accounts (legacy, optional): email, password hash (Supabase), UI language, child nickname + age band. See `docs/decisions.md`.
+Signed-in grown-up, on the device: the interface language code (`wonderiva.uiLang`), no account identifier; removed at sign-out and for any signed-out visit, and ignored unless it is a supported code (ACC-10, D6). The app reads and writes a language only for the account signed in at that moment; row-level security limits both to the owner.
+Grown-up accounts (legacy, optional): email, password hash (Supabase), UI language and when it was chosen, child nickname + age band. See `docs/decisions.md`.
 
 ## Known gaps / owner decisions
 - A parent gate is a deterrent, not authentication.

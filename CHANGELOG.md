@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — saved language (2026-11-27)
+- Added: the grown-up's saved interface language is restored on the account screens and at the start page, on any device; a failed read is reported with Retry; a code-only device copy is removed at sign-out.
 - Added migration `20261127130000_language_choice.sql` (9th): records when the interface language was chosen; no existing value changes (not applied to any hosted project).
 
 ## Unreleased — reliable language switching (2026-11-27)

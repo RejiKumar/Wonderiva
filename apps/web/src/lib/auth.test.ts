@@ -7,11 +7,14 @@ import {
   requestPasswordReset,
   signUp,
   updateLanguage,
+  readLanguage,
+  chosenLanguage,
   changePassword,
   completePasswordRecovery,
   GENERIC_AUTH_ERROR,
   DUPLICATE_EMAIL_ERROR,
 } from './auth'
+import { fakeClient as accountClient } from '../test/fakes'
 
 function fakeClient() {
   return {
@@ -221,6 +224,66 @@ describe('updateLanguage (ACC-4)', () => {
     expect(result).toEqual({ ok: false, code: 'generic' })
     expect(update).not.toHaveBeenCalled()
     expect(await updateLanguage(client(c), 'ta', 'u1')).toEqual({ ok: true })
+  })
+})
+
+// ACC-10 / D5: what counts as the grown-up's chosen language, and reading it.
+describe('chosenLanguage (ACC-10)', () => {
+  const at = '2026-11-27T10:00:00Z'
+  it.each([
+    ['en', at, 'en'],
+    ['ta', at, 'ta'],
+    ['ar', null, 'ar'],
+    ['en', null, null],
+    ['de', at, null],
+    ['zh-Hant', null, null],
+    [null, at, null],
+    [7, null, null],
+  ])('%s marked %s means %s', (language, selected, expected) => {
+    expect(chosenLanguage({ language, language_selected_at: selected })).toBe(
+      expected,
+    )
+  })
+})
+
+describe('readLanguage (ACC-10)', () => {
+  const session = { sessionUser: { id: 'u1' } }
+  const account = { language: 'ta', language_selected_at: null }
+
+  it('reads the signed-in account only', async () => {
+    const c = accountClient({ ...session, account })
+    expect(await readLanguage(client(c), 'u1')).toEqual({
+      ok: true,
+      language: 'ta',
+    })
+    expect(c.__calls.reads).toEqual(['u1'])
+  })
+
+  it('reads nothing for a session that has changed, or none', async () => {
+    const c = accountClient({ ...session, account })
+    expect(await readLanguage(client(c), 'someone-else')).toEqual({ ok: false })
+    expect(await readLanguage(client(accountClient()), 'u1')).toEqual({
+      ok: false,
+    })
+    expect(c.__calls.reads).toEqual([])
+  })
+
+  it.each([
+    ['no row', { data: [], error: null }],
+    ['an error', { data: null, error: { message: 'permission denied' } }],
+    ['another row', { data: [{ id: 'u2', language: 'ta' }], error: null }],
+  ])('fails on %s without passing database text on', async (_n, answer) => {
+    const c = accountClient(session)
+    c.__answerParentsRead(async () => answer)
+    expect(await readLanguage(client(c), 'u1')).toEqual({ ok: false })
+  })
+
+  it('fails when the request throws', async () => {
+    const c = accountClient(session)
+    c.__answerParentsRead(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    expect(await readLanguage(client(c), 'u1')).toEqual({ ok: false })
   })
 })
 

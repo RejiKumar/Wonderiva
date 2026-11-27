@@ -5,6 +5,8 @@ import type { ChildProfile } from '../lib/types'
 export interface FakeClientOptions {
   sessionUser?: { id: string; email?: string } | null
   children?: ChildProfile[]
+  /** The grown-up's `parents` row. Default: a new account, with no chosen language. */
+  account?: { language: string; language_selected_at: string | null }
 }
 
 export function fakeClient(options: FakeClientOptions = {}) {
@@ -15,13 +17,19 @@ export function fakeClient(options: FakeClientOptions = {}) {
     inserts: [] as Record<string, unknown>[],
     deletes: [] as { id: string }[],
     updates: [] as Record<string, unknown>[],
+    /** Account ids whose language was read. */
+    reads: [] as string[],
     invokes: [] as string[],
+  }
+  const account = {
+    ...(options.account ?? { language: 'en', language_selected_at: null }),
   }
 
   /** When set, child writes fail with this database error. */
   let childrenError: { code: string; message: string } | null = null
   /** Overrides the answer to a parents update; the default echoes the saved row. */
   let parentsAnswer: (() => Promise<unknown>) | null = null
+  let parentsRead: (() => Promise<unknown>) | null = null
 
   function childrenBuilder() {
     return {
@@ -83,6 +91,14 @@ export function fakeClient(options: FakeClientOptions = {}) {
 
   function parentsBuilder() {
     return {
+      select: () => ({
+        eq: async (_column: string, value: unknown) => {
+          calls.reads.push(String(value))
+          return parentsRead
+            ? parentsRead()
+            : { data: [{ id: value, ...account }], error: null }
+        },
+      }),
       update: (payload: Record<string, unknown>) => {
         calls.updates.push(payload)
         return {
@@ -129,9 +145,13 @@ export function fakeClient(options: FakeClientOptions = {}) {
         error: null,
       }),
       signOut: vi.fn().mockResolvedValue({ error: null }),
-      getUser: vi.fn().mockResolvedValue({
-        data: { user: options.sessionUser ?? null },
-      }),
+      getUser: vi.fn(async () => ({
+        data: {
+          user:
+            (session as { user?: FakeClientOptions['sessionUser'] } | null)
+              ?.user ?? null,
+        },
+      })),
     },
     functions: {
       invoke: vi.fn().mockResolvedValue({ error: null }),
@@ -146,6 +166,11 @@ export function fakeClient(options: FakeClientOptions = {}) {
     __answerParents: (answer: () => Promise<unknown>) => {
       parentsAnswer = answer
     },
+    /** Overrides the answer to reading the account row. */
+    __answerParentsRead: (answer: (() => Promise<unknown>) | null) => {
+      parentsRead = answer
+    },
+    __account: account,
     /** What the client currently has stored; set it before emitting the matching event. */
     __setSession: (next: unknown) => {
       session = next

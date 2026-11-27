@@ -61,6 +61,18 @@ export async function signIn(page: Page): Promise<void> {
     }),
   )
 
+  // Every account has a `parents` row (ACC-8): a new one, with no chosen language. Registered on the
+  // context, so a spec's own page route takes precedence.
+  await page.context().route('**/rest/v1/parents**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { id: 'parent-1', language: 'en', language_selected_at: null },
+      ]),
+    }),
+  )
+
   await page.goto('/parent')
   await page.getByTestId('email-input').fill('parent@example.com')
   await page.getByTestId('password-input').fill('correct-horse-1')

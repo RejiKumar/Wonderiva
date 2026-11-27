@@ -150,7 +150,8 @@ describe('3.3 profile management', () => {
     renderAt('/parent', fake)
     await screen.findByTestId('parent-area')
     expect(await screen.findByTestId('profile-list')).toBeInTheDocument()
-    expect(screen.getByText(/Mila/)).toBeInTheDocument()
+    // The list element is there before the profiles are: wait for the name.
+    expect(await screen.findByText(/Mila/)).toBeInTheDocument()
 
     fireEvent.change(screen.getByTestId('nickname-input'), {
       target: { value: 'Tara' },

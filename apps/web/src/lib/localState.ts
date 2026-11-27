@@ -11,6 +11,14 @@ export function readJson<T>(key: string, fallback: T): T {
   }
 }
 
+export function removeStored(key: string): void {
+  try {
+    window.localStorage.removeItem(PREFIX + key)
+  } catch {
+    /* storage unavailable: nothing was stored either */
+  }
+}
+
 export function writeJson(key: string, value: unknown): void {
   try {
     window.localStorage.setItem(PREFIX + key, JSON.stringify(value))

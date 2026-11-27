@@ -16,6 +16,8 @@ import {
   signUp as libSignUp,
   requestPasswordReset as libRequestPasswordReset,
   updateLanguage as libUpdateLanguage,
+  readLanguage as libReadLanguage,
+  type SavedLanguage,
   changePassword as libChangePassword,
   completePasswordRecovery as libCompletePasswordRecovery,
   NOT_CONFIGURED_ERROR,
@@ -43,6 +45,8 @@ export interface AuthContextValue {
     language: string,
     expectedUserId?: string,
   ) => Promise<AuthResult>
+  /** The signed-in account's saved interface language (ACC-10). */
+  readLanguage: (expectedUserId: string) => Promise<SavedLanguage>
   /**
    * true only while the current session is the one a password-recovery link created (ACC-3). Held in memory:
    * it ends on sign-out, on save, on any other sign-in, on reload and on a back/forward-cache restore.
@@ -186,6 +190,12 @@ export function AuthProvider({
     [resolved],
   )
 
+  const readLanguage = useCallback(
+    async (expectedUserId: string): Promise<SavedLanguage> =>
+      resolved ? libReadLanguage(resolved, expectedUserId) : { ok: false },
+    [resolved],
+  )
+
   const requestPasswordReset = useCallback(
     async (email: string): Promise<AuthResult> => {
       if (!resolved)
@@ -248,6 +258,7 @@ export function AuthProvider({
       signOut,
       deleteAccount,
       updateLanguage,
+      readLanguage,
       recovery,
       requestPasswordReset,
       completePasswordRecovery,
@@ -262,6 +273,7 @@ export function AuthProvider({
       signOut,
       deleteAccount,
       updateLanguage,
+      readLanguage,
       recovery,
       requestPasswordReset,
       completePasswordRecovery,

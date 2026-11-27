@@ -23,7 +23,7 @@ export default defineConfig({
       expect: { timeout: 90_000 },
       use: { ...devices['Desktop Firefox'] },
       testMatch:
-        /(journeys|keyboard|bidi|account-narrow|language-switch)\.spec\.ts/,
+        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language)\.spec\.ts/,
     },
     {
       name: 'webkit',
@@ -32,7 +32,7 @@ export default defineConfig({
       expect: { timeout: 90_000 },
       use: { ...devices['Desktop Safari'] },
       testMatch:
-        /(journeys|keyboard|bidi|account-narrow|language-switch)\.spec\.ts/,
+        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language)\.spec\.ts/,
     },
   ],
   webServer: {

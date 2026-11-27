@@ -222,6 +222,31 @@ B depends on A's controller. A does not depend on B or on any database change.
 
 ## 12. Implementation evidence
 
+### Task B (ACC-10)
+Unit and component tests were written first and seen failing (59 failures, `red-B-unit.log`); the browser tests were then run against `21ce60f` (`red-B.log`).
+
+| Criterion | Unit, component and database tests | Browser tests (3 engines) |
+|---|---|---|
+| B-1 restored later and elsewhere | `savedLanguage.test` "restoring" (8 languages, reload, second device) | B-1 (two) |
+| B-2, B-3 no choice, no writes | "unrecorded English", "writes nothing" | B-17 |
+| B-4 chosen English | "restores chosen English" | B-4 |
+| B-5 unsupported value | `auth.test` `chosenLanguage`; "ignores the unsupported saved value" | — |
+| B-6 signed out | "asks nothing" | — |
+| B-7 loading and manual choice | "while the saved language is being read" | — |
+| B-8 read failure | `auth.test` `readLanguage`; "cannot be read" | B-8 |
+| B-9 save failure | "puts the saved language back" | `account-narrow` |
+| B-10 ordered writes | `languageSave.test` | — |
+| B-11 user change, sign-out | "device copy and changes of user" | B-11 |
+| B-12 address and start page | "the address and the start page"; "leaving the grown-up area" | B-12 (two) |
+| B-13 one read | "reads once per sign-in" | — |
+| B-14 other axes | "leaves the content language preference alone" | — |
+| B-15 database | `languageChoice.test` | — |
+| B-16 recovery page | "recovery form in the saved language"; existing `recovery.test` | — |
+| B-17 unmarked values | `chosenLanguage`; "saved before choices were recorded" | B-17 |
+
+Found by tests and fixed during the task: a failed save before the account had answered kept a stand-in language; a failed save could change a child page just opened, away from its address; a failure after leaving could hide the saved language on return; restoring through a changed value alone did not work when the server answered at once.
+Test changes beyond new tests: the shared fake account can be read; the browser sign-in helper simulates the account row every account has (ACC-8); `routes.test` "creates a profile" now waits for the name, a race reproduced on the earlier code with a 20 ms delay (`profile-race-before.log`). `saved-language.spec` blocks the service worker: in Playwright's WebKit a controlled page's account requests skipped the simulation after a reload (`sw-probe.log`).
+
 ### Migration 9 (ACC-10 data, B-15, B-17)
 `tests/db/languageChoice.test.ts` (30 tests, both privilege baselines) failed before the file existed (`red-migration9.log`) and passes after: fresh project, upgrade from migration 8 with no value changed and no choice invented, second run, rollback and reapply, cross-parent and API-role refusals, no policy change and no new privilege beyond reading the new column. Existing database tests are unchanged except the migration count in `cleanup.test.ts`.
 
