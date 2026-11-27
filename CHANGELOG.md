@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — least-privilege grants (2026-11-27)
+- Added migration `20261127100000_explicit_grants.sql` (6th): the app works on projects without default table grants; write access narrowed to the columns the app uses (not applied to any hosted project).
+- Fixed: Malayalam buttons in the grown-up area were clipped and widened the page on narrow screens.
+- Tests: authorization matrix on two privilege baselines; the admin browser test waits for the data to be ready.
+
 ## Unreleased — password security (2026-11-27)
 - Fixed: the reset form could return with browser Back after signing out, and was offered to any signed-in session.
 - Added: change password in the grown-up area, requiring the current password.

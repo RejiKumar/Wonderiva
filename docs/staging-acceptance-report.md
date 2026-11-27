@@ -1,6 +1,6 @@
 # WONDER — consolidated local verification and staging readiness report
 
-Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §G**; §A–§F describe the state at `54c9d19`.
+Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §H**; §G describes `56f8eb6`, and §A–§F describe `54c9d19`.
 
 ## A. Local verification results (actual exit codes)
 Runner: `node scripts/verify-local.mjs` (records real child exit codes and logs in `verification-logs/`, git-ignored). Run on 2026-11-27, overall exit **0**.
@@ -148,3 +148,48 @@ Approved scope: local engineering only. No push, migration, Auth change, functio
 **The J9 failure:** at "Create draft" the slug field was empty, so the form showed its validation message. The admin page and its test are unchanged since `54c9d19`. Treated as intermittent; **root cause not established**, and it could recur locally or in CI. Trace and logs: `verification-logs/follow-up/`.
 
 **Limits:** auth is simulated in tests. Hosted behaviour of recovery, the current-password rule and token revocation is unverified (`docs/staging-checklist.md` §B).
+
+## H. Grants, admin test and Malayalam layout (2026-11-27, after `56f8eb6`; commit approved)
+Approved scope: local work only. No push, migration, Auth change, function deployment, database role change or other remote change. Hosted calls were read-only (`logs`); no database connection was opened.
+
+### Staging permission revocation
+- Logged 2026-11-25 11:40:25 UTC (source "api"). It matches Supabase's documented default for new projects ([changelog](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)); the log does not show whether a person or platform setup issued it. No later grant or revoke statement in the Postgres log up to 05:09 UTC on 27 November.
+- Reproduced locally: without migration 6, a signed-in parent gets `permission denied` on `parents` and `children`.
+- Migration `20261127100000_explicit_grants.sql` (SEC-8) is the **6th** migration. Privileges and reasons: `docs/api-and-database.md`. Rollback: `docs/deployment.md`. The five earlier migration files are unchanged.
+
+### WebKit admin slug field
+- **Evidence (saved trace):** the fill was issued while the in-browser database was starting; the page was frozen for about 4.7 s, the content list rendered during the fill, the fill reported success and the field was empty (still focused in the next video frame).
+- **Not established:** why the engine lost the text. Not reproduced in 313 further attempts (192 instrumented repeats including CPU load and tracing, 61 timed insertions across the load, 60 runs of an instrumented copy of the test).
+- **Change:** the test waits for the content list (database ready) before typing and asserts both field values. No timeout was changed. It then passed 20/20 repeats and the full run. Local data source only; production has no in-browser database. Tracked as R-13.
+
+### Malayalam buttons
+- Cause: the buttons' minimum width let the non-wrapping row shrink them below their text. Before: the account-deletion cancel button was clipped at 320 and 360 px, and the page was 36 px wider than a 320 px screen (Chromium; 15 px in WebKit).
+- Fix: both button rows wrap. After: no clipped button and no sideways scroll in Chromium, Firefox and WebKit at 320 and 360 px. New test: 9 languages × 2 widths.
+- Screenshots: `verification-logs/screenshots-ml/` (`before-*`, `after-*`). Not changed: the placeholder in the DELETE input is cut off on narrow screens (R-14). Measured in three engines: Tamil at 320 and 360 px; Malayalam at 320 px, and at 360 px in Firefox; the other seven languages fit. The label shows the full text.
+
+### Complete local suite (`node scripts/verify-local.mjs`; no code, test or migration file changed afterwards)
+| Step | Exit | Time | Result |
+|---|---|---|---|
+| `npm run check` (lint, format, token gate, typecheck, unit, DB) | 0 | 51 s | 0 lint errors / 5 existing warnings · **208** unit/component tests · **198** DB tests |
+| Build | 0 | 5 s | built; local database code not in the production bundle |
+| Bundle size | 0 | 1 s | **242,851 B / 256,000 B** |
+| Chromium | 0 | 413 s | **194 passed** |
+| Firefox (journeys, keyboard, bidi; 1 worker) | 0 | 114 s | **20 passed** |
+| WebKit (same; 1 worker) | 0 | 143 s | **18 passed, 2 skipped** |
+
+Retries: 0 configured, none needed; no failures in this run. Skipped in WebKit: J2 song playback (no WebAudio in this build) and the skip-link keyboard test (WebKit does not Tab to links by default). Logs: `verification-logs/grants-change/`.
+
+### Not verified
+Real Supabase and PostgREST behaviour of the grants (including the upsert column grants), Storage uploads, and CI.
+
+### Pre-commit checks (all local)
+| Check | Result |
+|---|---|
+| Reviewed change set | 25 files, byte-identical to the proposal before any edit; afterwards only documentation and specs in that set changed |
+| Six migrations in sequence over existing data (both baselines) | pass. Migration 3 adds the media bucket; 4 removes the one orphaned role and the SVG type, as designed; 1, 2, 5 and 6 change no existing row; 6 can be re-run |
+| RLS | 31 policies identical before and after migration 6 (27 public, 4 storage); RLS on 12/12 tables |
+| Parent isolation, anon, `service_role` | cross-parent read, change and delete refused or empty; anon and `service_role` refused on private tables |
+| Least privilege | 65 of 69 grants needed by an app operation; the four others are listed with reasons in `docs/api-and-database.md` |
+| Found | an account that predates migration 1 cannot add child profiles (R-15) |
+
+Evidence: `verification-logs/grants-change/precommit-db.{mjs,log}`, `precommit-db-tests.log`, `placeholder.log`. App queries were modelled in SQL; real PostgREST is unverified.

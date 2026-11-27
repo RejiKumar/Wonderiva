@@ -43,11 +43,13 @@ describe('role escalation (SEC-1)', () => {
         db.exec(`insert into public.user_roles values ('${NOBODY}','editor')`),
       ),
     ).rejects.toThrow()
-    await as(db, 'authenticated', EDITOR, () =>
-      db.exec(
-        `update public.user_roles set role='admin' where user_id='${EDITOR}'`,
+    await expect(
+      as(db, 'authenticated', EDITOR, () =>
+        db.exec(
+          `update public.user_roles set role='admin' where user_id='${EDITOR}'`,
+        ),
       ),
-    )
+    ).rejects.toThrow(/permission denied/)
     expect(
       await n(
         'authenticated',
@@ -57,9 +59,9 @@ describe('role escalation (SEC-1)', () => {
     ).toBe(1)
   })
   it('anon has no access to roles', async () => {
-    expect(
-      await n('anon', null, 'select count(*) n from public.user_roles'),
-    ).toBe(0)
+    await expect(
+      n('anon', null, 'select count(*) n from public.user_roles'),
+    ).rejects.toThrow(/permission denied/)
   })
 })
 
@@ -106,13 +108,11 @@ describe('non-staff CMS access (CMS-1, SEC-1)', () => {
 })
 
 describe('legacy grown-up account isolation (SEC-1, constitution §3)', () => {
-  it('anon sees no parents or children', async () => {
-    expect(
-      await n('anon', null, 'select count(*) n from public.children'),
-    ).toBe(0)
-    expect(await n('anon', null, 'select count(*) n from public.parents')).toBe(
-      0,
-    )
+  it('anon may not read parents or children at all', async () => {
+    for (const table of ['children', 'parents'])
+      await expect(
+        n('anon', null, `select count(*) n from public.${table}`),
+      ).rejects.toThrow(/permission denied/)
   })
   it("a parent cannot read another parent's children", async () => {
     expect(

@@ -1,21 +1,23 @@
 # SDD Execution Controller (single authoritative execution record)
 
-Updated: 2026-11-27 (password-security follow-up, login-role evidence; full local runner exit codes recorded in `docs/staging-acceptance-report.md`). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
+Updated: 2026-11-27 (explicit grants: **6 migrations**; admin test and Malayalam layout fixes, committed after approval; full local runner exit codes recorded in `docs/staging-acceptance-report.md`). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
 
 ## State model
 `PROPOSED` → `SPECIFIED` → `APPROVED` → `IMPLEMENTING` → `IMPLEMENTED` → `LOCALLY_VERIFIED` → `STAGING_VERIFIED` → `PRODUCTION_READY`
+
+`PARTIAL` marks a requirement with only part of its scope built; it cannot advance until the rest is built or the requirement is changed.
 
 Rules: a state needs evidence (test name, log or screenshot). Nothing is `STAGING_VERIFIED` until it ran against the hosted staging project; nothing is `PRODUCTION_READY` while legal, licensing, native-translation and hosted verification gates are open. Approval column: `owner` = approved by owner instruction (recorded in `decision-log.md`), `pending` = needs an explicit owner approval. In the register below, Approval `owner` covers the requirement itself, not any remote operation or commit (see `specs/07-governance/approval-register.md`).
 
 ## Gates (global, external)
 | Gate | Status |
 |---|---|
-| Remote migrations applied to staging (`wonder-staging`, ref `htvwbvkeeyghsknocxbl`) | **Awaiting owner approval** — preflight re-run 2026-11-27: dry-run lists **5** migrations, remote history empty. No user tables and no buckets as of 2026-11-26 (not re-checked). **Blocker:** staging default table grants were revoked on 2026-11-25; the migrations would leave signed-in parents without access to `parents` and `children` (local simulation) |
+| Remote migrations applied to staging (`wonder-staging`, ref `htvwbvkeeyghsknocxbl`) | **Awaiting owner approval** — **6** migrations in the repository (preflight on 2026-11-27 listed the first 5; the 6th did not exist yet). Remote history empty at that check. No user tables and no buckets as of 2026-11-26 (not re-checked). The table-grants blocker is addressed **locally** by migration 6 (committed, not applied) |
 | Brand clearance for WONDER (trademark/domain/app stores) | External — preliminary report only (`docs/brand-clearance-report.md`); legal review required |
 | Staging auth/email settings (site URL, redirect URLs, password length, current-password rule) | Awaiting owner approval (external settings change). Read 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, confirmation on (intended), minimum password length 6 (target 8), current password not required (target required) |
 | Legal/privacy review, native translation review, media licensing | External, not started |
 | Prerender/SSR (ADR-006) | Proposed, awaiting owner approval |
-| Local commits | `54c9d19` and the password-security follow-up, both approved 2026-11-27. **Push awaiting owner approval** |
+| Local commits | `54c9d19`, `56f8eb6`, and the explicit-grants commit (approved 2026-11-27; see `git log`). **Push awaiting owner approval** |
 
 ## Requirement register
 Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `apps/web/tests/e2e`. Evidence = latest recorded result in `docs/staging-acceptance-report.md` unless noted.
@@ -30,7 +32,7 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | I18N-6 translation availability | api-db | LOCALLY_VERIFIED | `content_translations`, CMS coverage | DB; E2E J9 | CAT-1 | native review pending (external) | owner |
 | I18N-7 URLs/hreflang/sitemap | features | IMPLEMENTED | `lib/seo.ts`, `gen-sitemap.mjs`, `_redirects` | U `seo.test`; E2E `seo` | — | real domain; ADR-006 prerender | pending (ADR-006) |
 | I18N-8 multilingual search | features | LOCALLY_VERIFIED | `search_content` | DB; E2E J5 | CAT-1 | staging check (smoke script) | owner |
-| CAT-1..4 content model | api-db | LOCALLY_VERIFIED | migrations 20261125100000/110000/120000 | DB (45) | — | **apply to staging** | owner |
+| CAT-1..4 content model | api-db | LOCALLY_VERIFIED | migrations 20261125100000/110000/120000 | DB | — | **apply to staging** | owner |
 | CAT-3 published-only public | architecture | LOCALLY_VERIFIED | RLS | DB `catalogue`, `authz` | CAT-1 | staging smoke | owner |
 | CAT-5 sample flagged | features | LOCALLY_VERIFIED | `seed/catalogue.mjs` | DB | — | replace with licensed content (external) | owner |
 | MOD-HOME | features | LOCALLY_VERIFIED | `pages/Home.tsx` | U, E2E, `responsive` | — | — | owner |
@@ -39,16 +41,18 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | MOD-MEMORY | features | IMPLEMENTED | content type + `FactsView` | E2E J10 | — | real content (external) | owner |
 | MOD-SEARCH | features | LOCALLY_VERIFIED | `SearchPage.tsx` | E2E J5/J6 | I18N-8 | — | owner |
 | MOD-PARENT | features | LOCALLY_VERIFIED | `Parents.tsx`, `/parent` | E2E J8, `account-i18n` | ACC-* | staging verify | owner |
-| CMS-1..4 | features | LOCALLY_VERIFIED | `Admin.tsx`, workflow trigger | DB; E2E J9 | CAT-1, SEC-1 | staging role test | owner |
+| CMS-1, CMS-2, CMS-4 | features | LOCALLY_VERIFIED | `Admin.tsx`, workflow trigger | DB; E2E J9 | CAT-1, SEC-1, SEC-8 | staging role test | owner |
+| CMS-3 | features | **PARTIAL** | translations, media, featured | DB; E2E J9 | CMS-1, SEC-8 | **categories, countries, cultures management not built; needs a dedicated secure admin workflow (D-019); no client API write** | owner (restriction, 2026-11-27) |
 | CMS-5 media storage | api-db | IMPLEMENTED | `…media_storage.sql`, `…hardening.sql` | DB `hardening` (storage stub) | CMS-1 | staging bucket + upload test | owner |
 | SEC-1 RLS/authz | security | LOCALLY_VERIFIED | RLS, definer hardening | DB `authz`, `hardening` | — | staging RLS probe | owner |
 | SEC-2/6 no trackers/UGC | security | LOCALLY_VERIFIED | — | E2E third-party test | — | — | owner |
 | SEC-3/7 gates | security | LOCALLY_VERIFIED | `ParentGate` | E2E J8, `keyboard` | — | — | owner |
 | SEC-4 validation | security | LOCALLY_VERIFIED | `content/admin.ts`, DB constraints | U, DB | — | — | owner |
 | SEC-5 headers | deployment | IMPLEMENTED | `public/_headers` | U `headers.test` | — | live-host enforcement unverified | owner |
+| **SEC-8** least-privilege grants | requirements, api-and-database, ADR-007 | LOCALLY_VERIFIED (new) | `20261127100000_explicit_grants.sql` | DB `grants.test` on both default-privilege baselines; E2E J9 | SEC-1 | **not applied to staging; real PostgREST behaviour unverified** | owner (2026-11-27 instruction) |
 | A11Y-1..4 | design | LOCALLY_VERIFIED | skip link, focus, aria, `lang`/`dir` | E2E `audits` (axe), `keyboard`, `responsive` | — | screen-reader testing (external) | owner |
 | SEO-1 | features | IMPLEMENTED | `lib/seo.ts`, JSON-LD, noindex | U; E2E `seo` | — | ADR-006 | pending |
-| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 242,826 / 256,000 B (2026-11-27) | — | — | owner |
+| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 242,851 / 256,000 B (2026-11-27) | — | — | owner |
 | NFR-2 query perf | api-db | IMPLEMENTED | trigram + partial indexes | — | — | not benchmarked | owner |
 | NFR-3 slow networks | requirements | IMPLEMENTED | lazy images, PWA shell | E2E `slow-network` (shell ~8.6 s @ 400 kbps) | — | content latency needs staging | owner |
 | NFR-4 responsive | design | LOCALLY_VERIFIED | grid/rails, 44 px targets | E2E `responsive` (10 routes × en/ar/ta × 3 widths) | — | — | owner |
@@ -68,8 +72,8 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 Done: local regression (re-run 2026-11-27) → `docs/staging-acceptance-report.md`.
 
 Owner approval status (same numbering as `specs/07-governance/approval-register.md` §A; 2–5 are **not approved**):
-1. ~~Local commits~~ approved 2026-11-27.
-2. Apply the **5** migrations to `wonder-staging` (first resolve the table-grants blocker above).
+1. ~~Local commits~~ `54c9d19`, `56f8eb6` and the explicit-grants commit, approved 2026-11-27.
+2. Apply the **6** migrations to `wonder-staging` (first confirm no account exists yet, see R-15).
 3. Set staging Auth settings: Site URL, redirect allow-list, minimum password length, require current password.
 4. Deploy `delete-account` to staging.
 5. Push the local commits (starts CI).

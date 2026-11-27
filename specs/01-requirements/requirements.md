@@ -36,7 +36,7 @@ Acceptance per module: spec in `04-features/`, working route(s) on real DB data,
 ## CMS
 - **CMS-1** Admin area `/admin` (roles editor/admin) to create, edit, list, filter content of all types. P0.
 - **CMS-2** Workflow draft → review → published → archived, enforced in DB (transition trigger) and UI. P0.
-- **CMS-3** Manage translations (per-language status), media assets/versions, subtitle tracks, categories, countries, cultures, featured flag. P0.
+- **CMS-3** Manage translations (per-language status), media assets/versions, subtitle tracks, categories, countries, cultures, featured flag. P0. *Status 2026-11-27: **PARTIAL** (owner decision D-018, D-019). Translations, media and the featured flag work. Categories, countries and cultures have no admin screen and no API write (SEC-8); they are maintained in the SQL editor. Future management, including role assignment, requires a dedicated, secure administrative workflow that is specified and approved before any privilege is added; the ordinary client API and RLS are not to be loosened for it.*
 - **CMS-4** Validation: publish blocked without thumbnail, English title and age band. P0.
 - **CMS-5** Media in Supabase Storage bucket `media`; URLs recorded in `media_assets`. Hosted storage needs remote credentials. P1.
 
@@ -48,6 +48,7 @@ Acceptance per module: spec in `04-features/`, working route(s) on real DB data,
 - **SEC-5** Security headers + CSP in deploy config; no secrets in repo. P0. Verify MAN.
 - **SEC-6** No analytics by default; any future analytics aggregate, opt-in, no IDs. P0.
 - **SEC-7** Parent gate (localized arithmetic challenge) before parent settings and external links. P0. Verify CT.
+- **SEC-8** Least-privilege database grants. API roles (`public`, `anon`, `authenticated`, `service_role`) hold only the table, column and function privileges listed in `docs/api-and-database.md` "Privileges"; every grant has a stated need. The result is the same whether the project grants new objects to those roles by default or not. A signed-in parent can reach only their own account and child profiles; anonymous visitors read published content only. RLS stays enabled and its policies unchanged. New objects get no API access without a grant. P0. Deps SEC-1. Verify IT (both default-privilege baselines, permitted and denied operations, cross-parent), staging.
 
 ## Accessibility (A11Y)
 - **A11Y-1** Keyboard operable, visible focus, landmarks, skip link. P0.

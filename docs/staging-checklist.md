@@ -8,8 +8,12 @@ Run only against a **staging** Supabase project created by the owner. Never prod
 - A staging hosting target (or run `npm run build && npm run preview` locally against staging).
 
 ## A. Database (migrations)
-- [ ] Apply `supabase/migrations/*` in order to the empty staging project (`supabase db push` or SQL editor). No errors.
+- [ ] Before applying: `select count(*) from auth.users;` returns 0. If not, stop: those accounts would get no `parents` row (risk R-15).
+- [ ] Apply `supabase/migrations/*` in order to the empty staging project (`supabase db push` or SQL editor). No errors. All **6** apply.
 - [ ] `select count(*) from public.languages` = 9; RLS enabled on every `public` table (`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity` returns no rows).
+- [ ] SEC-8: run the three privilege queries in `docs/deployment.md` "Grants migration"; the results match `docs/api-and-database.md` "Privileges", with nothing for `service_role`.
+- [ ] SEC-8: as a signed-in parent, read the account, change language, add and delete a child profile; a second parent's rows are never returned or changed. As anon, `children`, `parents` and `user_roles` return 42501.
+- [ ] SEC-8: as an editor, save a **new and then an existing** translation through the app (checks the upsert column grants against real PostgREST).
 - [ ] Optional: load `supabase/seed.sql` into staging only (sample content, flagged `is_sample`).
 - [ ] `STAGING_SUPABASE_URL=… STAGING_ANON_KEY=… node scripts/staging-smoke.mjs --i-confirm-staging` → all PASS.
 

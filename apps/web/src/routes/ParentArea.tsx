@@ -168,7 +168,7 @@ export default function ParentArea() {
               <p>
                 {t('parentArea.confirmDelete')} “{pendingDelete.nickname}”
               </p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   data-testid="confirm-delete"
                   variant="danger"
@@ -279,7 +279,7 @@ export default function ParentArea() {
               errorTestId="account-error"
             />
           </div>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <Button
               data-testid="delete-account"
               variant="danger"

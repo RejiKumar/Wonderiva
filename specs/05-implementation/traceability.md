@@ -16,7 +16,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | ACC-1 registration, ACC-2 session | requirements.md §ACC | `lib/auth.ts`, `AuthContext`, `SignInScreen` | U `auth.test.ts`, `configPolicy.test.ts`; E2E `recovery.spec.ts` (simulated auth) | P (hosted auth unverified) |
 | ACC-3 password recovery | requirements.md §ACC | `AuthContext` recovery state, `routes/ResetPassword.tsx` | U `auth.test.ts`, `recovery.test.tsx`; E2E `recovery.spec.ts` | P (simulated auth; hosted email and token checks unverified) |
 | ACC-7 password change | requirements.md §ACC | `routes/ChangePassword.tsx`, `lib/auth.ts` | U `auth.test.ts`; E2E `recovery.spec.ts`, `account-i18n` | P (server setting not applied to staging) |
-| CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/20261125100000_*.sql` | DB | V |
+| CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/` (6 files) | DB | V |
 | CAT-3 only published public | architecture.md | RLS policies | DB RLS suite | V |
 | CAT-5 sample content flagged | features.md | `supabase/seed/catalogue.mjs` → `seed.sql` | DB | V |
 | MOD-HOME | features.md §Home | `pages/Home.tsx` | U `App.test.tsx`; E2E `childhome-critique`, J10 | V |
@@ -28,9 +28,11 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | MOD-MEMORY | features.md §Memories | content type + `FactsView` | E2E J10 | I |
 | MOD-SEARCH | features.md §Search | `pages/SearchPage.tsx` | E2E J5, J6 | V |
 | MOD-PARENT | features.md §Parents | `pages/Parents.tsx`, `/parent` (localized, privacy disclosure) | E2E J8, `account-i18n` (ar/ta/ja) | V (sign-in verified; signed-in flows only with fake session) |
-| CMS-1..4 | features.md §CMS | `pages/Admin.tsx`, `content/admin.ts`, workflow trigger | DB; U; E2E J9 | V |
+| CMS-1, CMS-2, CMS-4 | features.md §CMS | `pages/Admin.tsx`, `content/admin.ts`, workflow trigger | DB; U; E2E J9 | V |
+| CMS-3 | features.md §CMS | translations, media, featured flag | DB; E2E J9 | **P** (PARTIAL: no categories, countries or cultures management; needs a dedicated secure admin workflow, D-019) |
 | CMS-5 media storage | api-and-database.md | `migrations/…media_storage.sql`, `…hardening.sql` (SVG ban) | DB `hardening.test.ts` (against a storage stub) | P (policy logic tested; real bucket needs hosted Supabase) |
-| SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts`, `hardening.test.ts` (45 tests) | V (local Postgres only; hosted Supabase unverified) |
+| SEC-1 | security.md | RLS, role-escalation + legacy account isolation, definer search_path | DB `catalogue.test.ts`, `authz.test.ts`, `hardening.test.ts` (198 database tests in total, 2026-11-27) | V (local Postgres only; hosted Supabase unverified) |
+| SEC-8 least-privilege grants | requirements.md, api-and-database.md "Privileges", ADR-007 | `migrations/20261127100000_explicit_grants.sql`; `localRepository.ts` applies all migrations | DB `grants.test.ts` (open and revoked default privileges, cross-parent, upgrade path), `authz.test.ts`; E2E J9 (staff flow through the grants) | P (local Postgres only; hosted unverified) |
 | SEC-2/6 no trackers/UGC | security.md | — | E2E third-party request test | V |
 | SEC-3/7 gates | security.md | `ui/ParentGate.tsx` | E2E J8 | V |
 | SEC-4 validation | security.md | `content/admin.ts` | U, DB | V |

@@ -20,7 +20,7 @@
 
 ## Release steps
 1. `npm run check && npm run test:e2e` green; `npm run weight -w apps/web` within budget.
-2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted.
+2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted. There are **6** migrations; the last one grants API access, so the app does not work if it is skipped on a project without default grants.
 3. Create the first staff user and insert the `admin` role (see `docs/api-and-database.md`).
 4. Build: `VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=… npm run build`. Deploy `apps/web/dist`.
 5. Smoke: `/health.json` returns `{"status":"ok"}`; `/en` shows catalogue rows; `/en/admin` requires sign-in; headers present (`curl -I`).
@@ -29,6 +29,26 @@
 ## Rollback
 - Front end: redeploy the previous build artifact (keep the last 3 `dist` bundles). The service worker updates with `registerType: 'prompt'`.
 - Database: migrations are additive. To roll back, restore from backup (below) or write a reversing migration; never edit an applied migration.
+
+### Grants migration `20261127100000_explicit_grants.sql`
+It changes privileges only: no table, row, policy or RLS setting.
+
+**Before applying to a project that already has data or manual grants**, save the current privileges (read-only):
+```sql
+select grantee, table_name, privilege_type from information_schema.role_table_grants
+ where table_schema = 'public' and grantee in ('PUBLIC','anon','authenticated','service_role') order by 1,2,3;
+select grantee, table_name, column_name, privilege_type from information_schema.column_privileges
+ where table_schema = 'public' and grantee in ('anon','authenticated','service_role') order by 1,2,3,4;
+select pg_get_userbyid(defaclrole) as owner, defaclobjtype, defaclacl from pg_default_acl;
+```
+It also removes anything granted by hand to those roles on the listed objects, including all `service_role` access.
+
+**Recovery**
+- Symptom: `permission denied for table …` (code 42501). Add the single missing privilege in a **new** migration, with its justification and test. This is the preferred fix.
+- Emergency: grant that one privilege in the SQL editor, then record it in a migration. Do not use `grant all`: it restores `TRUNCATE`, which RLS does not restrict.
+- The file can be run again to return to the intended state (tested locally). If it stops part-way, fix the cause and run it again.
+- Full reversal: restore the saved privileges. On a project that had no default grants, the previous state leaves signed-in parents without access, so reversal is not a recovery there.
+- On the current empty staging project, dropping the created objects or recreating the project loses nothing.
 
 ## Backups
 Enable Supabase daily backups / point-in-time recovery on the production project. Before each migration run `pg_dump` of `public` (owner action). Media bucket: enable bucket versioning or periodic export.

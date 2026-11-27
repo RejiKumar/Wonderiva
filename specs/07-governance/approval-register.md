@@ -1,12 +1,12 @@
 # Outstanding decisions and approval register (2026-11-27)
 
-On 2026-11-27 the owner approved local engineering work and two local commits: `54c9d19`, and the password-security follow-up. **Nothing is pushed. Operations 2–5 are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
+On 2026-11-27 the owner approved local engineering work and three local commits: `54c9d19`, `56f8eb6` and the explicit-grants commit. **Nothing is pushed. Operations 2–5 are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
 
 ## A. Approval requests
 | # | Operation | Impact | Status |
 |---|---|---|---|
-| 1 | Local commits | Local history only | **Approved 2026-11-27** (`54c9d19`, then the follow-up) |
-| 2 | `supabase db push` of the **5** migrations to `wonder-staging` (`htvwbvkeeyghsknocxbl`) | Creates schema, RLS, storage bucket/policies; empty migration history on 2026-11-27 | **Not approved. Blocked:** see the table-grants decision below |
+| 1 | Local commits | Local history only | **Approved 2026-11-27** (`54c9d19`, `56f8eb6`, explicit grants) |
+| 2 | `supabase db push` of the **6** migrations to `wonder-staging` (`htvwbvkeeyghsknocxbl`) | Creates schema, RLS, grants, storage bucket/policies; staging migration history empty at the last check (2026-11-27) | **Not approved.** First confirm no account exists yet (R-15). Set `SUPABASE_DB_PASSWORD` to avoid a temporary login role |
 | 3 | Set staging Auth settings by hand in the dashboard: Site URL; redirect allow-list incl. `/parent`, `/parent/reset`; minimum password length 8; require current password on | External settings change. Read on 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, email confirmation **on** (keep), minimum password length **6**, current password required **off** | **Not approved** |
 | 4 | Deploy edge function `delete-account` to staging | Needs the service-role secret to exist server-side in the project (set by Supabase; not shared with the assistant) | **Not approved** |
 | 5 | Push local commits to GitHub `main` | Publishes the work and starts CI | **Not approved** |
@@ -16,8 +16,9 @@ On 2026-11-27 the owner approved local engineering work and two local commits: `
 ## B. Other open decisions
 | Decision | Owner | Notes |
 |---|---|---|
-| **Table grants on staging** (blocks operation 2) | Owner / engineering | Default grants for `anon`, `authenticated`, `service_role` were revoked on 2026-11-25 11:40 UTC. Choose: add a migration with explicit grants (recommended; works either way), or restore the default grants in the project. `docs/supabase-login-role-report.md` §Related finding |
-| Temporary database login role | Owner | Evidence in `docs/supabase-login-role-report.md`; no cleanup performed. Decide whether to inspect/remove the role and to require `SUPABASE_DB_PASSWORD` for future preflights |
+| Specify the dedicated, secure administrative workflow (CMS-3, role assignment) | Owner | PARTIAL until then (D-018, D-019) |
+| Keep or remove four grants the deployed app does not call | Owner | `docs/api-and-database.md`; removing needs a new migration or, before staging is applied, an approved change |
+| Temporary database login role | Owner | Evidence in `docs/supabase-login-role-report.md`; no cleanup performed. Decide whether to inspect/remove the role |
 | Staging front-end origin | Owner | None exists; only localhost URLs can be allow-listed today |
 | Brand: proceed with bare WONDER or a distinctive extension; commission professional clearance | Owner + counsel | `docs/brand-clearance-report.md` |
 | ADR-006 pre-rendering for SEO | Owner | Proposed |
@@ -30,6 +31,8 @@ On 2026-11-27 the owner approved local engineering work and two local commits: `
 ## C. Closed
 | Item | Result |
 |---|---|
+| API writes to taxonomy, topics, languages and roles (2026-11-27) | Stay restricted (owner, D-018); CMS-3 recorded as PARTIAL |
+| Table grants on staging (2026-11-27) | Addressed locally by migration `20261127100000_explicit_grants.sql` (D-017). The revocation matches Supabase's default for new projects. Takes effect on staging only with operation 2 |
 | Recovery state after sign-out (2026-11-27) | Fixed; ACC-3 and D-016 |
 | Current password for ordinary changes (2026-11-27) | Required (owner decision, ACC-7, D-014). Server setting pending operation 3 |
 | Email confirmation (2026-11-27) | Stays on (owner decision, D-015). `config.jsonc` now declares it |

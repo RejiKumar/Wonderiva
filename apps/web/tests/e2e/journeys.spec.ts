@@ -230,8 +230,16 @@ test('J9 admin: create, translate, review and publish; workflow is enforced', as
 }) => {
   await page.goto('/en/admin')
   await expect(page.getByTestId('admin')).toBeVisible({ timeout: 30_000 })
+  // The form appears before the in-browser database has started. Starting it blocks the page for seconds,
+  // and a WebKit run lost the slug typed during that window (empty field, fill reported success). The item
+  // list is the "database ready" signal: type only after it, and check what the fields hold.
+  await expect(page.getByTestId('admin-list')).toBeVisible()
   await page.getByTestId('new-slug').fill('e2e-brand-new-tale')
   await page.getByTestId('new-thumb').fill('/thumbs/discover-japan.svg')
+  await expect(page.getByTestId('new-slug')).toHaveValue('e2e-brand-new-tale')
+  await expect(page.getByTestId('new-thumb')).toHaveValue(
+    '/thumbs/discover-japan.svg',
+  )
   await page.getByTestId('new-create').click()
   await expect(page.getByTestId('admin-editor')).toBeVisible()
   await expect(page.getByTestId('item-status')).toHaveText('Draft')

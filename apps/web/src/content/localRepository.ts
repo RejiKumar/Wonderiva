@@ -8,8 +8,6 @@ import { PGlite } from '@electric-sql/pglite'
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
 import bootstrap from '../../../../supabase/tests/bootstrap.sql?raw'
 import seed from '../../../../supabase/seed.sql?raw'
-import catalogueMigration from '../../../../supabase/migrations/20261125100000_wonderiva_catalogue.sql?raw'
-import ageBandsMigration from '../../../../supabase/migrations/20261126100000_age_bands.sql?raw'
 import type { AdminRepository, MediaInput, NewItemInput } from './admin'
 import { mapItem } from './supabaseRepository'
 import type {
@@ -24,6 +22,18 @@ import type {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const LOCAL_STAFF_ID = '00000000-0000-0000-0000-00000000ad01'
 
+// Every migration, in file-name order, so the local database has the same schema, grants and policies
+// as a deployed one (storage steps are no-ops without the storage schema).
+const migrations = Object.entries(
+  import.meta.glob<string>('../../../../supabase/migrations/*.sql', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, sql]) => sql)
+
 const ITEM_JSON = `to_jsonb(i) || jsonb_build_object(
   'categories', (select jsonb_build_object('slug', c.slug) from public.categories c where c.id = i.category_id),
   'cultures', (select jsonb_build_object('slug', u.slug) from public.cultures u where u.id = i.culture_id),
@@ -37,8 +47,7 @@ function getDb(): Promise<PGlite> {
   dbPromise ??= (async () => {
     const db = new PGlite({ extensions: { pg_trgm } })
     await db.exec(bootstrap)
-    await db.exec(catalogueMigration)
-    await db.exec(ageBandsMigration)
+    for (const migration of migrations) await db.exec(migration)
     await db.exec(seed)
     await db.exec(
       `insert into auth.users(id,email) values ('${LOCAL_STAFF_ID}','local-staff@example.invalid');
