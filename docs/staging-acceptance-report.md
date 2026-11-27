@@ -253,8 +253,8 @@ Extends §I (same uncommitted tree) and is committed with it. No GitHub or Supab
 
 No retries or failures. CI had not run when this was written (see §K). Hosted Supabase behaviour is unverified.
 
-## K. CI failure on `5fcef4a` and its fix (2026-11-27; not committed)
-GitHub Actions was read only, in the browser. No push, repository or workflow setting change, Supabase action or deployment.
+## K. CI failure on `5fcef4a` and its fix (2026-11-27; committed as `f3e1105`, CI passed)
+While the fix was prepared, GitHub Actions was read only, in the browser, with no push, repository or workflow setting change, Supabase action or deployment. The fix was then committed with the owner's approval and pushed to `main`; the result is under "CI result on `f3e1105`" below.
 
 ### What failed
 Run [45969270738](https://github.com/RejiKumar/Wonderiva/actions/runs/45969270738) (push to `main`, commit `5fcef4a`), job `check`, step `npm run check`:
@@ -290,7 +290,33 @@ Fresh clone of `5fcef4a` plus the fix, LF checkout, `npm ci --offline`, `CI=1`, 
 
 A first replay stopped at the format check because Windows Git checked the clone out with CRLF line endings; that was the replay's setup, and it was repeated with LF.
 
+### CI result on `f3e1105` (read 2026-11-27)
+Run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/45978872373) (CI #4), push to `main`, commit `f3e1105848ae2a0c803495a358b9a5142a4a7af3`: **Success**, total 24 m 22 s, no artifacts. One job, `check` ([140437406721](https://github.com/RejiKumar/Wonderiva/actions/runs/45978872373/job/140437406721)): **success**, 24 m 19 s.
+
+| Step of `check` | Conclusion | Time |
+|---|---|---|
+| Set up job, checkout, setup-node | success | 3 s |
+| `npm ci` | success | 10 s |
+| `npm run check` | success | 1 m 26 s |
+| `npm run build -w apps/web` | success | 3 s |
+| `npm run weight -w apps/web` (**243,038 B / 256,000 B**) | success | under 1 s |
+| `npx playwright install --with-deps chromium firefox webkit` | success | 1 m 10 s |
+| `npm run test:e2e` | success | 21 m 20 s |
+| Post steps and job completion | success | 4 s |
+
+| Tests in CI | Result |
+|---|---|
+| Unit/component | **224** passed of 224, 24 files |
+| Database | **283** passed of 283, 7 files |
+| Browser, 270 tests with 2 workers | **269 passed, 1 skipped**, none failed: Chromium 194, Firefox 38, WebKit 37 + 1 skipped (skip link: WebKit does not Tab to links) |
+
+- WebKit ran J2 song playback and passed it on this runner; the Windows runs above skip it.
+- Annotations: 6 warnings. Five are the `react-refresh/only-export-components` lint warnings; one says `actions/checkout@v4` and `actions/setup-node@v4` target Node.js 20, which GitHub is deprecating.
+- Speed: the slowest Chromium responsive audits took about 54 to 60 s on the runner, against a 90 s test limit.
+- No earlier CI run for `fca10f8` or any later commit had reached the build, bundle or browser steps. `54c9d19` to `ea74541` have no run of their own. One passing run does not show that intermittent failures are gone.
+
 ### Still open
-- CI has not run on the fix. The browser, build and bundle steps have never run in CI for `54c9d19` to `5fcef4a`; the replay ran on a faster Windows machine, not on the Ubuntu runner (fonts, speed).
-- R-19: a slow earlier language switch can override a later one (application defect, not fixed here).
-- Annotation on the run: `actions/checkout@v4` and `actions/setup-node@v4` target Node.js 20, which GitHub is deprecating.
+- R-19, **open application defect, not fixed**. Reproduced at loader level only: with the Malayalam bundle delayed, `loadLanguage('ml')` followed by `loadLanguage('en')` ends in `ml`. Inferred from the code and **not reproduced in the interface**: choosing a second language while the first is downloading would leave the interface in the first, with the address and selector showing the second.
+- R-13 (WebKit admin test) and R-18 (saved language not read back) are unchanged.
+- The Node.js 20 deprecation notice above.
+- Hosted Supabase behaviour is unverified.

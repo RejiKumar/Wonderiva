@@ -1,6 +1,6 @@
 # SDD Execution Controller (single authoritative execution record)
 
-Updated: 2026-11-27 (**8 migrations**: account backfill, grant cleanup and translation time, delete box, language saving; commit approved; full local runner exit codes recorded in `docs/staging-acceptance-report.md`). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
+Updated: 2026-11-27 (**CI passed on `f3e1105`**, `docs/staging-acceptance-report.md` §K; **8 migrations**, none applied to a hosted project; local and CI results recorded in that report). Source of truth for requirement state. `requirements.md` defines *what*, `traceability.md` maps *where*, this file records *how far along* and *what evidence exists*.
 
 ## State model
 `PROPOSED` → `SPECIFIED` → `APPROVED` → `IMPLEMENTING` → `IMPLEMENTED` → `LOCALLY_VERIFIED` → `STAGING_VERIFIED` → `PRODUCTION_READY`
@@ -17,7 +17,7 @@ Rules: a state needs evidence (test name, log or screenshot). Nothing is `STAGIN
 | Staging auth/email settings (site URL, redirect URLs, password length, current-password rule) | Awaiting owner approval (external settings change). Read 2026-11-27: Site URL `http://localhost:3000`, allow-list empty, confirmation on (intended), minimum password length 6 (target 8), current password not required (target required) |
 | Legal/privacy review, native translation review, media licensing | External, not started |
 | Prerender/SSR (ADR-006) | Proposed, awaiting owner approval |
-| Commits and CI | `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a` approved and pushed 2026-11-27. CI **failed** on `5fcef4a` (one test race). Fixed locally (§K): **commit and push awaiting owner approval**; CI not re-run |
+| Commits and CI | `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a`, `f3e1105` are on GitHub `main` (2026-11-27). CI **failed** on `5fcef4a` (one test race), fixed in `f3e1105`; **CI passed** on it: run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/45978872373), 224 unit/component, 283 DB, browser 269 passed + 1 skipped (§K). Push of the closure record awaiting owner approval |
 
 ## Requirement register
 Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `apps/web/tests/e2e`. Evidence = latest recorded result in `docs/staging-acceptance-report.md` unless noted.
@@ -52,7 +52,7 @@ Test refs: **U** `apps/web/src/**` · **DB** `apps/web/tests/db` · **E2E** `app
 | **SEC-8** least-privilege grants | requirements, api-and-database, ADR-007 | LOCALLY_VERIFIED (new) | `20261127100000_explicit_grants.sql`, `20261127120000_…` | DB `grants.test`, `cleanup.test` on both default-privilege baselines; E2E J9 | SEC-1 | **not applied to staging; real PostgREST behaviour unverified** | owner (2026-11-27 instruction) |
 | A11Y-1..4 | design | LOCALLY_VERIFIED | skip link, focus, aria, `lang`/`dir` | E2E `audits` (axe), `keyboard`, `responsive` | — | screen-reader testing (external) | owner |
 | SEO-1 | features | IMPLEMENTED | `lib/seo.ts`, JSON-LD, noindex | U; E2E `seo` | — | ADR-006 | pending |
-| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 243,038 / 256,000 B without Supabase variables (2026-11-27) | — | — | owner |
+| NFR-1 budget | requirements | LOCALLY_VERIFIED | code split | `npm run weight` 243,038 / 256,000 B without Supabase variables (local and CI, 2026-11-27) | — | — | owner |
 | NFR-2 query perf | api-db | IMPLEMENTED | trigram + partial indexes | — | — | not benchmarked | owner |
 | NFR-3 slow networks | requirements | IMPLEMENTED | lazy images, PWA shell | E2E `slow-network` (shell ~8.6 s @ 400 kbps) | — | content latency needs staging | owner |
 | NFR-4 responsive | design | LOCALLY_VERIFIED | grid/rails, 44 px targets | E2E `responsive` (10 routes × en/ar/ta × 3 widths), `account-narrow` (9 languages × 320/360, 3 engines) | — | — | owner |
@@ -76,12 +76,13 @@ ACC-9 (`requirements.md`): specific, localized messages in the grown-up screens,
 ## Next milestone
 Done: local regression (re-run 2026-11-27) → `docs/staging-acceptance-report.md`.
 
-Owner approval status (same numbering as `specs/07-governance/approval-register.md` §A; 2–4 and 6 are **not approved**):
+Owner approval status (same numbering as `specs/07-governance/approval-register.md` §A; 2–4 and 7 are **not approved**):
 1. ~~Local commits~~ `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a`, approved 2026-11-27.
 2. Apply the **8** migrations to `wonder-staging` (then run the checks in `docs/staging-checklist.md` §A).
 3. Set staging Auth settings: Site URL, redirect allow-list, minimum password length, require current password.
 4. Deploy `delete-account` to staging.
 5. ~~Push the local commits~~ done 2026-11-27.
-6. Commit and push the CI fix, then confirm the CI run.
+6. ~~Commit and push the CI fix, then confirm the CI run~~ done 2026-11-27: `f3e1105`, CI passed.
+7. Push the CI closure record (documents only; starts CI).
 
 After 2–4: staging verification of ACC-1..7, CMS-5, SEC-1, I18N-8 using real staging; screenshots; promote states to `STAGING_VERIFIED` with evidence.
