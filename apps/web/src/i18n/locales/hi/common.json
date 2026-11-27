@@ -22,6 +22,8 @@
   "common": {
     "loading": "लोड हो रहा है…",
     "retry": "फिर कोशिश करें",
+    "languageFailed": "{{language}} लोड नहीं हो सकी।",
+    "reload": "पेज फिर लोड करें",
     "error": "कुछ गड़बड़ हो गई।",
     "back": "वापस",
     "viewAll": "सब देखें",

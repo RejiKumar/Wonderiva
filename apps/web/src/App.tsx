@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Navigate,
@@ -9,7 +9,10 @@ import {
 } from 'react-router-dom'
 import { applyUiConfigCssVars } from './config/ui.config'
 import { DEFAULT_LANGUAGE, detectLanguage, isSupported } from './i18n/languages'
-import { loadLanguage } from './i18n'
+import { requestLanguage } from './i18n'
+import { AccountLanguageProvider } from './i18n/accountLanguage'
+import { useAccountLanguage } from './i18n/accountLanguageContext'
+import LanguageNotice from './components/LanguageNotice'
 import Layout from './layout/Layout'
 import Catalogue from './pages/Catalogue'
 import Detail from './pages/Detail'
@@ -41,12 +44,18 @@ function UiGuard() {
   return <Layout />
 }
 
-/** The grown-up account lives outside /:ui, so load the visitor's detected language itself (I18N-2/3). */
-function DetectedLanguage({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    void loadLanguage(detectLanguage())
+/** The grown-up account lives outside /:ui, so it asks for its language itself (I18N-2/3/9). */
+function GrownUpLanguage({ children }: { children: React.ReactNode }) {
+  const { retryLanguage } = useAccountLanguage()
+  useLayoutEffect(() => {
+    requestLanguage(detectLanguage())
   }, [])
-  return <>{children}</>
+  return (
+    <>
+      {children}
+      <LanguageNotice tone="parent" onRetry={retryLanguage} />
+    </>
+  )
 }
 
 function SourceGate({ children }: { children: React.ReactNode }) {
@@ -67,24 +76,32 @@ function SourceGate({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
+    <AccountLanguageProvider>
+      <AppRoutes />
+    </AccountLanguageProvider>
+  )
+}
+
+function AppRoutes() {
+  return (
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route
         path="/parent/reset"
         element={
-          <DetectedLanguage>
+          <GrownUpLanguage>
             <ResetPassword />
-          </DetectedLanguage>
+          </GrownUpLanguage>
         }
       />
       <Route
         path="/parent"
         element={
-          <DetectedLanguage>
+          <GrownUpLanguage>
             <RequireAuth>
               <ParentArea />
             </RequireAuth>
-          </DetectedLanguage>
+          </GrownUpLanguage>
         }
       />
       <Route path="/:ui" element={<UiGuard />}>

@@ -22,6 +22,8 @@
   "common": {
     "loading": "Cargando…",
     "retry": "Reintentar",
+    "languageFailed": "No se pudo cargar {{language}}.",
+    "reload": "Recargar la página",
     "error": "Algo salió mal.",
     "back": "Volver",
     "viewAll": "Ver todo",

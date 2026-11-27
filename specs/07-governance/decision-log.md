@@ -27,3 +27,13 @@
 | D-024 | 2026-11-27 | A language save is successful only when the account row returns the new value; otherwise the screen says so and restores the last confirmed language. | Owner (requirement) / Engineering |
 | D-025 | 2026-11-27 | No server or database text is shown in the grown-up screens; existing localized strings are used now, specific messages are ACC-9. | Owner |
 | D-026 | 2026-11-27 | A test that switches the interface language waits for the switch to be applied before asserting on it. The CI failure was fixed in the test, without changing timeouts, retries, the workflow or the application. | Engineering |
+| D-027 | 2026-11-27 | (D1) A language that fails to load keeps the chosen address; the last loaded language stays, with a clear notice and Reload; recovery without reload where possible. | Owner |
+| D-028 | 2026-11-27 | (D2) A language is saved only after it has loaded; "saved" only after the database confirms. | Owner |
+| D-029 | 2026-11-27 | (D3) The saved preference applies to the grown-up screens and `/`; an explicit language in the address wins; unsupported prefixes keep browser detection. | Owner |
+| D-030 | 2026-11-27 | (D4) The child-area header selector never changes the account preference. | Owner |
+| D-031 | 2026-11-27 | (D5) Existing English values are not cleared and no historical intent is invented; "never chosen" must be distinguishable from chosen English; existing preferences are preserved. | Owner |
+| D-032 | 2026-11-27 | (D6) The device copy holds only the language code, is validated, and is cleared at sign-out. | Owner |
+| D-033 | 2026-11-27 | (D7) A failed preference read shows a grown-up-area notice with Retry and falls back without claiming restoration. | Owner |
+| D-034 | 2026-11-27 | (D8) R-19 raised from Low to Medium. | Owner |
+| D-035 | 2026-11-27 | After a failed bundle import the controller fetches the bundle as a file, so retry needs no reload in any tested engine. Rejected: reload only (the tested Chromium stayed stuck); loading every bundle as a file (would change offline precaching). | Engineering |
+| D-036 | 2026-11-27 | The language notice sits after the page content and sticks to the bottom of the window: at 320 px a notice at the top was hidden under the sticky header. | Engineering |

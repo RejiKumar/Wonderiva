@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   Link,
   NavLink,
@@ -9,19 +9,23 @@ import {
 } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES, isSupported } from '../i18n/languages'
-import { loadLanguage } from '../i18n'
+import { requestLanguage } from '../i18n'
+import { selectorValue, useLanguageState } from '../i18n/useLanguageState'
+import LanguageNotice from '../components/LanguageNotice'
 import { SECTIONS } from '../lib/sections'
 
-/** Language shell for /:ui/* — validates the prefix, loads the bundle, sets lang/dir, renders chrome. */
+/** Language shell for /:ui/* — asks for the language in the address and renders the chrome (I18N-9). */
 export default function Layout() {
   const { t } = useTranslation()
   const { ui = 'en' } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
   const main = useRef<HTMLElement>(null)
+  const language = useLanguageState()
 
-  useEffect(() => {
-    if (isSupported(ui)) void loadLanguage(ui)
+  // Before paint, so the selector never flashes the old value after a choice.
+  useLayoutEffect(() => {
+    if (isSupported(ui)) requestLanguage(ui)
   }, [ui])
 
   // Move focus to main content on route change (screen reader + keyboard users, A11Y-1)
@@ -35,6 +39,11 @@ export default function Layout() {
   }, [location.pathname])
 
   function switchLanguage(next: string) {
+    // The address already asks for it (its download failed): ask again.
+    if (next === ui) {
+      requestLanguage(next)
+      return
+    }
     // Interface language only: content-language preference lives in AppState and is untouched (I18N-2).
     const rest = location.pathname.replace(/^\/[^/]+/, '')
     navigate(`/${next}${rest}${location.search}`)
@@ -78,7 +87,8 @@ export default function Layout() {
             <select
               id="ui-lang"
               className="wv-select"
-              value={ui}
+              value={selectorValue(language)}
+              aria-busy={language.status === 'loading'}
               onChange={(e) => switchLanguage(e.target.value)}
               data-testid="ui-language"
             >
@@ -99,6 +109,7 @@ export default function Layout() {
         key={location.pathname}
       >
         <Outlet />
+        <LanguageNotice tone="child" onRetry={requestLanguage} />
       </main>
       <footer className="wv-footer">
         <div className="wv-container">

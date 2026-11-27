@@ -175,11 +175,15 @@ async function currentUserId(client: SupabaseClient): Promise<string | null> {
 export async function updateLanguage(
   client: SupabaseClient,
   language: string,
+  /** The account the choice was made in; nothing is written if another one is signed in by now. */
+  expectedUserId?: string,
 ): Promise<AuthResult> {
   try {
     const userId = await currentUserId(client)
     if (!userId)
       return { ok: false, message: GENERIC_AUTH_ERROR, code: 'invalid' }
+    if (expectedUserId && expectedUserId !== userId)
+      return { ok: false, code: 'generic' }
     const { data, error } = await client
       .from('parents')
       .update({ language })

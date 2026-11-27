@@ -22,7 +22,8 @@ export default defineConfig({
       timeout: 180_000,
       expect: { timeout: 90_000 },
       use: { ...devices['Desktop Firefox'] },
-      testMatch: /(journeys|keyboard|bidi|account-narrow)\.spec\.ts/,
+      testMatch:
+        /(journeys|keyboard|bidi|account-narrow|language-switch)\.spec\.ts/,
     },
     {
       name: 'webkit',
@@ -30,7 +31,8 @@ export default defineConfig({
       timeout: 180_000,
       expect: { timeout: 90_000 },
       use: { ...devices['Desktop Safari'] },
-      testMatch: /(journeys|keyboard|bidi|account-narrow)\.spec\.ts/,
+      testMatch:
+        /(journeys|keyboard|bidi|account-narrow|language-switch)\.spec\.ts/,
     },
   ],
   webServer: {

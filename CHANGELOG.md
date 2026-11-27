@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — reliable language switching (2026-11-27)
+- Fixed: a slow language download could replace a later choice; the account area could report "saved" for a language the account did not hold.
+- Added: a notice with Try again and Reload page when a language cannot be downloaded; the selector shows a download in progress.
+- Changed: the grown-up area saves a language after it is shown, one write at a time.
+
 ## Unreleased — CI fix (2026-11-27)
 - Tests: the interface-language test waits for the new language to be applied, fixing a race that failed CI. No application change.
 

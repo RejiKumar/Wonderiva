@@ -11,6 +11,12 @@
 
 Switching the interface language **never** changes the content-language preference (tested in `App.test.tsx` and e2e J1).
 
+## Switching (I18N-9)
+- Ask for a language with `requestLanguage(code)`; never call `i18n.changeLanguage` from a screen. The request reports `applied`, `superseded` or `failed` and never throws.
+- A language selector shows `selectorValue(useLanguageState())`.
+- `<LanguageNotice>` reports a failed download. Place it after the page content so it stays at the bottom of the window.
+- Each non-English bundle is built twice: the chunk (precached) and the file used only to retry after a failed import.
+
 ## Fallback (I18N-5)
 `localize(item, [contentLang?, ui])` → requested → base → `en` → original → first complete. The detail page shows a note when the shown language differs from the first preference. Only `complete` translations are public.
 
@@ -18,9 +24,9 @@ Switching the interface language **never** changes the content-language preferen
 Tracked per item per language in `content_translations.status`. The CMS shows "Missing: …" per item.
 
 ## Fonts and direction (I18N-3/4)
-`html[lang][dir]` and `--font-ui` are set by `loadLanguage()`. Stacks use Noto families with system fallbacks (no font download for non-Latin scripts; an installed Noto/OS font is used). Layout uses logical CSS properties (`inline-start`, `padding-inline`, …). Arabic is the RTL language.
+`html[lang][dir]` and `--font-ui` are set together with the text by the language controller (`i18n/index.ts`). Stacks use Noto families with system fallbacks (no font download for non-Latin scripts; an installed Noto/OS font is used). Layout uses logical CSS properties (`inline-start`, `padding-inline`, …). Arabic is the RTL language.
 
 ## Translation workflow
-1. UI strings: `apps/web/src/i18n/locales/<code>/common.json`; parity/placeholder tests fail on missing keys.
+1. UI strings: `apps/web/src/i18n/locales/<code>/common.json`; parity/placeholder tests fail on missing keys. The strings added on 2026-11-27 (`common.languageFailed`, `common.reload`) await native review.
 2. Content: CMS → translation editor → status draft → review → complete.
 3. **All non-English strings and sample translations shipped now are draft-quality and need native-speaker review before launch** (risk R-04). Legacy grown-up account screens and the staff CMS are English-only and fall back to English.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
@@ -7,7 +7,8 @@ import ParentPanel from '../components/ParentPanel'
 import TextField from '../components/TextField'
 import ChangePassword from './ChangePassword'
 import { LANGUAGES } from '../i18n/languages'
-import { loadLanguage } from '../i18n'
+import { useAccountLanguage } from '../i18n/accountLanguageContext'
+import { selectorValue, useLanguageState } from '../i18n/useLanguageState'
 import { createChild, deleteChild, listChildren } from '../lib/children'
 import { AGE_RANGES, type AgeRange, type ChildProfile } from '../lib/types'
 
@@ -15,8 +16,10 @@ import { AGE_RANGES, type AgeRange, type ChildProfile } from '../lib/types'
 const DELETE_WORD = 'DELETE'
 
 export default function ParentArea() {
-  const { t, i18n } = useTranslation()
-  const { client, user, signOut, updateLanguage, deleteAccount } = useAuth()
+  const { t } = useTranslation()
+  const { client, user, signOut, deleteAccount } = useAuth()
+  const language = useLanguageState()
+  const { choose, saveStatus, clearSaveStatus } = useAccountLanguage()
   const [profiles, setProfiles] = useState<ChildProfile[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
   const [nickname, setNickname] = useState('')
@@ -24,16 +27,6 @@ export default function ParentArea() {
   const [formError, setFormError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<ChildProfile | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-  /** Choice being applied; otherwise the selector shows the language in use, however late it loaded. */
-  const [pendingLanguage, setPendingLanguage] = useState<string | null>(null)
-  const [languageStatus, setLanguageStatus] = useState<
-    'saved' | 'failed' | null
-  >(null)
-  /** The language the account is known to hold (or showed before the first change), and request order. */
-  const confirmedLanguage = useRef<{ value: string; order: number } | null>(
-    null,
-  )
-  const languageOrder = useRef(0)
   const [accountConfirm, setAccountConfirm] = useState('')
   const [accountError, setAccountError] = useState<string | null>(null)
 
@@ -90,31 +83,8 @@ export default function ParentArea() {
     await refresh()
   }
 
-  // ACC-4: the interface switches at once; "saved" is shown only when the account row confirms it, and a
-  // failed save puts the last confirmed language back so the grown-up can choose again.
-  async function changeLanguage(value: string) {
-    const order = ++languageOrder.current
-    confirmedLanguage.current ??= { value: i18n.language, order: 0 }
-    setPendingLanguage(value)
-    setLanguageStatus(null)
-    const applied = loadLanguage(value)
-    const result = await updateLanguage(value)
-    if (result.ok && order > confirmedLanguage.current.order)
-      confirmedLanguage.current = { value, order }
-    if (order !== languageOrder.current) return // a newer choice decides what is shown
-    if (result.ok) {
-      setLanguageStatus('saved')
-      await applied
-      if (order === languageOrder.current) setPendingLanguage(null)
-      return
-    }
-    const previous = confirmedLanguage.current.value
-    await applied.catch(() => undefined) // so a slow load cannot override the restore
-    await loadLanguage(previous)
-    if (order !== languageOrder.current) return
-    setPendingLanguage(null)
-    setLanguageStatus('failed')
-  }
+  // A save message belongs to this visit.
+  useEffect(() => clearSaveStatus, [clearSaveStatus])
 
   const canDeleteAccount = accountConfirm === DELETE_WORD
 
@@ -269,8 +239,9 @@ export default function ParentArea() {
         <ParentPanel title={t('parentArea.language')}>
           <select
             data-testid="language-select"
-            value={pendingLanguage ?? i18n.language}
-            onChange={(e) => void changeLanguage(e.target.value)}
+            value={selectorValue(language)}
+            aria-busy={language.status === 'loading'}
+            onChange={(e) => void choose(e.target.value)}
             className="min-h-[var(--hit-min-parent)] w-full rounded-[var(--radius-sm)] border border-[var(--color-slate)] bg-[var(--color-paper)] px-2 text-[length:var(--text-base)]"
           >
             {LANGUAGES.map((l) => (
@@ -279,7 +250,7 @@ export default function ParentArea() {
               </option>
             ))}
           </select>
-          {languageStatus === 'failed' ? (
+          {saveStatus?.result === 'failed' ? (
             <p
               data-testid="language-error"
               role="alert"
@@ -288,7 +259,8 @@ export default function ParentArea() {
               {t('parentArea.languageNotSaved')}
             </p>
           ) : null}
-          {languageStatus === 'saved' ? (
+          {saveStatus?.result === 'saved' &&
+          saveStatus.language === language.shown ? (
             <p data-testid="language-saved" role="status" className="mt-2">
               {t('parentArea.languageSaved')}
             </p>

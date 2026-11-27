@@ -34,6 +34,25 @@ test('manifest is valid and the service worker activates', async ({ page }) => {
     .toBe('activated')
 })
 
+// I18N-9: language bundles are precached, so an installed app switches language without a network.
+test('an installed app switches language offline', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/en/parents')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.reload()
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true)
+  await context.setOffline(true)
+  await page.getByTestId('ui-language').selectOption('ml')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ml')
+  await expect(page.getByTestId('language-load-error')).toHaveCount(0)
+  await page.getByTestId('ui-language').selectOption('ar')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+})
+
 test('all network requests during load are first-party', async ({ page }) => {
   const origins = new Set<string>()
   const onRequest = (req: Request) => origins.add(new URL(req.url()).origin)

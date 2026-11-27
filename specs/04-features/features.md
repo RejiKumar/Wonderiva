@@ -5,6 +5,7 @@ Requirement IDs refer to `01-requirements/requirements.md`.
 ## Routing & language (I18N-2, I18N-7)
 - `/` redirects to `/<detected ui language>`. `/:ui/...` with unsupported `ui` is redirected to the detected language with the path preserved.
 - Interface language = URL prefix. Content language preference = device pref `contentLang` (null = any). Changing one never changes the other.
+- Switching (I18N-9): the latest choice wins; while it downloads the previous language stays. If it cannot be downloaded the address keeps the choice, the page stays in the language in use, and an alert at the bottom of the window offers Try again and Reload page.
 - Routes: `/:ui` home · `/:ui/{stories|songs|games|create|memories}` catalogues · `/:ui/explore` (+ `/explore/country/:code`) · `/:ui/:section/:slug` detail · `/:ui/search?q=` · `/:ui/parents` · `/:ui/admin` · `/parent` (legacy grown-up account: child profiles, delete account).
 
 ## Localization behaviour (I18N-5, I18N-6)

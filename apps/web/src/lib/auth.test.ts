@@ -210,6 +210,18 @@ describe('updateLanguage (ACC-4)', () => {
     expect(result.ok).toBe(false)
     expect(c.from).not.toHaveBeenCalled()
   })
+
+  // A choice made by one account must never be written to another that signed in meanwhile.
+  it('writes nothing when the session now belongs to someone else', async () => {
+    const { c, update } = saving({
+      data: [{ id: 'u1', language: 'ta' }],
+      error: null,
+    })
+    const result = await updateLanguage(client(c), 'ta', 'earlier-user')
+    expect(result).toEqual({ ok: false, code: 'generic' })
+    expect(update).not.toHaveBeenCalled()
+    expect(await updateLanguage(client(c), 'ta', 'u1')).toEqual({ ok: true })
+  })
 })
 
 describe('deleteAccount', () => {

@@ -219,3 +219,25 @@ B depends on A's controller. A does not depend on B or on any database change.
 
 ## 11. Records to update during implementation
 `requirements.md` (I18N-9, ACC-10; wording of ACC-4, ACC-8), `04-features/features.md` §Routing, `docs/localization.md`, `docs/security.md`, `docs/api-and-database.md`, `docs/deployment.md`, `docs/staging-checklist.md` (9 migrations, cross-device check), `traceability.md`, execution controller, decision log (D1–D8), risk register, `CHANGELOG.md`, acceptance report.
+
+## 12. Implementation evidence
+
+### Task A (I18N-9)
+Tests were written first and seen failing on the unchanged behaviour: 26 unit and component tests (`verification-logs/lang-reliability/red-A-unit.log`), then all 11 browser tests of `language-switch.spec.ts` against `d688131` (`red-A.log`).
+
+| Criterion | Unit and component tests | Browser tests (3 engines) |
+|---|---|---|
+| A-1 latest wins | `controller.test`; `languageSwitch.test` "latest request wins" | A-1 (two) |
+| A-2 superseded has no effect | `controller.test`; "superseded download that fails" | — |
+| A-3 pending state | "keeps the previous language whole" | A-3 |
+| A-4 failure notice | "keeps the address, shows the language in use", "words the notice" | A-4 (failure, narrow screens) |
+| A-5 recovery | `bundles.test`; "Try again", "choosing the same language again" | A-5 (abort, 404, Reload) |
+| A-6 navigation | "navigation during a download" | A-6 (two) |
+| A-7 nothing after leaving | `languageSave.test` "leaving, signing out"; "removing the app" | — |
+| A-8 account agrees | `languageSave.test` "save only what has been shown"; `auth.test` session guard | A-8 (two) |
+| A-9 independence | "leaves the content filter alone" | journeys J1 |
+| A-10 first visit fails | `startup.test`; "on a first visit" | A-10 |
+| Offline (precache) | — | `pwa.spec` (Chromium) |
+
+Found by the new tests and fixed: a first visit whose download failed had no `dir` or font on `<html>`; the notice was hidden under the sticky header at 320 px.
+One existing test changed its set-up only (`parentArea.test`, "lets only the latest choice decide"): under D2 a choice is saved after it is shown and writes are sequential, so the test now waits for the first choice to appear before making the second. Its assertions are unchanged.

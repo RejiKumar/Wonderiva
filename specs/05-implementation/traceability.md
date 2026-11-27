@@ -7,7 +7,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 |---|---|---|---|---|
 | I18N-1 nine languages, extensible | features.md §Routing | `i18n/languages.ts`, `locales/*`, `languages` table | U `locales.test.ts` | V |
 | I18N-2 independent axes | features.md §Localization | `AppState.prefs.contentLang`, URL `:ui` | U `App.test.tsx`; E2E J1 | V |
-| I18N-3 RTL | design-system | `loadLanguage` sets dir/lang | U `App.test.tsx`; E2E J7 | V |
+| I18N-3 RTL | design-system | `i18n/index.ts` `show` sets dir/lang | U `App.test.tsx`; E2E J7 | V |
 | I18N-4 fonts (Latin+Tamil bundled; others system) | localization.md | `languages.ts` font stacks | U `locales.test.ts` | P (stacks set; Noto fonts not bundled) |
 | I18N-5 fallback | features.md | `content/localize.ts` | U `content.test.ts`; E2E | V |
 | I18N-6 translation availability | api-and-database.md | `content_translations.status`, CMS coverage | DB; E2E J9 | V |
@@ -18,7 +18,7 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | ACC-7 password change | requirements.md §ACC | `routes/ChangePassword.tsx`, `lib/auth.ts` | U `auth.test.ts`; E2E `recovery.spec.ts`, `account-i18n` | P (server setting not applied to staging) |
 | ACC-8 account rows | requirements.md §ACC, api-and-database.md "Account rows" | `migrations/20261127110000_backfill_parents.sql` | DB `backfill.test.ts` (open and revoked baselines) | P (local Postgres only; hosted unverified) |
 | ACC-4 language saving, ACC-6 no raw error text | requirements.md §ACC | `lib/auth.ts` (`updateLanguage`), `routes/ParentArea.tsx`, `lib/children.ts`, `lib/authMessage.ts` | U `auth.test.ts`, `parentArea.test.tsx`; E2E `account-narrow` (9 languages × 2 widths × 3 engines) | P (simulated server; saved value not read back on a later visit, R-18) |
-| I18N-9 reliable language switching (approved) | milestone-language-reliability.md §5 | planned: `i18n/index.ts`, `Layout.tsx`, `App.tsx`, `ParentArea.tsx`, new notice | planned A-1 to A-10: U `loadLanguage.test.ts`; E2E `language-switch.spec.ts` | N |
+| I18N-9 reliable language switching (A-1 to A-10) | requirements.md §I18N-9, milestone-language-reliability.md §5 and §12 | `i18n/controller.ts`, `i18n/bundles.ts`, `i18n/accountLanguage.tsx`, `components/LanguageNotice.tsx`, `Layout.tsx`, `App.tsx`, `ParentArea.tsx` | U `controller.test`, `bundles.test`, `startup.test`, `languageSwitch.test`, `languageSave.test`; E2E `language-switch` (3 engines), `pwa` offline | V (local; simulated account) |
 | ACC-10 saved language restored (approved) | milestone-language-reliability.md §6 | planned: `lib/auth.ts`, `AuthContext`, resolver, migration 9 | planned B-1 to B-17: U, CT `savedLanguage.test.tsx`; DB `languageChoice.test.ts`; E2E `saved-language.spec.ts` | N |
 | ACC-9 specific localized grown-up messages | requirements.md §ACC | — | — | N (next localization work item) |
 | ACC-5 delete confirmation, NFR-4 grown-up area | requirements.md | `routes/ParentArea.tsx` | E2E `account-narrow.spec.ts` (9 languages × 320/360 px, Chromium, Firefox, WebKit) | V (simulated auth; no real devices) |

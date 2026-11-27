@@ -39,7 +39,10 @@ export interface AuthContextValue {
   signUp: (input: SignUpInput) => Promise<AuthResult>
   signOut: () => Promise<void>
   deleteAccount: () => Promise<AuthResult>
-  updateLanguage: (language: string) => Promise<AuthResult>
+  updateLanguage: (
+    language: string,
+    expectedUserId?: string,
+  ) => Promise<AuthResult>
   /**
    * true only while the current session is the one a password-recovery link created (ACC-3). Held in memory:
    * it ends on sign-out, on save, on any other sign-in, on reload and on a back/forward-cache restore.
@@ -171,14 +174,14 @@ export function AuthProvider({
   }, [resolved])
 
   const updateLanguage = useCallback(
-    async (language: string): Promise<AuthResult> => {
+    async (language: string, expectedUserId?: string): Promise<AuthResult> => {
       if (!resolved)
         return {
           ok: false,
           message: NOT_CONFIGURED_ERROR,
           code: 'notConfigured',
         }
-      return libUpdateLanguage(resolved, language)
+      return libUpdateLanguage(resolved, language, expectedUserId)
     },
     [resolved],
   )

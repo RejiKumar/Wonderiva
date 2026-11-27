@@ -22,6 +22,8 @@
   "common": {
     "loading": "جارٍ التحميل…",
     "retry": "حاول مرة أخرى",
+    "languageFailed": "تعذّر تحميل {{language}}.",
+    "reload": "إعادة تحميل الصفحة",
     "error": "حدث خطأ ما.",
     "back": "رجوع",
     "viewAll": "عرض الكل",

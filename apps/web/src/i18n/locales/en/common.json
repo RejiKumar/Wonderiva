@@ -22,6 +22,8 @@
   "common": {
     "loading": "Loading…",
     "retry": "Try again",
+    "languageFailed": "{{language}} could not be loaded.",
+    "reload": "Reload page",
     "error": "Something went wrong.",
     "back": "Back",
     "viewAll": "See all",

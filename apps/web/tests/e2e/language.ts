@@ -1,0 +1,144 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, type Page, type Route } from '@playwright/test'
+
+/** Shared by the language specs (I18N-9, ACC-10). */
+export type Strings = {
+  nav: { home: string; interfaceLanguage: string }
+  common: { languageFailed: string; retry: string; reload: string }
+  parentArea: {
+    title: string
+    languageSaved: string
+    languageNotSaved: string
+  }
+}
+
+export const strings = (code: string) =>
+  JSON.parse(
+    readFileSync(
+      join(process.cwd(), 'src/i18n/locales', code, 'common.json'),
+      'utf8',
+    ),
+  ) as Strings
+
+type Mode = 'hold' | 'abort' | 'missing' | 'pass'
+
+/**
+ * Takes control of the download of one language bundle (the imported chunk and the file fetched on retry),
+ * so a test decides when and how it ends. Needs the service worker blocked.
+ */
+export async function controlBundle(page: Page, code: string, mode: Mode) {
+  const marker = strings(code).nav.interfaceLanguage
+  const escaped = [...marker]
+    .map((c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+    .join('')
+  const state = { mode }
+  const requests: string[] = []
+  const held: Array<() => Promise<void>> = []
+
+  await page.route('**/assets/common-*', async (route: Route) => {
+    const response = await route.fetch()
+    const body = await response.text()
+    if (
+      !body.includes(marker) &&
+      !body.toLowerCase().includes(escaped.toLowerCase())
+    )
+      return route.fallback()
+    requests.push(route.request().url())
+    if (state.mode === 'abort') return route.abort()
+    if (state.mode === 'missing')
+      return route.fulfill({ status: 404, body: 'gone' })
+    if (state.mode === 'pass') return route.fulfill({ response, body })
+    held.push(() => route.fulfill({ response, body }))
+  })
+
+  return {
+    requests,
+    set(next: Mode) {
+      state.mode = next
+    },
+    requested: () => expect.poll(() => requests.length).toBeGreaterThan(0),
+    /** Lets the held download finish and waits until the app has had it. */
+    async release() {
+      await expect.poll(() => held.length).toBeGreaterThan(0)
+      for (const finish of held.splice(0)) await finish()
+      // Awaiting the same module resolves after the app's own continuation has run.
+      await page.evaluate((url) => import(url).then(() => true), requests[0]!)
+    },
+  }
+}
+
+/** Address bar aside, everything a reader sees agrees on one language. */
+export async function expectShown(page: Page, code: string) {
+  await expect(page.locator('html')).toHaveAttribute('lang', code)
+  await expect(page.locator('html')).toHaveAttribute(
+    'dir',
+    code === 'ar' ? 'rtl' : 'ltr',
+  )
+  await expect(page.locator('.wv-nav a').first()).toHaveText(
+    strings(code).nav.home,
+  )
+  await expect(page.getByTestId('ui-language')).toHaveValue(code)
+}
+
+/** The notice's actions are on screen now, with nothing lying over them. */
+export async function expectActionsReachable(page: Page) {
+  for (const id of ['language-retry', 'language-reload']) {
+    const button = page.getByTestId(id)
+    await expect(button).toBeInViewport({ ratio: 1 })
+    expect(
+      await button.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        const top = document.elementFromPoint(
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        )
+        return el.contains(top)
+      }),
+      `${id} is covered`,
+    ).toBe(true)
+  }
+}
+
+export const noSidewaysScroll = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  )
+
+/** The simulated `parents` row of the signed-in grown-up, with every write recorded. */
+export async function accountRow(
+  page: Page,
+  row: { language: string; language_selected_at: string | null },
+) {
+  const writes: string[] = []
+  let reads = 0
+  let failReads = false
+  await page.route('**/rest/v1/parents**', (route) => {
+    if (route.request().method() === 'PATCH') {
+      const { language } = route.request().postDataJSON() as {
+        language: string
+      }
+      writes.push(language)
+      row.language = language
+      row.language_selected_at = new Date().toISOString()
+    } else {
+      reads++
+      if (failReads) return route.fulfill({ status: 500, body: '{}' })
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ id: 'parent-1', ...row }]),
+    })
+  })
+  return {
+    row,
+    writes,
+    reads: () => reads,
+    failReads(value: boolean) {
+      failReads = value
+    },
+  }
+}

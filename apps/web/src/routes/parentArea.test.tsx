@@ -123,6 +123,7 @@ describe('saving the interface language', () => {
     const fake = await openArea()
     const answer = heldAnswers(fake)
     choose('fr')
+    await waitFor(() => expect(i18n.language).toBe('fr'))
     choose('es')
     await waitFor(() => expect(i18n.language).toBe('es'))
     await answer(0, saved('fr')) // older answer: recorded, not announced

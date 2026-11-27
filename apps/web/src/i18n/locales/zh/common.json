@@ -22,6 +22,8 @@
   "common": {
     "loading": "加载中…",
     "retry": "重试",
+    "languageFailed": "无法加载{{language}}。",
+    "reload": "重新加载页面",
     "error": "出错了。",
     "back": "返回",
     "viewAll": "查看全部",
