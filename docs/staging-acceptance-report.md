@@ -316,7 +316,7 @@ Run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/4597887237
 - No earlier CI run for `fca10f8` or any later commit had reached the build, bundle or browser steps. `54c9d19` to `ea74541` have no run of their own. One passing run does not show that intermittent failures are gone.
 
 ### Still open
-- R-19, **open application defect, not fixed**. Reproduced at loader level only: with the Malayalam bundle delayed, `loadLanguage('ml')` followed by `loadLanguage('en')` ends in `ml`. Inferred from the code and **not reproduced in the interface**: choosing a second language while the first is downloading would leave the interface in the first, with the address and selector showing the second.
+- R-19, **open application defect, not fixed**. Reproduced at loader level only: with the Malayalam bundle delayed, `loadLanguage('ml')` followed by `loadLanguage('en')` ends in `ml`. Inferred from the code and **not reproduced in the interface**: choosing a second language while the first is downloading would leave the interface in the first, with the address and selector showing the second. (Reproduced in the interface later the same day, after this run: `specs/05-implementation/milestone-language-reliability.md` §3.1.)
 - R-13 (WebKit admin test) and R-18 (saved language not read back) are unchanged.
 - The Node.js 20 deprecation notice above.
 - Hosted Supabase behaviour is unverified.

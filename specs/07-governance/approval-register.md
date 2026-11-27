@@ -1,6 +1,6 @@
 # Outstanding decisions and approval register (2026-11-27)
 
-On 2026-11-27 the owner approved local engineering work and these local commits: `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a` (backfill / grant cleanup), `f3e1105` (CI fix) and the commit of this CI closure record. GitHub `main` was at `f3e1105` with a passing CI run when this was recorded. **Operations 2–4 and 7 are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
+On 2026-11-27 the owner approved local engineering work and these local commits: `54c9d19`, `56f8eb6`, `ea74541`, `5fcef4a` (backfill / grant cleanup), `f3e1105` (CI fix) and `14e9870` (CI closure record). GitHub `main` is at `14e9870` and its CI run passed. On the same day the owner approved the language-reliability plan with decisions D1–D8 and local commits for it. **Operations 2–4, and any push under 8 or 9, are not approved and have not been executed.** The numbering matches "Next milestone" in `specs/05-implementation/execution-controller.md`.
 
 ## A. Approval requests
 | # | Operation | Impact | Status |
@@ -11,7 +11,9 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 | 4 | Deploy edge function `delete-account` to staging | Needs the service-role secret to exist server-side in the project (set by Supabase; not shared with the assistant) | **Not approved** |
 | 5 | Push local commits to GitHub `main` | Publishes the work and starts CI | **Approved 2026-11-27** for the four commits; done. CI then failed on `5fcef4a` |
 | 6 | Commit the CI fix and its records, and push it | Local commit; the push starts CI again | Commit **approved 2026-11-27** (`f3e1105`); pushed to `main`; CI run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/45978872373) **passed** |
-| 7 | Push the CI closure record (documents only) to GitHub `main` | Publishes the record and starts CI | Local commit approved 2026-11-27; push **not approved** |
+| 7 | Push the CI closure record (documents only) to GitHub `main` | Publishes the record and starts CI | **Approved 2026-11-27** (`14e9870`); done; CI run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510) **passed** |
+| 8 | Commit the language-reliability planning records (documents only), and push them | Local commit; a push starts CI | Local commit **approved 2026-11-27**; push **not approved** |
+| 9 | Implement the language-reliability milestone with local commits, and push them | Application, tests, one new migration file, records; a push starts CI | Local work and commits **approved 2026-11-27**; push **not approved** |
 
 `supabase config push` is **not** part of this register. It would apply every local default that differs from staging (OTP length, TOTP MFA, SMS confirmation, pooler, storage and more), not only the settings in operation 3 (`supabase config diff`, 2026-11-27).
 
@@ -32,6 +34,7 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 ## C. Closed
 | Item | Result |
 |---|---|
+| Language reliability decisions D1–D8 (2026-11-27) | Decided by the owner and recorded in `specs/05-implementation/milestone-language-reliability.md` §4.1. D5 forbids clearing existing English values |
 | Grant review (2026-11-27) | Approved and implemented (D-022): migration `20261127120000`. Takes effect on staging only with operation 2 |
 | API writes to taxonomy, topics, languages and roles (2026-11-27) | Stay restricted (owner, D-018); CMS-3 recorded as PARTIAL |
 | Table grants on staging (2026-11-27) | Addressed locally by migration `20261127100000_explicit_grants.sql` (D-017). The revocation matches Supabase's default for new projects. Takes effect on staging only with operation 2 |
