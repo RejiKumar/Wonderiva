@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { signIn } from './helpers'
@@ -46,10 +46,18 @@ for (const c of cases)
     })
 
 // Signed-in grown-up area (fake local session): localized, RTL-aware, no overflow, 44 px targets.
-const area = [
-  { locale: 'ar', dir: 'rtl', heading: 'ملفات الأطفال' },
-  { locale: 'ta', dir: 'ltr', heading: 'குழந்தை சுயவிவரங்கள்' },
-]
+const area = ['ar', 'ta', 'ml', 'hi', 'es', 'fr', 'ja', 'zh'].map((locale) => ({
+  locale,
+  dir: locale === 'ar' ? 'rtl' : 'ltr',
+  heading: (
+    JSON.parse(
+      readFileSync(
+        join(process.cwd(), 'src/i18n/locales', locale, 'common.json'),
+        'utf8',
+      ),
+    ) as { parentArea: { profiles: string } }
+  ).parentArea.profiles,
+}))
 for (const c of area)
   for (const vp of [
     { name: 'mobile', width: 360, height: 740 },

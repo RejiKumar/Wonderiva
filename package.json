@@ -17,5 +17,8 @@
     "test:db": "npm run test:db -w apps/web",
     "seed:gen": "npm run seed:gen -w apps/web",
     "sitemap": "node scripts/gen-sitemap.mjs"
+  },
+  "devDependencies": {
+    "supabase": "^3.4.0"
   }
 }

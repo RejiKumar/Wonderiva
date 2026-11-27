@@ -16,7 +16,7 @@ export default function ParentArea() {
   const [profiles, setProfiles] = useState<ChildProfile[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
   const [nickname, setNickname] = useState('')
-  const [ageRange, setAgeRange] = useState<AgeRange>('4-5')
+  const [ageRange, setAgeRange] = useState<AgeRange>('4-6')
   const [formError, setFormError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<ChildProfile | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -225,9 +225,7 @@ export default function ParentArea() {
                     checked={ageRange === range}
                     onChange={() => setAgeRange(range)}
                   />
-                  {range === '4-5'
-                    ? t('parentArea.age45')
-                    : t('parentArea.age67')}
+                  {range.replace('-', '–')}
                 </label>
               ))}
             </fieldset>

@@ -18,11 +18,17 @@ export default defineConfig({
     // Cross-engine coverage of the core journeys (Playwright WebKit approximates, but is not, Safari).
     {
       name: 'firefox',
+      // The in-browser Postgres (WASM) cold-starts slowly in this engine: allow headroom.
+      timeout: 180_000,
+      expect: { timeout: 90_000 },
       use: { ...devices['Desktop Firefox'] },
       testMatch: /(journeys|keyboard|bidi)\.spec\.ts/,
     },
     {
       name: 'webkit',
+      // The in-browser Postgres (WASM) cold-starts slowly in this engine: allow headroom.
+      timeout: 180_000,
+      expect: { timeout: 90_000 },
       use: { ...devices['Desktop Safari'] },
       testMatch: /(journeys|keyboard|bidi)\.spec\.ts/,
     },

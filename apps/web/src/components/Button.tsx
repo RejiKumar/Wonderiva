@@ -22,7 +22,7 @@ const sizeClasses: Record<ButtonSize, string> = {
   child:
     'min-h-[var(--hit-min-child)] min-w-[var(--hit-min-child)] px-6 text-[length:var(--text-lg)]',
   parent:
-    'min-h-[var(--hit-min-parent)] min-w-[var(--hit-min-parent)] px-4 text-[length:var(--text-base)]',
+    'min-h-[var(--hit-min-parent)] min-w-[var(--hit-min-parent)] px-4 py-2 leading-snug text-[length:var(--text-base)]',
 }
 
 export default function Button({

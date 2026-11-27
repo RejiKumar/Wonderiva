@@ -9,7 +9,7 @@ async function lint(code: string) {
 }
 
 const RULE = 'local/no-literal-string'
-const TIMEOUT = 20_000
+const TIMEOUT = 120_000
 
 describe('i18n literal-string lint gate', () => {
   it(

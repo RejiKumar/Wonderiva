@@ -1,4 +1,4 @@
-# WONDERIVA Requirements (PRD + FR + NFR)
+# WONDER Requirements (PRD + FR + NFR)
 
 Vision: a safe, magical, multilingual universe where children discover stories, songs, games, cultures and creativity. Audiences: children (3–10, no accounts), parents/guardians (accounts), content admins (editor), platform admins (admin).
 Priority: P0 launch-critical, P1 important, P2 later. Verification: UT unit, IT integration (DB), CT component, E2E, A11Y, SEC, MAN manual/doc.
@@ -65,3 +65,16 @@ Acceptance per module: spec in `04-features/`, working route(s) on real DB data,
 - **NFR-4** Responsive 360/768/1280 verified by Playwright. P0.
 - **NFR-5** Tests: unit, component, DB integration, e2e journeys per `06-quality/test-strategy.md`. P0.
 - **NFR-6** Deploy docs, env template, migrations, health check, rollback, runbook. P0.
+
+## Grown-up account (ACC) — added 2026-11-25 on owner instruction (staging integration objective)
+- **ACC-1** Registration with email + password; confirmation email link returns to `/parent`; no privileged role can be self-assigned. *Parents need accounts; children never do.* P0. Deps SEC-1. Acc: sign-up passes `emailRedirectTo`; new `parents` row has no role; `user_roles` insert by a non-admin is rejected. Verify UT, IT (DB), staging E2E.
+- **ACC-2** Sign-in, sign-out and session persistence/refresh; wrong email and wrong password are indistinguishable. P0. Acc: session survives reload; sign-out clears it. Verify UT, E2E, staging.
+- **ACC-3** Password recovery: "Forgot password" sends a reset link that lands on `/parent/reset`; the page accepts a new password only in a recovery (or signed-in) session; the request outcome never reveals whether an account exists; invalid/expired links are reported. P0. Deps ACC-2. Verify UT, CT, staging E2E.
+- **ACC-4** Interface language preference stored on the account (`parents.language`, any supported language), applied immediately, nine languages incl. Arabic RTL; one parent cannot change another's. P1. Verify IT (DB), CT, E2E, staging.
+- **ACC-5** Account deletion removes the auth user, `parents`, `children` and staff roles (cascade); only the caller's own account. P0. Verify IT (DB), staging (edge function).
+- **ACC-6** All account messages (errors, notices, validation) are localized in every supported language via stable result codes. P1. Verify UT, CT.
+
+**Password length (ACC-1, ACC-3):** at least 8 characters at registration and password change. The app checks this (`PASSWORD_MIN_LENGTH`), and each Supabase project's minimum password length must also be 8 (`supabase/config.jsonc` declares it), because a client-side check can be bypassed. Hosted staging is not yet set to 8.
+
+## Age bands (AGE) — added 2026-11-26 on owner instruction
+- **AGE-1** Product age bands are 0–3, 4–6, 7–9 and 10–12. Content keeps a continuous `age_min`/`age_max`; a band matches an item when the ranges **overlap**. The catalogue age filter, the parents' "hide content above" setting (band upper bounds 3/6/9/12) and child profiles (`children.age_range`) use these bands. Existing legacy profile values `4-5` and `6-7` remain valid in the database but are no longer offered. *Age-appropriate experiences.* P0. Deps CAT-1. Acc: filtering by a band never returns an item entirely outside it; invalid bands are rejected by the database. Verify DB (`agebands.test.ts`), UT, E2E J13.

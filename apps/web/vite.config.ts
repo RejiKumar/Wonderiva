@@ -21,8 +21,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: 'WONDERIVA',
-        short_name: 'WONDERIVA',
+        name: 'WONDER',
+        short_name: 'WONDER',
         description:
           'A safe, magical, multilingual universe of stories, songs, games and discoveries for children.',
         start_url: '/',

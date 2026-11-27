@@ -20,6 +20,7 @@ import Parents from './pages/Parents'
 import SearchPage from './pages/SearchPage'
 import ParentArea from './routes/ParentArea'
 import RequireAuth from './routes/RequireAuth'
+import ResetPassword from './routes/ResetPassword'
 import { useData } from './state/DataContext'
 
 applyUiConfigCssVars()
@@ -68,6 +69,14 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<RootRedirect />} />
+      <Route
+        path="/parent/reset"
+        element={
+          <DetectedLanguage>
+            <ResetPassword />
+          </DetectedLanguage>
+        }
+      />
       <Route
         path="/parent"
         element={

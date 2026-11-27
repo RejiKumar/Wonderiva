@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n/languages'
+import { AGE_BANDS } from '../lib/ageBands'
 import { useSeo } from '../lib/seo'
 import { useAppState } from '../state/AppState'
 import { useUiLang } from '../state/useCatalogue'
@@ -77,9 +78,9 @@ export default function Parents() {
                 }
               >
                 <option value="">{t('parents.noLimit')}</option>
-                {[3, 5, 7, 9].map((a) => (
-                  <option key={a} value={a}>
-                    {a}
+                {AGE_BANDS.map((b) => (
+                  <option key={b.id} value={b.max}>
+                    {t('common.ages', { min: b.min, max: b.max })}
                   </option>
                 ))}
               </select>

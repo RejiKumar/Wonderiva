@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Category, ContentQuery, Country } from '../content/types'
 import { LANGUAGES } from '../i18n/languages'
+import { AGE_BANDS, bandById } from '../lib/ageBands'
 import { useSeo } from '../lib/seo'
 import { countryName, sectionForPath } from '../lib/sections'
 import { useAppState } from '../state/AppState'
@@ -113,9 +114,9 @@ export function FilterBar({
           onChange={(e) => set({ age: e.target.value })}
         >
           <option value="">{t('filters.anyAge')}</option>
-          {[3, 5, 7, 9].map((a) => (
-            <option key={a} value={a}>
-              {a}
+          {AGE_BANDS.map((b) => (
+            <option key={b.id} value={b.id}>
+              {t('common.ages', { min: b.min, max: b.max })}
             </option>
           ))}
         </select>
@@ -173,7 +174,8 @@ export function toQuery(
   return {
     types,
     category: f.category || null,
-    age: f.age ? Number(f.age) : null,
+    ageMin: bandById(f.age)?.min ?? null,
+    ageMax: bandById(f.age)?.max ?? null,
     country: f.country || null,
     sort: f.sort,
     contentLang,

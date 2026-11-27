@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
+  validateEmail,
+  validatePassword,
   validateSignIn,
   validateSignUp,
   type SignInInput,
@@ -12,10 +14,33 @@ export const DUPLICATE_EMAIL_ERROR =
 export const NOT_CONFIGURED_ERROR =
   'App is not connected yet. Ask a grown-up to finish setup.'
 
+/** Stable machine-readable outcome; the UI maps it to a localized string (I18N, MOD-PARENT). */
+export type AuthCode =
+  | 'invalid'
+  | 'duplicate'
+  | 'notConfigured'
+  | 'emailRequired'
+  | 'emailInvalid'
+  | 'passwordShort'
+  | 'passwordRequired'
+  | 'generic'
+
 export interface AuthResult {
   ok: boolean
   message?: string
+  code?: AuthCode
   userId?: string
+}
+
+const VALIDATION_CODES: Array<[RegExp, AuthCode]> = [
+  [/^Email is required/, 'emailRequired'],
+  [/^Enter a valid email/, 'emailInvalid'],
+  [/^Password must be at least/, 'passwordShort'],
+  [/^Password is required/, 'passwordRequired'],
+]
+function validationFailure(message: string): AuthResult {
+  const code = VALIDATION_CODES.find(([re]) => re.test(message))?.[1]
+  return { ok: false, message, code }
 }
 
 export async function signUp(
@@ -23,15 +48,17 @@ export async function signUp(
   input: SignUpInput,
 ): Promise<AuthResult> {
   const invalid = validateSignUp(input)
-  if (invalid) return { ok: false, message: invalid }
+  if (invalid) return validationFailure(invalid)
   const { data, error } = await client.auth.signUp({
     email: input.email.trim(),
     password: input.password,
+    // The confirmation link returns the grown-up to the account page.
+    options: { emailRedirectTo: `${window.location.origin}/parent` },
   })
   if (error) {
     if (/already registered|already been registered/i.test(error.message))
-      return { ok: false, message: DUPLICATE_EMAIL_ERROR }
-    return { ok: false, message: error.message }
+      return { ok: false, message: DUPLICATE_EMAIL_ERROR, code: 'duplicate' }
+    return { ok: false, message: error.message, code: 'generic' }
   }
   // With email confirmation enabled Supabase returns no session here; the
   // caller shows the "check your email" path (see design A4).
@@ -45,18 +72,48 @@ export async function signIn(
   input: SignInInput,
 ): Promise<AuthResult> {
   const invalid = validateSignIn(input)
-  if (invalid) return { ok: false, message: invalid }
+  if (invalid) return validationFailure(invalid)
   const { data, error } = await client.auth.signInWithPassword({
     email: input.email.trim(),
     password: input.password,
   })
   // Unknown email and wrong password must be indistinguishable (spec).
-  if (error) return { ok: false, message: GENERIC_AUTH_ERROR }
+  if (error) return { ok: false, message: GENERIC_AUTH_ERROR, code: 'invalid' }
   return { ok: true, userId: data.user.id }
 }
 
 export async function signOut(client: SupabaseClient): Promise<void> {
   await client.auth.signOut()
+}
+
+/**
+ * Sends a password-recovery email. The outcome never reveals whether the address has an account
+ * (Supabase also answers success for unknown emails); only malformed input or a failed request is reported.
+ */
+export async function requestPasswordReset(
+  client: SupabaseClient,
+  email: string,
+  origin: string = window.location.origin,
+): Promise<AuthResult> {
+  const invalid = validateEmail(email)
+  if (invalid) return validationFailure(invalid)
+  const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${origin}/parent/reset`,
+  })
+  if (error) return { ok: false, message: error.message, code: 'generic' }
+  return { ok: true }
+}
+
+/** Sets a new password for the signed-in (or recovery-session) user. */
+export async function updatePassword(
+  client: SupabaseClient,
+  password: string,
+): Promise<AuthResult> {
+  const invalid = validatePassword(password)
+  if (invalid) return validationFailure(invalid)
+  const { error } = await client.auth.updateUser({ password })
+  if (error) return { ok: false, message: error.message, code: 'generic' }
+  return { ok: true }
 }
 
 async function currentUserId(client: SupabaseClient): Promise<string | null> {
@@ -69,7 +126,8 @@ export async function updateLanguage(
   language: string,
 ): Promise<AuthResult> {
   const userId = await currentUserId(client)
-  if (!userId) return { ok: false, message: GENERIC_AUTH_ERROR }
+  if (!userId)
+    return { ok: false, message: GENERIC_AUTH_ERROR, code: 'invalid' }
   const { error } = await client
     .from('parents')
     .update({ language })

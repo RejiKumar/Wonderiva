@@ -1,4 +1,4 @@
-# WONDERIVA — A Universe of Wonder
+# WONDER — A Universe of Wonder
 
 A safe, multilingual (en, ta, ml, hi, ar, es, fr, ja, zh) children's platform for stories, songs, games, discoveries, creative play and childhood memories. React + TypeScript + Vite PWA on Supabase (Postgres, Auth, Storage). Built spec-first: **`specs/` is the source of truth.**
 

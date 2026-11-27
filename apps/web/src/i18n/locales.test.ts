@@ -127,7 +127,7 @@ describe.each(LANGUAGES.filter((l) => l.code !== 'en').map((l) => l.code))(
       expect(bad).toEqual([])
     })
     it('keeps the brand name unchanged', () => {
-      expect(flat['app.title']).toBe('WONDERIVA')
+      expect(flat['app.title']).toBe('WONDER')
     })
   },
 )

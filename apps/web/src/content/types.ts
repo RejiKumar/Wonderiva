@@ -70,6 +70,9 @@ export interface ContentQuery {
   country?: string | null
   category?: string | null
   age?: number | null
+  /** age-band overlap filter (AGE-1): items whose age range overlaps [ageMin, ageMax] */
+  ageMin?: number | null
+  ageMax?: number | null
   sort?: 'newest' | 'featured' | 'shortest'
   limit?: number
   offset?: number

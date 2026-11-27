@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "WONDERIVA",
+    "title": "WONDER",
     "tagline": "Un universo de maravillas",
     "skip": "Saltar al contenido"
   },
@@ -207,7 +207,7 @@
   },
   "parents": {
     "title": "Para madres, padres y tutores",
-    "intro": "WONDERIVA está pensado para ser tranquilo, seguro y respetuoso con los niños.",
+    "intro": "WONDER está pensado para ser tranquilo, seguro y respetuoso con los niños.",
     "safetyTitle": "Seguridad",
     "safety1": "Sin anuncios, chat, comentarios ni subidas de niños.",
     "safety2": "Cada elemento muestra un rango de edad.",
@@ -234,7 +234,7 @@
     "accountLead": "Inicia sesión para gestionar perfiles infantiles."
   },
   "external": {
-    "title": "Saliendo de WONDERIVA",
+    "title": "Saliendo de WONDER",
     "body": "Este enlace va a otro sitio web. Pregunta a un adulto antes de continuar.",
     "open": "Abrir enlace",
     "cancel": "Quedarme aquí"
@@ -277,7 +277,26 @@
     "haveAccount": "¿Ya tienes cuenta? Inicia sesión",
     "checkEmail": "¡Casi listo! Revisa tu correo para el enlace de confirmación y luego inicia sesión.",
     "loading": "Un momento...",
-    "genericError": "Algo salió mal. Inténtalo de nuevo."
+    "genericError": "Algo salió mal. Inténtalo de nuevo.",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "resetTitle": "Restablecer tu contraseña",
+    "resetSend": "Enviar enlace de restablecimiento",
+    "resetSent": "Si existe una cuenta con ese correo, hemos enviado un enlace para restablecer la contraseña. Revisa tu bandeja de entrada.",
+    "backToSignIn": "Volver a iniciar sesión",
+    "newPassword": "Nueva contraseña",
+    "updatePassword": "Guardar nueva contraseña",
+    "passwordUpdated": "Tu contraseña se ha actualizado.",
+    "resetInvalid": "Este enlace no es válido o ha caducado. Solicita uno nuevo.",
+    "err": {
+      "invalid": "Correo o contraseña incorrectos.",
+      "duplicate": "Ya existe una cuenta con este correo.",
+      "notConfigured": "La aplicación aún no está conectada. Pide a un adulto que termine la configuración.",
+      "emailRequired": "El correo es obligatorio.",
+      "emailInvalid": "Introduce un correo electrónico válido.",
+      "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
+      "passwordRequired": "La contraseña es obligatoria.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
   },
   "account": {
     "title": "Zona de peligro",

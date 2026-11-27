@@ -9,7 +9,7 @@ body {
   background-color: var(--color-paper);
 }
 
-/* WONDERIVA pages sit on the night theme; legacy grown-up account pages keep the paper surface. */
+/* WONDER pages sit on the night theme; legacy grown-up account pages keep the paper surface. */
 body:has(.wv-root) {
   background-color: var(--wv-bg);
 }

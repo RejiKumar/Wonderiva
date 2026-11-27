@@ -68,9 +68,12 @@ describe('nickname validation', () => {
 })
 
 describe('age range validation', () => {
-  it('accepts only 4-5 and 6-7', () => {
-    expect(isAgeRange('4-5')).toBe(true)
-    expect(isAgeRange('6-7')).toBe(true)
+  it('accepts exactly the four product age bands', () => {
+    for (const b of ['0-3', '4-6', '7-9', '10-12'])
+      expect(isAgeRange(b)).toBe(true)
+    // legacy values are tolerated by the database but no longer offered
+    for (const b of ['4-5', '6-7', '13-15', ''])
+      expect(isAgeRange(b)).toBe(false)
     expect(isAgeRange('3-4')).toBe(false)
     expect(isAgeRange('')).toBe(false)
   })
@@ -85,7 +88,7 @@ describe('age range validation', () => {
 
   it('accepts a fully valid profile', () => {
     expect(
-      validateChildProfile({ nickname: 'kavi', ageRange: '4-5' }),
+      validateChildProfile({ nickname: 'kavi', ageRange: '4-6' }),
     ).toBeNull()
   })
 })

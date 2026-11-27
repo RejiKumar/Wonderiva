@@ -1,4 +1,4 @@
-export const AGE_RANGES = ['4-5', '6-7'] as const
+export const AGE_RANGES = ['0-3', '4-6', '7-9', '10-12'] as const
 export type AgeRange = (typeof AGE_RANGES)[number]
 
 export const PASSWORD_MIN_LENGTH = 8

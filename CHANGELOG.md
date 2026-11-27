@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased — WONDERIVA foundation (2026-11-25)
+## Unreleased — WONDER (2026-11-26): rebrand from WONDERIVA (product-facing), age bands, account recovery
+- Product renamed WONDER (working name, clearance pending); technical identifiers unchanged. Age bands 0–3/4–6/7–9/10–12 (migration `20261126100000`). Password recovery (`/parent/reset`), localized auth messages.
+
+## Foundation — originally named WONDERIVA (2026-11-25)
 ### Added
 - Specification repository `specs/` (assessment, constitution, requirements, architecture + ADRs, features, design system, test strategy, traceability, decision/risk logs, status).
 - Catalogue schema, RLS, workflow + publish validation triggers, multilingual search RPC, storage migration; PGlite-based DB test harness (19 tests).

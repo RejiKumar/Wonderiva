@@ -56,7 +56,7 @@ function renderAt(path: string, opts?: { fail?: boolean }) {
 
 beforeEach(() => window.localStorage.clear())
 
-describe('WONDERIVA routing (I18N-7)', () => {
+describe('WONDER routing (I18N-7)', () => {
   it('redirects / to a language-prefixed home with the hero', async () => {
     renderAt('/')
     expect(

@@ -32,4 +32,4 @@ Hero star twinkle + floating emoji, card lift, page fade, reader art float, memo
 Skip link; landmarks; focus moves to `<main>` on navigation; visible 3px sun focus ring; axe-core WCAG 2.2 A/AA clean on 12 page states incl. Arabic/Tamil; targets ≥ 44px (child controls ≥ 56px via `.wv-btn`); text resize 200% tested; `aria-live` for game/search feedback; canvas has a text alternative and download, colouring regions are keyboard operable.
 
 ## Brand
-Wordmark "WONDERIVA" (never translated) with sun→aurora gradient text; tagline localized. No separate logo artwork exists yet (owner/design decision).
+Wordmark "WONDER" (never translated) with sun→aurora gradient text; tagline localized. No separate logo artwork exists yet (owner/design decision).

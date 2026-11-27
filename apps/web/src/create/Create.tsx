@@ -115,7 +115,7 @@ export function DrawingBoard() {
     const c = ref.current
     if (!c) return
     const a = document.createElement('a')
-    a.download = 'my-wonderiva-picture.png'
+    a.download = 'my-wonder-picture.png'
     a.href = c.toDataURL('image/png')
     a.click()
     setSaved(true)

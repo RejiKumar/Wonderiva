@@ -9,6 +9,7 @@ import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
 import bootstrap from '../../../../supabase/tests/bootstrap.sql?raw'
 import seed from '../../../../supabase/seed.sql?raw'
 import catalogueMigration from '../../../../supabase/migrations/20261125100000_wonderiva_catalogue.sql?raw'
+import ageBandsMigration from '../../../../supabase/migrations/20261126100000_age_bands.sql?raw'
 import type { AdminRepository, MediaInput, NewItemInput } from './admin'
 import { mapItem } from './supabaseRepository'
 import type {
@@ -37,6 +38,7 @@ function getDb(): Promise<PGlite> {
     const db = new PGlite({ extensions: { pg_trgm } })
     await db.exec(bootstrap)
     await db.exec(catalogueMigration)
+    await db.exec(ageBandsMigration)
     await db.exec(seed)
     await db.exec(
       `insert into auth.users(id,email) values ('${LOCAL_STAFF_ID}','local-staff@example.invalid');
@@ -68,7 +70,7 @@ export function createLocalRepository(): ContentRepository {
     async list(q: ContentQuery) {
       const rows = await run('anon', (sql) =>
         sql(
-          `select ${ITEM_JSON} from public.search_content($1,$2,$3,$4,$5,$6,$7,$8,$9) i`,
+          `select ${ITEM_JSON} from public.search_content($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) i`,
           [
             q.q?.trim() || null,
             q.types?.length ? q.types : null,
@@ -79,6 +81,8 @@ export function createLocalRepository(): ContentRepository {
             q.featuredOnly ? 'featured' : (q.sort ?? 'newest'),
             q.limit ?? 24,
             q.offset ?? 0,
+            q.ageMin ?? null,
+            q.ageMax ?? null,
           ],
         ),
       )

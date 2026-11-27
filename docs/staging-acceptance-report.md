@@ -1,0 +1,122 @@
+# WONDER — consolidated local verification and staging readiness report
+
+Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E).
+
+## A. Local verification results (actual exit codes)
+Runner: `node scripts/verify-local.mjs` (records real child exit codes and logs in `verification-logs/`, git-ignored). Run on 2026-11-27, overall exit **0**.
+
+| Step | Command | Exit | Time | Result |
+|---|---|---|---|---|
+| Lint, format, token gate, typecheck, unit, DB | `npm run check` | **0** | 70 s | lint 0 errors / 5 warnings (`react-refresh/only-export-components`) · **186** unit/component tests in 22 files · **52** DB tests in 4 files (real SQL + RLS, PGlite) |
+| Production build | `npm run build -w apps/web` | **0** | 15 s | built; PWA precache 63 entries; Vite warns that the main chunk exceeds 500 kB (606 kB minified, 176 kB gzip) |
+| Bundle size | `npm run weight -w apps/web` | **0** | 1 s | **242,325 B / 256,000 B** first load |
+| Chromium (full) | `playwright test --project=chromium` | **0** | 464 s | **170 passed** |
+| Firefox (journeys, keyboard, bidi) | same, `--workers=1` | **0** | 132 s | **20 passed** |
+| WebKit (journeys, keyboard, bidi) | same, `--workers=1` | **0** | 140 s | **18 passed, 2 skipped** (J2 song playback: no WebAudio in this build; skip link: WebKit does not Tab to links by default) |
+
+Notes:
+- The run started on the tree as found. Afterwards only this report, `brand.md`, the execution controller, the approval register, `docs/verification-report.md`, `requirements.md` and `supabase/config.jsonc` were edited (some while browser tests were still running). No application, test or migration file changed; `npm run check` does not read the edited files. `config.jsonc` passes `supabase config validate`.
+- Slow-network check: app shell usable after 8.8 s on the throttled connection.
+- `npm audit`: 4 moderate build-time advisories, already accepted (R-12).
+- **CI differs from this run.** `.github/workflows` runs `npm run test:e2e` (all three engines together, 2 workers). On 2026-11-26, Firefox/WebKit timed out intermittently with 2 workers (4 and 2 failures, different tests each run) because each page starts Postgres in WASM. CI may therefore fail intermittently after a push. This has not been observed in CI.
+
+### Account recovery lifecycle (simulated auth server; hosted behaviour NOT verified)
+| # | Step | Local evidence | Hosted staging |
+|---|---|---|---|
+| 1 | Forgot-password request from sign-in | E2E `recovery` (UI + request body) | not verified |
+| 2 | Non-enumerating response | identical notice for existing and unknown emails (E2E) | not verified (Supabase returns success for unknown emails; to be confirmed) |
+| 3 | Recovery email delivery | **cannot be tested locally** | **not verified** (needs staging SMTP/default mailer + inbox) |
+| 4 | Redirect to `/parent/reset` | request carries `redirect_to=<origin>/parent/reset` (E2E, U) | **not verified**: staging allow-list is empty |
+| 5 | Recovery token/session validation | recovery hash accepted by the client, form shown only with session (E2E, U) | not verified (real token validation is server-side) |
+| 6 | Password update | `updateUser({password})` sent once; short password rejected locally (E2E, U) | not verified |
+| 7 | Expired/invalid link | error hash and missing hash → "invalid or expired", no form (E2E) | not verified |
+| 8 | Login with the new password | simulated server accepts only the new one; old refused (E2E) | not verified |
+| 9 | Nine languages | headings, validation text and invalid-link text equal each locale's string; no English fallback; dir ltr/rtl (E2E ×18) | strings machine-quality, native review pending |
+| 10 | Mobile/desktop | 360 px and 1280 px, no overflow | — |
+
+Screenshots from the running application are git-ignored under `apps/web/screenshots/`.
+
+## B. Supabase staging readiness
+- **Identity:** project `wonder-staging` (named `wonderiva-staging` until 2026-11-27), ref `htvwbvkeeyghsknocxbl`, region `ap-southeast-1`, status healthy, Postgres 17; it is the linked project. The preflight guard refuses the legacy ref in `apps/web/.env.local`.
+- **Remote state:** migration history empty (2026-11-27). No user tables and no storage buckets/objects as of 2026-11-26; not re-checked.
+- **Dry run (2026-11-27) lists 5 pending migrations:** `20261007120000_parent_child`, `20261125100000_wonderiva_catalogue`, `20261125110000_media_storage`, `20261125120000_hardening`, `20261126100000_age_bands`. Seeds: none. Roles: none.
+- **SQL impact:** creates 12 tables, 8 indexes, 7 functions, 3 triggers (incl. the `auth.users` insert trigger), ~23 RLS policies, `pg_trgm`, the public `media` bucket + 4 storage policies. Mutating statements act only on objects the same run creates: `hardening` (delete orphan `user_roles`; remove SVG from the bucket's allow-list; replace one CHECK; add FK to `auth.users`), `age_bands` (replace `children_age_range_check`, drop and recreate `search_content` with two extra optional parameters; grants re-applied).
+- **Existing-data impact:** none expected (empty project as of 2026-11-26).
+- **Rollback/recovery:** fresh project → drop the created objects or recreate the project. Before any later migration on a populated project: enable backups/PITR and run `pg_dump`. Never edit an applied migration.
+- **Auth settings (read 2026-11-27, unchanged):** Site URL `http://localhost:3000`; redirect allow-list empty; email confirmation on; OTP length 8; resend interval 60 s; minimum password length 6. The app needs `/parent` and `/parent/reset` allow-listed for each origin used. The default mailer rate limit will throttle tests (not read from the project).
+- **Storage:** bucket `media` public-read, staff-write, SVG excluded, 50 MB, MIME allow-list; real upload/download/deny tests pending.
+- **RLS:** verified on local Postgres only (52 tests); hosted verification pending (`scripts/staging-smoke.mjs`, `docs/staging-checklist.md`).
+- **Account deletion:** cascade verified locally; `delete-account` edge function has no recorded deployment or run.
+
+## C. Outstanding risks and findings
+- Legal/privacy review (COPPA, GDPR-K, DPDP, UK Children's Code), brand clearance for WONDER, native translation review, licensed media and logo artwork are not done.
+- SPA-only SEO (ADR-006 pending). No screen-reader, real-device or real-Safari testing. Accessibility verified by axe + keyboard tests only.
+- Hosted auth, email, storage and RLS are unverified. **No compliance claim is made.**
+- **Password length:** the app and `config.jsonc` require 8; staging is set to **6** (`config diff`, 2026-11-27), so a direct API call could set a shorter password until operation 3 is done.
+- **Password change without re-authentication:** `/parent/reset` accepts a new password in any signed-in session, as ACC-3 specifies. On a shared device, anyone who types that address while a grown-up is signed in can change the password. Owner decision whether to require a recovery session or the current password.
+- **Recovery state survives sign-out:** `AuthContext` clears `recovery` only after a successful password update. If someone opens a recovery link, signs out without saving and returns to `/parent/reset` without reloading (for example with Back), the form would still show. Saving fails because there is no session (§F), so no password can change. Found by code reading; not fixed.
+- **`supabase config push` hazard:** it would apply local defaults to staging, including turning email confirmation and TOTP MFA off (§E).
+- **Stale local install:** `node_modules/web` is a Windows junction created 2026-11-25 11:29 that stores the absolute path `…/web/thinnai-kids/apps/web`. That folder no longer exists, most likely because the project folder was renamed to `Wonder` afterwards. It is the only link at the top level of `node_modules`; nothing imports through it and no `.bin` shim refers to it. npm currently detects no workspace and reports packages as extraneous. `node_modules` is not committed. Not repaired; `npm install` should recreate the link.
+- `scripts/staging-preflight.mjs` uses the deprecated `--linked` flag and describes itself as read-only (see §E).
+
+## D. Commit set (approved 2026-11-27; not pushed)
+One commit on the current branch (`master`, tracking `origin/main`): **74 files = 58 modified + 16 new**, which is everything `git add -A` would pick up.
+
+**Application source (28 modified, 3 new)** under `apps/web/src/`:
+- Modified: `App.tsx`, `auth/AuthContext.tsx`, `components/Button.tsx`, `content/{localRepository,supabaseRepository,types}.ts`, `create/Create.tsx`, `i18n/locales/{ar,en,es,fr,hi,ja,ml,ta,zh}/common.json`, `index.css`, `lib/{auth,seo,types}.ts`, `pages/{Catalogue,Home,Parents}.tsx`, `routes/{ParentArea,SignInScreen}.tsx`, `styles/{tokens,wonderiva}.css`, `test/fakes.ts`
+- New: `lib/ageBands.ts`, `lib/authMessage.ts`, `routes/ResetPassword.tsx`
+
+**Tests (12 modified, 3 new)** under `apps/web/`:
+- Modified: `src/App.test.tsx`, `src/i18n/locales.test.ts`, `src/lib/{auth,children,seo,types}.test.ts`, `src/lintGate.test.ts`, `src/routes/routes.test.tsx`, `tests/e2e/{account-i18n,journeys,pwa,smoke}.spec.ts`
+- New: `src/routes/recovery.test.tsx`, `tests/db/agebands.test.ts`, `tests/e2e/recovery.spec.ts`
+
+**Web config and public assets (7 modified):** `apps/web/{.prettierignore,index.html,playwright.config.ts,vite.config.ts}`, `apps/web/public/{health.json,robots.txt,sitemap.xml}` (sitemap: domain change only)
+
+**Database (1 new):** `supabase/migrations/20261126100000_age_bands.sql`
+
+**Tooling and CLI (4 modified, 4 new):** `.gitignore`, `package.json`, `package-lock.json` (dev dependency `supabase` 3.4.0 and its dependencies), `scripts/gen-sitemap.mjs`; new `scripts/{staging-preflight,verify-local}.mjs`, `supabase/{.gitignore,config.jsonc}`
+
+**Docs and specs (7 modified, 5 new):** `CHANGELOG.md`, `README.md`, `docs/verification-report.md`, `specs/01-requirements/requirements.md`, `specs/03-design/design-system.md`, `specs/07-governance/{constitution,decision-log}.md`; new `docs/{brand-clearance-report,staging-acceptance-report}.md`, `specs/03-design/brand.md`, `specs/05-implementation/execution-controller.md`, `specs/07-governance/approval-register.md`
+
+**Excluded (git-ignored):** `apps/web/.env.local` (legacy project key), `supabase/.temp/`, `verification-logs/`, `apps/web/{dist,dist-e2e,screenshots,test-results}/`, `node_modules/`, `.opencode/` local files, `dev-server.log`.
+
+**Secret scan of the 74 files:** no JWT, Supabase secret/publishable/access token, private key, credentialed database URL, AWS or GitHub token pattern found. Email addresses are test placeholders. The staging project ref appears in docs and `config.jsonc`; it is an identifier, not a credential.
+
+**Corrections to the 2026-11-26 edition:** it listed updates to the staging checklist and `gen-translation-review.mjs`; neither file is modified, so neither is in the set.
+
+Commit message: `WONDER rename, age bands, account recovery, staging tooling and records`. A commit cannot contain its own hash: see `git log`. The hash and post-commit evidence are in `verification-logs/commit-record.md` (git-ignored).
+
+## E. Staging investigation (2026-11-27)
+### Why the CLI says "production"
+The label describes the **kind of target**, not its purpose or name.
+- CLI 3.4.0 (strings in the installed binary) gives a target the environment `production`, `branch` or `unverified`: a project is `production`, a preview branch is `branch`.
+- `supabase branches list` returns no branches for this project, so the linked ref is the project's main branch.
+- Supabase's [dashboard branching guide](https://supabase.com/docs/guides/deployment/branching/dashboard) says the branch dropdown shows `main / PRODUCTION` on every project.
+
+Consequence: the label cannot tell staging from a live system. Check the project ref before any hosted change. Renaming the project does not change the label.
+
+### `supabase/config.jsonc`
+- Base `project_id` stays `thinnai-kids`: it identifies the local stack ("A string used to distinguish different Supabase projects on the same host", [CLI config reference](https://supabase.com/docs/guides/local-development/cli/config)), not the hosted project.
+- Added `remotes.staging.project_id = htvwbvkeeyghsknocxbl` (matches the local link file and `supabase projects list`).
+- `auth.site_url`: `http://127.0.0.1:3000` → `http://localhost:5173` (Vite dev server). `additional_redirect_urls`: `/parent` and `/parent/reset` on ports 5173 and 4173. No hosted staging front end exists, so no staging origin could be verified or added.
+- `auth.minimum_password_length`: 6 → 8, matching the app.
+- `supabase config diff` after the edits: 15 differences (12 update, 3 local-only): minimum password length (local 8, remote 6), redirect URLs, Site URL, email confirmation (local off, remote on), resend interval, OTP length, TOTP enrol/verify, SMS confirmation, pooler pool size and max clients, vector storage and its two limits, password requirements. 12 declared properties are not compared by the CLI.
+
+### Remote calls made
+`projects list`, `branches list`, `config diff`, `logs sources`, `logs` (database and pooler), and once `scripts/staging-preflight.mjs` (`migration list`, `db push --dry-run`).
+
+### Temporary login role: confirmed
+- **Mechanism (CLI 3.4.0 binary):** when no database password is supplied, the CLI prints `Initialising login role...` and calls `POST /v1/projects/{ref}/cli/login-role` with `read_only: false`. The response is a role name, password and lifetime.
+- **Staging database logs:** user `cli_login_postgres` appears on 2026-11-25 at 12:28 UTC, 2026-11-26 at 08:12 UTC and 2026-11-27 at 03:51 UTC (two entries each, consistent with `migration list` plus dry run). The 2026-11-27 pair is the preflight run by the assistant. The entries are "migration history table does not exist" errors, expected on an empty history.
+- **Lifetime and cleanup:** Supabase's [troubleshooting guide](https://supabase.com/docs/guides/troubleshooting/permission-denied-when-deleting-the-cli_login_postgres-role-808bae) calls the role temporary, says such roles are typically set to expire "within a few hundred seconds of creation", and gives a Management API call that removes the role. Whether the role record still exists was **not checked** (that needs a database connection). The log entries read did not include the statement that first created it. **No cleanup was performed.**
+- **Avoiding it:** set `SUPABASE_DB_PASSWORD` on the owner's machine before running the preflight. The script changes no schema or data, but without the password it is not free of remote side effects.
+
+## F. Pre-commit checks (2026-11-27)
+| Check | Result |
+|---|---|
+| Change set | 74 files = 58 modified + 16 new |
+| Secrets and private values | 6 token/key patterns and 7 private values (including the values in `.env.local`, the legacy ref, organization id and local paths): **0 hits** |
+| Leftovers | no conflict markers, focused tests, `debugger`, `console.log` in app source or TODO/FIXME flagged; no binary files; all JSON parses |
+| Migration history | the 4 existing migrations are byte-identical to `fca10f8`; one new migration, sorting after them; remote history untouched |
+| Password change needs a session or token | real `@supabase/supabase-js` 2.117.2 against a stubbed server: no token, forged token, expired token and error link give no session and **no password request is sent**; a valid recovery token allows the update; after sign-out the update is refused. App tests cover the invalid-link screen. Server-side token validation on hosted Supabase is **not verified** |
+| Password length | app (`PASSWORD_MIN_LENGTH = 8`), all 9 locale messages, requirements and `config.jsonc` say 8; hosted staging says 6 |

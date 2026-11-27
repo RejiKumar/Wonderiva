@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "WONDERIVA",
+    "title": "WONDER",
     "tagline": "奇妙的宇宙",
     "skip": "跳到正文"
   },
@@ -207,7 +207,7 @@
   },
   "parents": {
     "title": "给家长和监护人",
-    "intro": "WONDERIVA 的设计目标是平静、安全、尊重孩子。",
+    "intro": "WONDER 的设计目标是平静、安全、尊重孩子。",
     "safetyTitle": "安全",
     "safety1": "没有广告、聊天、评论，也不让孩子上传内容。",
     "safety2": "每个内容都标明适合的年龄范围。",
@@ -234,7 +234,7 @@
     "accountLead": "登录后可管理孩子的资料。"
   },
   "external": {
-    "title": "即将离开 WONDERIVA",
+    "title": "即将离开 WONDER",
     "body": "此链接会前往其他网站。继续之前请先询问大人。",
     "open": "打开链接",
     "cancel": "留在这里"
@@ -277,7 +277,26 @@
     "haveAccount": "已有账户？登录",
     "checkEmail": "快完成了！请查收确认邮件中的链接，然后登录。",
     "loading": "请稍候...",
-    "genericError": "出了点问题，请重试。"
+    "genericError": "出了点问题，请重试。",
+    "forgot": "忘记密码？",
+    "resetTitle": "重置密码",
+    "resetSend": "发送重置链接",
+    "resetSent": "如果该邮箱存在账户，我们已发送重置密码的链接。请查看收件箱。",
+    "backToSignIn": "返回登录",
+    "newPassword": "新密码",
+    "updatePassword": "保存新密码",
+    "passwordUpdated": "您的密码已更新。",
+    "resetInvalid": "此重置链接无效或已过期。请重新申请。",
+    "err": {
+      "invalid": "邮箱或密码不正确。",
+      "duplicate": "此邮箱已有账户。",
+      "notConfigured": "应用尚未连接。请让成年人完成设置。",
+      "emailRequired": "邮箱为必填项。",
+      "emailInvalid": "请输入有效的邮箱地址。",
+      "passwordShort": "密码至少需要 8 个字符。",
+      "passwordRequired": "密码为必填项。",
+      "generic": "出了点问题，请重试。"
+    }
   },
   "account": {
     "title": "危险区域",

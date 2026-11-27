@@ -29,7 +29,7 @@ export function applySeo(
   { title, description, path, ui, jsonLd, noindex }: SeoInput,
   origin = window.location.origin,
 ): void {
-  document.title = `${title} · WONDERIVA`
+  document.title = `${title} · WONDER`
   upsert(
     'meta[name="description"]',
     () =>

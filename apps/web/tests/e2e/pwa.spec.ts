@@ -13,7 +13,7 @@ test('manifest is valid and the service worker activates', async ({ page }) => {
     start_url?: string
     icons?: { src: string; sizes?: string }[]
   }
-  expect(manifest.name).toBe('WONDERIVA')
+  expect(manifest.name).toBe('WONDER')
   expect(manifest.start_url).toBe('/')
   expect(manifest.icons?.length).toBeGreaterThan(0)
   const maxIcon = Math.max(

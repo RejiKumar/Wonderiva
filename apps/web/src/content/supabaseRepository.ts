@@ -75,6 +75,8 @@ export function createSupabaseRepository(
         p_content_lang: q.contentLang ?? null,
         p_country: q.country ?? null,
         p_age: q.age ?? null,
+        p_age_min: q.ageMin ?? null,
+        p_age_max: q.ageMax ?? null,
         p_category: q.category ?? null,
         p_sort: q.featuredOnly ? 'featured' : (q.sort ?? 'newest'),
         p_limit: q.limit ?? 24,

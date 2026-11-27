@@ -12,7 +12,7 @@ describe('SEO (SEO-1, I18N-7)', () => {
       { title: 'Stories', description: 'D', path: '/stories', ui: 'ta' },
       'https://example.test',
     )
-    expect(document.title).toBe('Stories · WONDERIVA')
+    expect(document.title).toBe('Stories · WONDER')
     expect(
       document.head
         .querySelector('meta[name=description]')

@@ -14,7 +14,9 @@ import {
   signIn as libSignIn,
   signOut as libSignOut,
   signUp as libSignUp,
+  requestPasswordReset as libRequestPasswordReset,
   updateLanguage as libUpdateLanguage,
+  updatePassword as libUpdatePassword,
   NOT_CONFIGURED_ERROR,
   type AuthResult,
 } from '../lib/auth'
@@ -37,6 +39,10 @@ export interface AuthContextValue {
   signOut: () => Promise<void>
   deleteAccount: () => Promise<AuthResult>
   updateLanguage: (language: string) => Promise<AuthResult>
+  /** true while the user arrived through a password-recovery link */
+  recovery: boolean
+  requestPasswordReset: (email: string) => Promise<AuthResult>
+  updatePassword: (password: string) => Promise<AuthResult>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -58,6 +64,7 @@ export function AuthProvider({
     resolved ? 'loading' : 'signedOut',
   )
   const [user, setUser] = useState<AuthUser | null>(null)
+  const [recovery, setRecovery] = useState(false)
 
   useEffect(() => {
     if (!resolved) return
@@ -72,7 +79,8 @@ export function AuthProvider({
     })
     const {
       data: { subscription },
-    } = resolved.auth.onAuthStateChange((_event, session) => {
+    } = resolved.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
       apply(session?.user ?? null)
     })
     return () => {
@@ -83,7 +91,12 @@ export function AuthProvider({
 
   const signIn = useCallback(
     async (input: SignInInput): Promise<AuthResult> => {
-      if (!resolved) return { ok: false, message: NOT_CONFIGURED_ERROR }
+      if (!resolved)
+        return {
+          ok: false,
+          message: NOT_CONFIGURED_ERROR,
+          code: 'notConfigured',
+        }
       const result = await libSignIn(resolved, input)
       if (result.ok && result.userId) {
         setUser({ id: result.userId, email: input.email.trim() })
@@ -96,7 +109,12 @@ export function AuthProvider({
 
   const signUp = useCallback(
     async (input: SignUpInput): Promise<AuthResult> => {
-      if (!resolved) return { ok: false, message: NOT_CONFIGURED_ERROR }
+      if (!resolved)
+        return {
+          ok: false,
+          message: NOT_CONFIGURED_ERROR,
+          code: 'notConfigured',
+        }
       const result = await libSignUp(resolved, input)
       if (result.ok && result.userId) {
         setUser({ id: result.userId, email: input.email.trim() })
@@ -114,7 +132,8 @@ export function AuthProvider({
   }, [resolved])
 
   const deleteAccount = useCallback(async (): Promise<AuthResult> => {
-    if (!resolved) return { ok: false, message: NOT_CONFIGURED_ERROR }
+    if (!resolved)
+      return { ok: false, message: NOT_CONFIGURED_ERROR, code: 'notConfigured' }
     const result = await libDeleteAccount(resolved)
     if (result.ok) {
       setUser(null)
@@ -125,8 +144,41 @@ export function AuthProvider({
 
   const updateLanguage = useCallback(
     async (language: string): Promise<AuthResult> => {
-      if (!resolved) return { ok: false, message: NOT_CONFIGURED_ERROR }
+      if (!resolved)
+        return {
+          ok: false,
+          message: NOT_CONFIGURED_ERROR,
+          code: 'notConfigured',
+        }
       return libUpdateLanguage(resolved, language)
+    },
+    [resolved],
+  )
+
+  const requestPasswordReset = useCallback(
+    async (email: string): Promise<AuthResult> => {
+      if (!resolved)
+        return {
+          ok: false,
+          message: NOT_CONFIGURED_ERROR,
+          code: 'notConfigured',
+        }
+      return libRequestPasswordReset(resolved, email)
+    },
+    [resolved],
+  )
+
+  const updatePassword = useCallback(
+    async (password: string): Promise<AuthResult> => {
+      if (!resolved)
+        return {
+          ok: false,
+          message: NOT_CONFIGURED_ERROR,
+          code: 'notConfigured',
+        }
+      const result = await libUpdatePassword(resolved, password)
+      if (result.ok) setRecovery(false)
+      return result
     },
     [resolved],
   )
@@ -142,6 +194,9 @@ export function AuthProvider({
       signOut,
       deleteAccount,
       updateLanguage,
+      recovery,
+      requestPasswordReset,
+      updatePassword,
     }),
     [
       status,
@@ -152,6 +207,9 @@ export function AuthProvider({
       signOut,
       deleteAccount,
       updateLanguage,
+      recovery,
+      requestPasswordReset,
+      updatePassword,
     ],
   )
 

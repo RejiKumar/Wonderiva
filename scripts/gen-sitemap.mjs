@@ -5,7 +5,7 @@
 import { writeFileSync } from 'node:fs'
 import { items } from '../supabase/seed/catalogue.mjs'
 
-const site = (process.env.SITE_URL ?? 'https://wonderiva.example').replace(/\/$/, '')
+const site = (process.env.SITE_URL ?? 'https://wonder.example').replace(/\/$/, '')
 const langs = ['en', 'ta', 'ml', 'hi', 'ar', 'es', 'fr', 'ja', 'zh']
 const sectionOf = { story: 'stories', song: 'songs', game: 'games', discovery: 'explore', activity: 'create', memory: 'memories' }
 const countries = ['IN', 'JP', 'CN', 'EG', 'KE', 'ES', 'FR', 'MX', 'BR', 'PE', 'AU', 'IS']

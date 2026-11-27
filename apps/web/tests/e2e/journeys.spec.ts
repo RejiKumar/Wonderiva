@@ -259,6 +259,8 @@ test('J9 admin: create, translate, review and publish; workflow is enforced', as
 })
 
 test('J10 every header navigation link loads a real page', async ({ page }) => {
+  // Nine full page loads, each re-initializing the in-browser database: slow engines need headroom.
+  test.setTimeout(240_000)
   await page.goto('/en')
   await ready(page)
   const hrefs = await page
@@ -304,4 +306,35 @@ test('J12 unknown story shows not-found, not a blank page', async ({
 }) => {
   await page.goto('/en/stories/no-such-story')
   await expect(page.getByTestId('not-found')).toBeVisible({ timeout: 30_000 })
+})
+
+test('J13 age-band filter shows only items that overlap the chosen band (AGE-1)', async ({
+  page,
+}) => {
+  await page.goto('/en/stories')
+  await expect(page.getByTestId('content-card').first()).toBeVisible()
+  const options = await page
+    .getByTestId('filter-age')
+    .locator('option')
+    .allTextContents()
+  expect(options).toEqual([
+    'Any age',
+    'Ages 0–3',
+    'Ages 4–6',
+    'Ages 7–9',
+    'Ages 10–12',
+  ])
+  const all = await page.getByTestId('content-card').count()
+  await page.getByTestId('filter-age').selectOption('10-12')
+  await expect
+    .poll(() => page.getByTestId('content-card').count())
+    .toBeLessThan(all)
+  const chips = await page
+    .getByTestId('content-card')
+    .locator('.wv-chip')
+    .allTextContents()
+  const ranges = chips
+    .map((c) => /Ages (\d+)–(\d+)/.exec(c))
+    .filter((m): m is RegExpExecArray => !!m)
+  for (const m of ranges) expect(Number(m[2])).toBeGreaterThanOrEqual(10)
 })

@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import TextField from '../components/TextField'
+import { authMessage } from '../lib/authMessage'
 
-type Mode = 'signIn' | 'signUp'
+type Mode = 'signIn' | 'signUp' | 'reset'
 
 export default function SignInScreen() {
   const { t } = useTranslation()
-  const { signIn, signUp, configError } = useAuth()
+  const { signIn, signUp, requestPasswordReset, configError } = useAuth()
   const [mode, setMode] = useState<Mode>('signIn')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,13 +23,19 @@ export default function SignInScreen() {
     setNotice(null)
     setBusy(true)
     const input = { email, password }
-    const result = mode === 'signIn' ? await signIn(input) : await signUp(input)
+    const result =
+      mode === 'reset'
+        ? await requestPasswordReset(email)
+        : mode === 'signIn'
+          ? await signIn(input)
+          : await signUp(input)
     setBusy(false)
     if (!result.ok) {
-      setError(result.message ?? t('auth.genericError'))
+      setError(authMessage(t, result))
       return
     }
-    if (result.message === 'CHECK_EMAIL_CONFIRMATION')
+    if (mode === 'reset') setNotice(t('auth.resetSent'))
+    else if (result.message === 'CHECK_EMAIL_CONFIRMATION')
       setNotice(t('auth.checkEmail'))
   }
 
@@ -38,14 +45,24 @@ export default function SignInScreen() {
     setNotice(null)
   }
 
+  function openReset() {
+    setMode('reset')
+    setError(null)
+    setNotice(null)
+  }
+
   return (
     <main
       data-testid="sign-in"
       className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-6 text-[var(--color-text)]"
     >
-      <section className="rounded-[var(--radius-md)] border border-[var(--color-hairline)] bg-[var(--color-paper)] p-6 shadow-[var(--shadow-2)]">
-        <h1 className="text-[length:var(--text-2xl)] font-bold">
-          {mode === 'signIn' ? t('auth.signIn') : t('auth.signUp')}
+      <section className="rounded-[var(--radius-md)] border border-[var(--color-hairline)] bg-[var(--color-paper)] p-6 shadow-[var(--shadow-2)] [overflow-wrap:break-word]">
+        <h1 className="text-[length:var(--text-xl)] font-bold">
+          {mode === 'signIn'
+            ? t('auth.signIn')
+            : mode === 'signUp'
+              ? t('auth.signUp')
+              : t('auth.resetTitle')}
         </h1>
         {configError ? (
           <p
@@ -66,20 +83,24 @@ export default function SignInScreen() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <TextField
-            data-testid="password-input"
-            label={t('auth.password')}
-            type="password"
-            autoComplete={
-              mode === 'signIn' ? 'current-password' : 'new-password'
-            }
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <p className="text-[length:var(--text-sm)]">
-            {t('auth.passwordRule')}
-          </p>
+          {mode !== 'reset' ? (
+            <>
+              <TextField
+                data-testid="password-input"
+                label={t('auth.password')}
+                type="password"
+                autoComplete={
+                  mode === 'signIn' ? 'current-password' : 'new-password'
+                }
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <p className="text-[length:var(--text-sm)]">
+                {t('auth.passwordRule')}
+              </p>
+            </>
+          ) : null}
           {error ? (
             <p
               data-testid="auth-error"
@@ -103,7 +124,11 @@ export default function SignInScreen() {
             variant="parent"
             disabled={busy}
           >
-            {mode === 'signIn' ? t('auth.signIn') : t('auth.signUp')}
+            {mode === 'signIn'
+              ? t('auth.signIn')
+              : mode === 'signUp'
+                ? t('auth.signUp')
+                : t('auth.resetSend')}
           </Button>
         </form>
         <button
@@ -112,8 +137,22 @@ export default function SignInScreen() {
           onClick={switchMode}
           className="mt-4 inline-flex min-h-[var(--hit-min-parent)] items-center text-[length:var(--text-base)] underline"
         >
-          {mode === 'signIn' ? t('auth.newHere') : t('auth.haveAccount')}
+          {mode === 'signIn'
+            ? t('auth.newHere')
+            : mode === 'signUp'
+              ? t('auth.haveAccount')
+              : t('auth.backToSignIn')}
         </button>
+        {mode === 'signIn' ? (
+          <button
+            data-testid="auth-forgot"
+            type="button"
+            onClick={openReset}
+            className="mt-1 inline-flex min-h-[var(--hit-min-parent)] items-center text-[length:var(--text-base)] underline"
+          >
+            {t('auth.forgot')}
+          </button>
+        ) : null}
       </section>
     </main>
   )

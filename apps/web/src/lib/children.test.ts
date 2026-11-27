@@ -23,7 +23,7 @@ describe('listChildren', () => {
   it('selects rows for the parent and orders them', async () => {
     const c = fakeClient()
     const order = vi.fn().mockResolvedValue({
-      data: [{ id: 'c1', nickname: 'Mila', age_range: '4-5' }],
+      data: [{ id: 'c1', nickname: 'Mila', age_range: '4-6' }],
       error: null,
     })
     const eq = vi.fn().mockReturnValue({ order })
@@ -55,7 +55,7 @@ describe('createChild', () => {
   it('inserts only the spec allow-list with a trimmed nickname', async () => {
     const c = fakeClient()
     const single = vi.fn().mockResolvedValue({
-      data: { id: 'c1', parent_id: 'p1', nickname: 'Mila', age_range: '4-5' },
+      data: { id: 'c1', parent_id: 'p1', nickname: 'Mila', age_range: '4-6' },
       error: null,
     })
     const select = vi.fn().mockReturnValue({ single })
@@ -64,14 +64,14 @@ describe('createChild', () => {
 
     const result = await createChild(client(c), 'p1', {
       nickname: '  Mila  ',
-      ageRange: '4-5',
+      ageRange: '4-6',
     })
 
     expect(result.ok).toBe(true)
     expect(insert).toHaveBeenCalledWith({
       parent_id: 'p1',
       nickname: 'Mila',
-      age_range: '4-5',
+      age_range: '4-6',
     })
     const payload = insert.mock.calls[0]?.[0] as Record<string, unknown>
     expect(Object.keys(payload).sort()).toEqual([
@@ -103,7 +103,7 @@ describe('createChild', () => {
 
     const result = await createChild(client(c), 'p1', {
       nickname: 'Mila',
-      ageRange: '4-5',
+      ageRange: '4-6',
     })
 
     expect(result.ok).toBe(false)

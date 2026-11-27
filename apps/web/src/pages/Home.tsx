@@ -114,7 +114,7 @@ export default function Home() {
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'WONDERIVA',
+      name: 'WONDER',
       url: `${window.location.origin}/${ui}`,
       inLanguage: ui,
     },

@@ -1,4 +1,4 @@
-# WONDERIVA Project Constitution
+# WONDER Project Constitution
 *A Universe of Wonder.* Brand name is never translated.
 
 1. **Specs are truth.** No code without a requirement ID; changes to behaviour update specs in the same change.

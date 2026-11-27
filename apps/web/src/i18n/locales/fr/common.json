@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "WONDERIVA",
+    "title": "WONDER",
     "tagline": "Un univers de merveilles",
     "skip": "Aller au contenu"
   },
@@ -207,7 +207,7 @@
   },
   "parents": {
     "title": "Pour les parents et tuteurs",
-    "intro": "WONDERIVA est conçu pour être calme, sûr et respectueux des enfants.",
+    "intro": "WONDER est conçu pour être calme, sûr et respectueux des enfants.",
     "safetyTitle": "Sécurité",
     "safety1": "Pas de publicité, de chat, de commentaires ni de téléversements par les enfants.",
     "safety2": "Chaque élément indique une tranche d’âge.",
@@ -234,7 +234,7 @@
     "accountLead": "Connectez-vous pour gérer les profils enfants."
   },
   "external": {
-    "title": "Vous quittez WONDERIVA",
+    "title": "Vous quittez WONDER",
     "body": "Ce lien mène vers un autre site. Demandez à un adulte avant de continuer.",
     "open": "Ouvrir le lien",
     "cancel": "Rester ici"
@@ -277,7 +277,26 @@
     "haveAccount": "Déjà un compte ? Connectez-vous",
     "checkEmail": "Presque fini ! Consultez votre e-mail pour le lien de confirmation, puis connectez-vous.",
     "loading": "Un instant...",
-    "genericError": "Une erreur s'est produite. Veuillez réessayer."
+    "genericError": "Une erreur s'est produite. Veuillez réessayer.",
+    "forgot": "Mot de passe oublié ?",
+    "resetTitle": "Réinitialiser votre mot de passe",
+    "resetSend": "Envoyer le lien de réinitialisation",
+    "resetSent": "Si un compte existe pour cet e-mail, nous avons envoyé un lien pour réinitialiser le mot de passe. Vérifiez votre boîte de réception.",
+    "backToSignIn": "Retour à la connexion",
+    "newPassword": "Nouveau mot de passe",
+    "updatePassword": "Enregistrer le nouveau mot de passe",
+    "passwordUpdated": "Votre mot de passe a été mis à jour.",
+    "resetInvalid": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
+    "err": {
+      "invalid": "E-mail ou mot de passe incorrect.",
+      "duplicate": "Un compte existe déjà avec cet e-mail.",
+      "notConfigured": "L'application n'est pas encore connectée. Demandez à un adulte de terminer la configuration.",
+      "emailRequired": "L'e-mail est obligatoire.",
+      "emailInvalid": "Saisissez une adresse e-mail valide.",
+      "passwordShort": "Le mot de passe doit comporter au moins 8 caractères.",
+      "passwordRequired": "Le mot de passe est obligatoire.",
+      "generic": "Une erreur s'est produite. Veuillez réessayer."
+    }
   },
   "account": {
     "title": "Zone de danger",

@@ -12,3 +12,5 @@ screenshots/
 
 dev-server.log
 *.log
+
+verification-logs/

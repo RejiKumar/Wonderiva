@@ -32,7 +32,7 @@ function profile(overrides: Partial<ChildProfile> = {}): ChildProfile {
     id: 'c1',
     parent_id: 'parent-1',
     nickname: 'Mila',
-    age_range: '4-5',
+    age_range: '4-6',
     created_at: '2026-10-07T00:00:00.000Z',
     ...overrides,
   }
@@ -155,12 +155,12 @@ describe('3.3 profile management', () => {
     fireEvent.change(screen.getByTestId('nickname-input'), {
       target: { value: 'Tara' },
     })
-    fireEvent.click(screen.getByTestId('age-6-7'))
+    fireEvent.click(screen.getByTestId('age-7-9'))
     fireEvent.click(screen.getByTestId('create-profile'))
 
     expect(await screen.findByText(/Tara/)).toBeInTheDocument()
     expect(fake.__calls.inserts).toEqual([
-      { parent_id: 'parent-1', nickname: 'Tara', age_range: '6-7' },
+      { parent_id: 'parent-1', nickname: 'Tara', age_range: '7-9' },
     ])
   })
 

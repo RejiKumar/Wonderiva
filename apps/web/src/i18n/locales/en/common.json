@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "WONDERIVA",
+    "title": "WONDER",
     "tagline": "A Universe of Wonder",
     "skip": "Skip to content"
   },
@@ -207,11 +207,11 @@
   },
   "parents": {
     "title": "For parents and guardians",
-    "intro": "WONDERIVA is built to be calm, safe and respectful of children.",
+    "intro": "WONDER is built to be calm, safe and respectful of children.",
     "safetyTitle": "Safety",
     "safety1": "No ads, no chat, no comments and no uploads by children.",
     "safety2": "Every item shows an age range so you can choose what suits your child.",
-    "safety3": "Links that leave WONDERIVA are always behind a grown-up check.",
+    "safety3": "Links that leave WONDER are always behind a grown-up check.",
     "privacyTitle": "Privacy",
     "privacy1": "Children never create accounts or give personal details.",
     "privacy2": "Progress, playlists and drawings stay on this device.",
@@ -234,7 +234,7 @@
     "accountLead": "Sign in to manage child profiles or delete your account."
   },
   "external": {
-    "title": "Leaving WONDERIVA",
+    "title": "Leaving WONDER",
     "body": "This link goes to another website. Ask a grown-up before continuing.",
     "open": "Open link",
     "cancel": "Stay here"
@@ -273,7 +273,26 @@
     "haveAccount": "Already have an account? Sign in",
     "checkEmail": "Almost there! Check your email for a confirmation link, then sign in.",
     "loading": "One moment...",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "forgot": "Forgot your password?",
+    "resetTitle": "Reset your password",
+    "resetSend": "Send reset link",
+    "resetSent": "If an account exists for that email, we have sent a link to reset the password. Check your inbox.",
+    "backToSignIn": "Back to sign in",
+    "newPassword": "New password",
+    "updatePassword": "Save new password",
+    "passwordUpdated": "Your password has been updated.",
+    "resetInvalid": "This reset link is invalid or has expired. Request a new one.",
+    "err": {
+      "invalid": "Incorrect email or password.",
+      "duplicate": "An account with this email already exists.",
+      "notConfigured": "The app is not connected yet. Ask a grown-up to finish setup.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordShort": "Password must be at least 8 characters.",
+      "passwordRequired": "Password is required.",
+      "generic": "Something went wrong. Please try again."
+    }
   },
   "account": {
     "title": "Danger zone",
