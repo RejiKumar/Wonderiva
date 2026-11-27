@@ -85,13 +85,15 @@ export function fakeClient(options: FakeClientOptions = {}) {
     }
   }
 
-  const session = options.sessionUser ? { user: options.sessionUser } : null
+  let session: unknown = options.sessionUser
+    ? { user: options.sessionUser }
+    : null
   type Listener = (event: string, session: unknown) => void
   const listeners: Listener[] = []
 
   const impl = {
     auth: {
-      getSession: vi.fn().mockResolvedValue({ data: { session } }),
+      getSession: vi.fn(async () => ({ data: { session } })),
       onAuthStateChange: vi.fn((cb: Listener) => {
         listeners.push(cb)
         return { data: { subscription: { unsubscribe: vi.fn() } } }
@@ -126,6 +128,10 @@ export function fakeClient(options: FakeClientOptions = {}) {
       table === 'children' ? childrenBuilder() : parentsBuilder(),
     ),
     __calls: calls,
+    /** What the client currently has stored; set it before emitting the matching event. */
+    __setSession: (next: unknown) => {
+      session = next
+    },
     /** Simulate a Supabase auth event (e.g. PASSWORD_RECOVERY from an email link). */
     __emit: (event: string, next: unknown) =>
       listeners.forEach((l) => l(event, next)),

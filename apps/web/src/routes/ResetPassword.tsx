@@ -8,11 +8,12 @@ import { authMessage } from '../lib/authMessage'
 
 /**
  * Landing page for the password-recovery email link (`/parent/reset`).
- * Supabase turns the link into a recovery session; without one the link is invalid or expired.
+ * The form exists only for the recovery session that link creates (ACC-3). Any other visitor, signed in
+ * or not, is told the link is invalid; a signed-in grown-up changes the password in the account area.
  */
 export default function ResetPassword() {
   const { t } = useTranslation()
-  const { status, recovery, updatePassword } = useAuth()
+  const { status, recovery, completePasswordRecovery } = useAuth()
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
@@ -22,8 +23,9 @@ export default function ResetPassword() {
     event.preventDefault()
     setError(null)
     setBusy(true)
-    const result = await updatePassword(password)
+    const result = await completePasswordRecovery(password)
     setBusy(false)
+    setPassword(result.ok ? '' : password)
     if (!result.ok) setError(authMessage(t, result))
     else setDone(true)
   }
@@ -45,7 +47,23 @@ export default function ResetPassword() {
   if (status === 'loading')
     return shell(<p className="mt-3">{t('auth.loading')}</p>)
 
-  if (!recovery && status !== 'signedIn')
+  // Checked before `recovery`, which ends as soon as the new password is saved.
+  if (done)
+    return shell(
+      <>
+        <p data-testid="reset-done" role="status" className="mt-3">
+          {t('auth.passwordUpdated')}
+        </p>
+        <Link
+          to="/parent"
+          className="mt-4 inline-flex min-h-[var(--hit-min-parent)] items-center underline"
+        >
+          {t('nav.parentArea')}
+        </Link>
+      </>,
+    )
+
+  if (!recovery)
     return shell(
       <>
         <p
@@ -59,22 +77,7 @@ export default function ResetPassword() {
           to="/parent"
           className="mt-4 inline-flex min-h-[var(--hit-min-parent)] items-center underline"
         >
-          {t('auth.backToSignIn')}
-        </Link>
-      </>,
-    )
-
-  if (done)
-    return shell(
-      <>
-        <p data-testid="reset-done" role="status" className="mt-3">
-          {t('auth.passwordUpdated')}
-        </p>
-        <Link
-          to="/parent"
-          className="mt-4 inline-flex min-h-[var(--hit-min-parent)] items-center underline"
-        >
-          {t('nav.parentArea')}
+          {status === 'signedIn' ? t('nav.parentArea') : t('auth.backToSignIn')}
         </Link>
       </>,
     )

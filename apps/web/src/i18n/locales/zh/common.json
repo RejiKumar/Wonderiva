@@ -265,7 +265,8 @@
     "signOut": "退出登录",
     "language": "语言",
     "age45": "4-5",
-    "age67": "6-7"
+    "age67": "6-7",
+    "changePassword": "修改密码"
   },
   "auth": {
     "signIn": "登录",
@@ -287,6 +288,7 @@
     "updatePassword": "保存新密码",
     "passwordUpdated": "您的密码已更新。",
     "resetInvalid": "此重置链接无效或已过期。请重新申请。",
+    "currentPassword": "当前密码",
     "err": {
       "invalid": "邮箱或密码不正确。",
       "duplicate": "此邮箱已有账户。",
@@ -295,7 +297,10 @@
       "emailInvalid": "请输入有效的邮箱地址。",
       "passwordShort": "密码至少需要 8 个字符。",
       "passwordRequired": "密码为必填项。",
-      "generic": "出了点问题，请重试。"
+      "generic": "出了点问题，请重试。",
+      "currentPasswordRequired": "请输入当前密码。",
+      "currentPasswordWrong": "当前密码不正确。",
+      "recoveryRequired": "此重置链接无效或已过期。请重新申请。"
     }
   },
   "account": {

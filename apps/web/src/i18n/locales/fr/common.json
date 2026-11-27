@@ -265,7 +265,8 @@
     "signOut": "Se déconnecter",
     "language": "Langue",
     "age45": "4-5",
-    "age67": "6-7"
+    "age67": "6-7",
+    "changePassword": "Changer le mot de passe"
   },
   "auth": {
     "signIn": "Se connecter",
@@ -287,6 +288,7 @@
     "updatePassword": "Enregistrer le nouveau mot de passe",
     "passwordUpdated": "Votre mot de passe a été mis à jour.",
     "resetInvalid": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
+    "currentPassword": "Mot de passe actuel",
     "err": {
       "invalid": "E-mail ou mot de passe incorrect.",
       "duplicate": "Un compte existe déjà avec cet e-mail.",
@@ -295,7 +297,10 @@
       "emailInvalid": "Saisissez une adresse e-mail valide.",
       "passwordShort": "Le mot de passe doit comporter au moins 8 caractères.",
       "passwordRequired": "Le mot de passe est obligatoire.",
-      "generic": "Une erreur s'est produite. Veuillez réessayer."
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "currentPasswordRequired": "Saisissez votre mot de passe actuel.",
+      "currentPasswordWrong": "Le mot de passe actuel est incorrect.",
+      "recoveryRequired": "Ce lien est invalide ou a expiré. Demandez-en un nouveau."
     }
   },
   "account": {

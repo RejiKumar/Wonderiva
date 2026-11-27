@@ -7,7 +7,8 @@ import {
   requestPasswordReset,
   signUp,
   updateLanguage,
-  updatePassword,
+  changePassword,
+  completePasswordRecovery,
   GENERIC_AUTH_ERROR,
   DUPLICATE_EMAIL_ERROR,
 } from './auth'
@@ -19,6 +20,7 @@ function fakeClient() {
       signInWithPassword: vi.fn(),
       signOut: vi.fn().mockResolvedValue({ error: null }),
       getUser: vi.fn(),
+      getSession: vi.fn(),
       resetPasswordForEmail: vi.fn(),
       updateUser: vi.fn(),
     },
@@ -271,30 +273,115 @@ describe('requestPasswordReset', () => {
   })
 })
 
-describe('updatePassword', () => {
-  it('updates the password when valid', async () => {
+const sessionFor = (id: string | null) => ({
+  data: {
+    session: id ? { user: { id, email: 'parent@b.co' } } : null,
+  },
+})
+
+describe('completePasswordRecovery (ACC-3)', () => {
+  const run = (
+    c: ReturnType<typeof fakeClient>,
+    password = 'a-long-new-password',
+  ) => completePasswordRecovery(client(c), password, 'u1')
+
+  it('saves the new password for the recovery user, without the old one', async () => {
     const c = fakeClient()
+    c.auth.getSession.mockResolvedValue(sessionFor('u1'))
     c.auth.updateUser.mockResolvedValue({ error: null })
-    expect((await updatePassword(client(c), 'a-long-new-password')).ok).toBe(
-      true,
-    )
+    expect((await run(c)).ok).toBe(true)
     expect(c.auth.updateUser).toHaveBeenCalledWith({
       password: 'a-long-new-password',
     })
+    expect(c.auth.signInWithPassword).not.toHaveBeenCalled()
+  })
+  it.each([
+    ['there is no session', null],
+    ['the session belongs to someone else', 'u2'],
+  ])('refuses when %s', async (_name, id) => {
+    const c = fakeClient()
+    c.auth.getSession.mockResolvedValue(sessionFor(id))
+    expect(await run(c)).toMatchObject({ ok: false, code: 'recoveryRequired' })
+    expect(c.auth.updateUser).not.toHaveBeenCalled()
   })
   it('rejects a short password locally', async () => {
     const c = fakeClient()
-    expect(await updatePassword(client(c), 'short')).toMatchObject({
-      ok: false,
-      code: 'passwordShort',
-    })
+    expect(await run(c, 'short')).toMatchObject({ code: 'passwordShort' })
     expect(c.auth.updateUser).not.toHaveBeenCalled()
   })
   it('surfaces a server failure as generic', async () => {
     const c = fakeClient()
+    c.auth.getSession.mockResolvedValue(sessionFor('u1'))
     c.auth.updateUser.mockResolvedValue({ error: { message: 'same password' } })
+    expect(await run(c)).toMatchObject({ ok: false, code: 'generic' })
+  })
+})
+
+describe('changePassword (ACC-7)', () => {
+  const good = {
+    currentPassword: 'old-password-1',
+    newPassword: 'a-long-new-password',
+  }
+  const signedIn = () => {
+    const c = fakeClient()
+    c.auth.getSession.mockResolvedValue(sessionFor('u1'))
+    c.auth.signInWithPassword.mockResolvedValue({ error: null })
+    c.auth.updateUser.mockResolvedValue({ error: null })
+    return c
+  }
+
+  it('reauthenticates, then updates and sends the current password to the server', async () => {
+    const c = signedIn()
+    expect((await changePassword(client(c), good)).ok).toBe(true)
+    expect(c.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 'parent@b.co',
+      password: 'old-password-1',
+    })
+    expect(c.auth.updateUser).toHaveBeenCalledWith({
+      password: 'a-long-new-password',
+      current_password: 'old-password-1',
+    })
+    expect(c.auth.signInWithPassword.mock.invocationCallOrder[0]!).toBeLessThan(
+      c.auth.updateUser.mock.invocationCallOrder[0]!,
+    )
+  })
+  it('requires the current password', async () => {
+    const c = signedIn()
     expect(
-      await updatePassword(client(c), 'a-long-new-password'),
-    ).toMatchObject({ ok: false, code: 'generic' })
+      await changePassword(client(c), { ...good, currentPassword: '' }),
+    ).toMatchObject({ ok: false, code: 'currentPasswordRequired' })
+    expect(c.auth.signInWithPassword).not.toHaveBeenCalled()
+    expect(c.auth.updateUser).not.toHaveBeenCalled()
+  })
+  it('requires eight characters for the new one', async () => {
+    const c = signedIn()
+    expect(
+      await changePassword(client(c), { ...good, newPassword: '1234567' }),
+    ).toMatchObject({ ok: false, code: 'passwordShort' })
+    expect(c.auth.updateUser).not.toHaveBeenCalled()
+  })
+  it.each([
+    ['invalid_credentials', 'currentPasswordWrong'],
+    ['over_request_rate_limit', 'generic'],
+  ])(
+    'does not update when reauthentication fails (%s)',
+    async (error, code) => {
+      const c = signedIn()
+      c.auth.signInWithPassword.mockResolvedValue({
+        error: { code: error, message: 'x' },
+      })
+      expect(await changePassword(client(c), good)).toMatchObject({
+        ok: false,
+        code,
+      })
+      expect(c.auth.updateUser).not.toHaveBeenCalled()
+    },
+  )
+  it('does nothing without a session', async () => {
+    const c = signedIn()
+    c.auth.getSession.mockResolvedValue(sessionFor(null))
+    expect((await changePassword(client(c), good)).ok).toBe(false)
+    expect(c.auth.signInWithPassword).not.toHaveBeenCalled()
+    expect(c.auth.updateUser).not.toHaveBeenCalled()
   })
 })

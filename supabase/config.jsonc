@@ -8,8 +8,8 @@
   "project_id": "thinnai-kids",
 
   // Hosted targets. WARNING: `supabase config push` sends the whole base config in this file to the
-  // target, and several local defaults below differ from the staging settings (for example email
-  // confirmation). Run `supabase config diff` first; do not push without owner approval.
+  // target, and several local defaults below differ from the staging settings (for example TOTP MFA
+  // and the OTP length). Run `supabase config diff` first; do not push without owner approval.
   "remotes": {
     "staging": {
       // wonder-staging
@@ -277,12 +277,14 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // ACC-1: on, matching staging. Local sign-up emails appear in the local test inbox.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // "require_current_password": true,
+      // ACC-7: the app also asks for it, but only the server setting stops a direct API call.
+      "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1s",
       // Number of characters used in the email OTP.

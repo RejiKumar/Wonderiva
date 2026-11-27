@@ -14,7 +14,12 @@ Run only against a **staging** Supabase project created by the owner. Never prod
 - [ ] `STAGING_SUPABASE_URL=… STAGING_ANON_KEY=… node scripts/staging-smoke.mjs --i-confirm-staging` → all PASS.
 
 ## B. Authentication and roles
-- [ ] Sign up a grown-up on `/parent`; confirmation email arrives; sign in works; wrong password shows localized error.
+- [ ] Auth settings: email confirmation **on**; minimum password length **8**; **require current password** on; Site URL and redirect allow-list include `/parent` and `/parent/reset`.
+- [ ] Sign up a grown-up on `/parent`; confirmation email arrives; signing in before confirming is refused; after confirming it works; wrong password shows localized error.
+- [ ] Recovery: the emailed link opens the form and saves a new password **without** the old one (confirms the server exempts recovery sessions).
+- [ ] Recovery: a used link, an expired link, and Back after sign-out show no form.
+- [ ] Change password while signed in: a wrong current password is refused; a direct API update without `current_password` from an ordinary password session is rejected.
+- [ ] A direct API sign-up or update with a 7-character password is rejected.
 - [ ] `parents` row is auto-created (trigger `on_auth_user_created`).
 - [ ] Create two child profiles; a second grown-up account cannot see them (two browsers).
 - [ ] Insert a `user_roles` row (editor) for the staff user via SQL editor; `/en/admin` opens for staff, shows "no access" for a normal grown-up.

@@ -13,6 +13,9 @@ Tests: `U` = `apps/web/src/**` (Vitest), `DB` = `apps/web/tests/db`, `E2E` = `ap
 | I18N-6 translation availability | api-and-database.md | `content_translations.status`, CMS coverage | DB; E2E J9 | V |
 | I18N-7 localized URLs/hreflang/sitemap | features.md | `lib/seo.ts`, `scripts/gen-sitemap.mjs`, `_redirects`, ADR-006 (proposed) | U `seo.test.ts` | P (client-side only; sitemap from sample; placeholder domain) |
 | I18N-8 multilingual search | features.md §Search | `search_content` RPC | DB (ta/ja/ar/hi/zh); E2E J5 | V |
+| ACC-1 registration, ACC-2 session | requirements.md §ACC | `lib/auth.ts`, `AuthContext`, `SignInScreen` | U `auth.test.ts`, `configPolicy.test.ts`; E2E `recovery.spec.ts` (simulated auth) | P (hosted auth unverified) |
+| ACC-3 password recovery | requirements.md §ACC | `AuthContext` recovery state, `routes/ResetPassword.tsx` | U `auth.test.ts`, `recovery.test.tsx`; E2E `recovery.spec.ts` | P (simulated auth; hosted email and token checks unverified) |
+| ACC-7 password change | requirements.md §ACC | `routes/ChangePassword.tsx`, `lib/auth.ts` | U `auth.test.ts`; E2E `recovery.spec.ts`, `account-i18n` | P (server setting not applied to staging) |
 | CAT-1..4 content model, constraints, migrations | api-and-database.md | `migrations/20261125100000_*.sql` | DB | V |
 | CAT-3 only published public | architecture.md | RLS policies | DB RLS suite | V |
 | CAT-5 sample content flagged | features.md | `supabase/seed/catalogue.mjs` → `seed.sql` | DB | V |

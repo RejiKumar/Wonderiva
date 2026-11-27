@@ -265,7 +265,8 @@
     "signOut": "ログアウト",
     "language": "言語",
     "age45": "4-5",
-    "age67": "6-7"
+    "age67": "6-7",
+    "changePassword": "パスワードを変更"
   },
   "auth": {
     "signIn": "ログイン",
@@ -287,6 +288,7 @@
     "updatePassword": "新しいパスワードを保存",
     "passwordUpdated": "パスワードを更新しました。",
     "resetInvalid": "この再設定リンクは無効か、有効期限が切れています。新しいリンクをリクエストしてください。",
+    "currentPassword": "現在のパスワード",
     "err": {
       "invalid": "メールアドレスまたはパスワードが正しくありません。",
       "duplicate": "このメールアドレスのアカウントはすでに存在します。",
@@ -295,7 +297,10 @@
       "emailInvalid": "有効なメールアドレスを入力してください。",
       "passwordShort": "パスワードは8文字以上にしてください。",
       "passwordRequired": "パスワードは必須です。",
-      "generic": "問題が発生しました。もう一度お試しください。"
+      "generic": "問題が発生しました。もう一度お試しください。",
+      "currentPasswordRequired": "現在のパスワードを入力してください。",
+      "currentPasswordWrong": "現在のパスワードが正しくありません。",
+      "recoveryRequired": "この再設定リンクは無効か、有効期限が切れています。新しいリンクをリクエストしてください。"
     }
   },
   "account": {

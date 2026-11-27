@@ -23,6 +23,9 @@ export type AuthCode =
   | 'emailInvalid'
   | 'passwordShort'
   | 'passwordRequired'
+  | 'currentPasswordRequired'
+  | 'currentPasswordWrong'
+  | 'recoveryRequired'
   | 'generic'
 
 export interface AuthResult {
@@ -104,14 +107,58 @@ export async function requestPasswordReset(
   return { ok: true }
 }
 
-/** Sets a new password for the signed-in (or recovery-session) user. */
-export async function updatePassword(
+/**
+ * Password RECOVERY (ACC-3): sets a new password without the old one. Only for the session created by a
+ * recovery link, so the stored session must still belong to the user that link signed in.
+ */
+export async function completePasswordRecovery(
   client: SupabaseClient,
   password: string,
+  recoveryUserId: string,
 ): Promise<AuthResult> {
   const invalid = validatePassword(password)
   if (invalid) return validationFailure(invalid)
+  const { data } = await client.auth.getSession()
+  if (data.session?.user.id !== recoveryUserId)
+    return { ok: false, code: 'recoveryRequired' }
   const { error } = await client.auth.updateUser({ password })
+  if (error) return { ok: false, message: error.message, code: 'generic' }
+  return { ok: true }
+}
+
+/**
+ * Ordinary password change by a signed-in grown-up (ACC-7). The current password is checked by signing in
+ * again, and is also sent with the update so the server can enforce it (`require_current_password`).
+ */
+export async function changePassword(
+  client: SupabaseClient,
+  input: { currentPassword: string; newPassword: string },
+): Promise<AuthResult> {
+  if (!input.currentPassword)
+    return { ok: false, code: 'currentPasswordRequired' }
+  const invalid = validatePassword(input.newPassword)
+  if (invalid) return validationFailure(invalid)
+  const { data } = await client.auth.getSession()
+  const email = data.session?.user.email
+  if (!email) return { ok: false, code: 'generic' }
+  const reauth = await client.auth.signInWithPassword({
+    email,
+    password: input.currentPassword,
+  })
+  if (reauth.error)
+    return {
+      ok: false,
+      message: reauth.error.message,
+      // A rate limit or outage must not be reported as a wrong password.
+      code:
+        reauth.error.code === 'invalid_credentials'
+          ? 'currentPasswordWrong'
+          : 'generic',
+    }
+  const { error } = await client.auth.updateUser({
+    password: input.newPassword,
+    current_password: input.currentPassword,
+  })
   if (error) return { ok: false, message: error.message, code: 'generic' }
   return { ok: true }
 }

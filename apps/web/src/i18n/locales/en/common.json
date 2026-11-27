@@ -261,7 +261,8 @@
     "profilesError": "Could not load profiles. Try again in a moment.",
     "createError": "Could not add the profile. Try again.",
     "signOut": "Sign out",
-    "language": "Language"
+    "language": "Language",
+    "changePassword": "Change password"
   },
   "auth": {
     "signIn": "Sign in",
@@ -283,6 +284,7 @@
     "updatePassword": "Save new password",
     "passwordUpdated": "Your password has been updated.",
     "resetInvalid": "This reset link is invalid or has expired. Request a new one.",
+    "currentPassword": "Current password",
     "err": {
       "invalid": "Incorrect email or password.",
       "duplicate": "An account with this email already exists.",
@@ -291,7 +293,10 @@
       "emailInvalid": "Enter a valid email address.",
       "passwordShort": "Password must be at least 8 characters.",
       "passwordRequired": "Password is required.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "currentPasswordRequired": "Enter your current password.",
+      "currentPasswordWrong": "The current password is not correct.",
+      "recoveryRequired": "This reset link is invalid or has expired. Request a new one."
     }
   },
   "account": {

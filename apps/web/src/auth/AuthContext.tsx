@@ -16,7 +16,8 @@ import {
   signUp as libSignUp,
   requestPasswordReset as libRequestPasswordReset,
   updateLanguage as libUpdateLanguage,
-  updatePassword as libUpdatePassword,
+  changePassword as libChangePassword,
+  completePasswordRecovery as libCompletePasswordRecovery,
   NOT_CONFIGURED_ERROR,
   type AuthResult,
 } from '../lib/auth'
@@ -39,10 +40,19 @@ export interface AuthContextValue {
   signOut: () => Promise<void>
   deleteAccount: () => Promise<AuthResult>
   updateLanguage: (language: string) => Promise<AuthResult>
-  /** true while the user arrived through a password-recovery link */
+  /**
+   * true only while the current session is the one a password-recovery link created (ACC-3). Held in memory:
+   * it ends on sign-out, on save, on any other sign-in, on reload and on a back/forward-cache restore.
+   */
   recovery: boolean
   requestPasswordReset: (email: string) => Promise<AuthResult>
-  updatePassword: (password: string) => Promise<AuthResult>
+  /** Recovery only: new password without the old one. */
+  completePasswordRecovery: (password: string) => Promise<AuthResult>
+  /** Ordinary signed-in change: the current password is required (ACC-7). */
+  changePassword: (input: {
+    currentPassword: string
+    newPassword: string
+  }) => Promise<AuthResult>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -64,7 +74,8 @@ export function AuthProvider({
     resolved ? 'loading' : 'signedOut',
   )
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [recovery, setRecovery] = useState(false)
+  const [recoveryUserId, setRecoveryUserId] = useState<string | null>(null)
+  const recovery = recoveryUserId !== null && user?.id === recoveryUserId
 
   useEffect(() => {
     if (!resolved) return
@@ -74,18 +85,31 @@ export function AuthProvider({
       setUser(next ? toAuthUser(next) : null)
       setStatus(next ? 'signedIn' : 'signedOut')
     }
-    void resolved.auth.getSession().then(({ data }) => {
-      apply(data.session?.user ?? null)
-    })
+    const readSession = () =>
+      void resolved.auth.getSession().then(({ data }) => {
+        apply(data.session?.user ?? null)
+      })
+    readSession()
     const {
       data: { subscription },
     } = resolved.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
+      const userId = session?.user.id ?? null
+      if (event === 'PASSWORD_RECOVERY') setRecoveryUserId(userId)
+      // Any event without that same user (sign-out, another account) ends recovery for good.
+      else setRecoveryUserId((current) => (current === userId ? current : null))
       apply(session?.user ?? null)
     })
+    // A page restored by Back/Forward keeps its old memory: forget recovery and re-read the session.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      setRecoveryUserId(null)
+      readSession()
+    }
+    window.addEventListener('pageshow', onPageShow)
     return () => {
       cancelled = true
       subscription.unsubscribe()
+      window.removeEventListener('pageshow', onPageShow)
     }
   }, [resolved])
 
@@ -99,6 +123,7 @@ export function AuthProvider({
         }
       const result = await libSignIn(resolved, input)
       if (result.ok && result.userId) {
+        setRecoveryUserId(null)
         setUser({ id: result.userId, email: input.email.trim() })
         setStatus('signedIn')
       }
@@ -117,6 +142,7 @@ export function AuthProvider({
         }
       const result = await libSignUp(resolved, input)
       if (result.ok && result.userId) {
+        setRecoveryUserId(null)
         setUser({ id: result.userId, email: input.email.trim() })
         setStatus('signedIn')
       }
@@ -126,6 +152,7 @@ export function AuthProvider({
   )
 
   const signOut = useCallback(async () => {
+    setRecoveryUserId(null) // first, so it is gone even if the request fails
     if (resolved) await libSignOut(resolved)
     setUser(null)
     setStatus('signedOut')
@@ -136,6 +163,7 @@ export function AuthProvider({
       return { ok: false, message: NOT_CONFIGURED_ERROR, code: 'notConfigured' }
     const result = await libDeleteAccount(resolved)
     if (result.ok) {
+      setRecoveryUserId(null)
       setUser(null)
       setStatus('signedOut')
     }
@@ -168,7 +196,7 @@ export function AuthProvider({
     [resolved],
   )
 
-  const updatePassword = useCallback(
+  const completePasswordRecovery = useCallback(
     async (password: string): Promise<AuthResult> => {
       if (!resolved)
         return {
@@ -176,9 +204,32 @@ export function AuthProvider({
           message: NOT_CONFIGURED_ERROR,
           code: 'notConfigured',
         }
-      const result = await libUpdatePassword(resolved, password)
-      if (result.ok) setRecovery(false)
+      if (!recovery || !recoveryUserId)
+        return { ok: false, code: 'recoveryRequired' }
+      const result = await libCompletePasswordRecovery(
+        resolved,
+        password,
+        recoveryUserId,
+      )
+      if (result.ok || result.code === 'recoveryRequired')
+        setRecoveryUserId(null)
       return result
+    },
+    [resolved, recovery, recoveryUserId],
+  )
+
+  const changePassword = useCallback(
+    async (input: {
+      currentPassword: string
+      newPassword: string
+    }): Promise<AuthResult> => {
+      if (!resolved)
+        return {
+          ok: false,
+          message: NOT_CONFIGURED_ERROR,
+          code: 'notConfigured',
+        }
+      return libChangePassword(resolved, input)
     },
     [resolved],
   )
@@ -196,7 +247,8 @@ export function AuthProvider({
       updateLanguage,
       recovery,
       requestPasswordReset,
-      updatePassword,
+      completePasswordRecovery,
+      changePassword,
     }),
     [
       status,
@@ -209,7 +261,8 @@ export function AuthProvider({
       updateLanguage,
       recovery,
       requestPasswordReset,
-      updatePassword,
+      completePasswordRecovery,
+      changePassword,
     ],
   )
 

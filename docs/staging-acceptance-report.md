@@ -1,6 +1,6 @@
 # WONDER — consolidated local verification and staging readiness report
 
-Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E).
+Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §G**; §A–§F describe the state at `54c9d19`.
 
 ## A. Local verification results (actual exit codes)
 Runner: `node scripts/verify-local.mjs` (records real child exit codes and logs in `verification-logs/`, git-ignored). Run on 2026-11-27, overall exit **0**.
@@ -42,8 +42,9 @@ Screenshots from the running application are git-ignored under `apps/web/screens
 - **Dry run (2026-11-27) lists 5 pending migrations:** `20261007120000_parent_child`, `20261125100000_wonderiva_catalogue`, `20261125110000_media_storage`, `20261125120000_hardening`, `20261126100000_age_bands`. Seeds: none. Roles: none.
 - **SQL impact:** creates 12 tables, 8 indexes, 7 functions, 3 triggers (incl. the `auth.users` insert trigger), ~23 RLS policies, `pg_trgm`, the public `media` bucket + 4 storage policies. Mutating statements act only on objects the same run creates: `hardening` (delete orphan `user_roles`; remove SVG from the bucket's allow-list; replace one CHECK; add FK to `auth.users`), `age_bands` (replace `children_age_range_check`, drop and recreate `search_content` with two extra optional parameters; grants re-applied).
 - **Existing-data impact:** none expected (empty project as of 2026-11-26).
+- **Blocker found 2026-11-27:** default table grants were revoked on staging; applied as they are, the migrations would leave signed-in parents without access to `parents` and `children` (local simulation, `docs/supabase-login-role-report.md`).
 - **Rollback/recovery:** fresh project → drop the created objects or recreate the project. Before any later migration on a populated project: enable backups/PITR and run `pg_dump`. Never edit an applied migration.
-- **Auth settings (read 2026-11-27, unchanged):** Site URL `http://localhost:3000`; redirect allow-list empty; email confirmation on; OTP length 8; resend interval 60 s; minimum password length 6. The app needs `/parent` and `/parent/reset` allow-listed for each origin used. The default mailer rate limit will throttle tests (not read from the project).
+- **Auth settings (read 2026-11-27, unchanged):** Site URL `http://localhost:3000`; redirect allow-list empty; email confirmation on; OTP length 8; resend interval 60 s; minimum password length 6. The app needs `/parent` and `/parent/reset` allow-listed for each origin used. The default mailer rate limit will throttle tests (not read from the project). Current password for changes: **not required** (read later the same day).
 - **Storage:** bucket `media` public-read, staff-write, SVG excluded, 50 MB, MIME allow-list; real upload/download/deny tests pending.
 - **RLS:** verified on local Postgres only (52 tests); hosted verification pending (`scripts/staging-smoke.mjs`, `docs/staging-checklist.md`).
 - **Account deletion:** cascade verified locally; `delete-account` edge function has no recorded deployment or run.
@@ -53,9 +54,10 @@ Screenshots from the running application are git-ignored under `apps/web/screens
 - SPA-only SEO (ADR-006 pending). No screen-reader, real-device or real-Safari testing. Accessibility verified by axe + keyboard tests only.
 - Hosted auth, email, storage and RLS are unverified. **No compliance claim is made.**
 - **Password length:** the app and `config.jsonc` require 8; staging is set to **6** (`config diff`, 2026-11-27), so a direct API call could set a shorter password until operation 3 is done.
-- **Password change without re-authentication:** `/parent/reset` accepts a new password in any signed-in session, as ACC-3 specifies. On a shared device, anyone who types that address while a grown-up is signed in can change the password. Owner decision whether to require a recovery session or the current password.
-- **Recovery state survives sign-out:** `AuthContext` clears `recovery` only after a successful password update. If someone opens a recovery link, signs out without saving and returns to `/parent/reset` without reloading (for example with Back), the form would still show. Saving fails because there is no session (§F), so no password can change. Found by code reading; not fixed.
-- **`supabase config push` hazard:** it would apply local defaults to staging, including turning email confirmation and TOTP MFA off (§E).
+- **Password change:** fixed in the follow-up (§G). Server enforcement needs `require_current_password` on staging. Sessions from other emailed links may be exempt on the server.
+- **Recovery link token in browser history:** left there by the auth library; the simulated server rejects it after sign-out, hosted behaviour unverified. A sign-out that fails to reach the server would leave the token usable until it expires.
+- **Reload on the reset page** now needs a new link (D-016).
+- **`supabase config push` hazard:** it would apply every local default that differs from staging, for example turning TOTP MFA off (email confirmation is now declared on; §E, §G).
 - **Stale local install:** `node_modules/web` is a Windows junction created 2026-11-25 11:29 that stores the absolute path `…/web/thinnai-kids/apps/web`. That folder no longer exists, most likely because the project folder was renamed to `Wonder` afterwards. It is the only link at the top level of `node_modules`; nothing imports through it and no `.bin` shim refers to it. npm currently detects no workspace and reports packages as extraneous. `node_modules` is not committed. Not repaired; `npm install` should recreate the link.
 - `scripts/staging-preflight.mjs` uses the deprecated `--linked` flag and describes itself as read-only (see §E).
 
@@ -120,3 +122,29 @@ Consequence: the label cannot tell staging from a live system. Check the project
 | Migration history | the 4 existing migrations are byte-identical to `fca10f8`; one new migration, sorting after them; remote history untouched |
 | Password change needs a session or token | real `@supabase/supabase-js` 2.117.2 against a stubbed server: no token, forged token, expired token and error link give no session and **no password request is sent**; a valid recovery token allows the update; after sign-out the update is refused. App tests cover the invalid-link screen. Server-side token validation on hosted Supabase is **not verified** |
 | Password length | app (`PASSWORD_MIN_LENGTH = 8`), all 9 locale messages, requirements and `config.jsonc` say 8; hosted staging says 6 |
+
+## G. Follow-up: password security (2026-11-27, after `54c9d19`)
+Approved scope: local engineering only. No push, migration, Auth change, function deployment or other remote change; the hosted calls were read-only (`logs`, `config diff`).
+
+**Changes**
+- Reset form only in the recovery session; recovery state tied to the user and cleared on sign-out, save, other sign-in, reload and back/forward-cache restore (ACC-3).
+- New "Change password" panel in the grown-up area requiring the current password (ACC-7); nine languages (machine quality).
+- `config.jsonc`: email confirmation on, `require_current_password` on (minimum length 8 already declared).
+
+**Regression tests, run against the old code first:** 8 of 13 recovery unit/component tests, 4 of 9 targeted browser tests and 2 of 5 configuration tests failed; they pass after the change. The browser Back case reproduced in the same-document path.
+
+**Complete local suite** (`node scripts/verify-local.mjs`; afterwards no application, test or migration file changed; one comment in `config.jsonc` was reworded and `npm run check` re-run)
+| Step | Exit | Result |
+|---|---|---|
+| `npm run check` | 0 | 0 lint errors / 5 existing warnings · **208** unit/component tests in 23 files · **52** DB tests |
+| Build | 0 | built |
+| Bundle size | 0 | **242,826 B / 256,000 B** |
+| Chromium | 0 | **176 passed** |
+| Firefox | 0 | **20 passed** |
+| WebKit, first run | **1** | 17 passed, **1 failed** (J9 admin), 2 skipped |
+| WebKit, J9 alone ×6 | 0 | 6 passed |
+| WebKit, step re-run | 0 | **18 passed, 2 skipped** |
+
+**The J9 failure:** at "Create draft" the slug field was empty, so the form showed its validation message. The admin page and its test are unchanged since `54c9d19`. Treated as intermittent; **root cause not established**, and it could recur locally or in CI. Trace and logs: `verification-logs/follow-up/`.
+
+**Limits:** auth is simulated in tests. Hosted behaviour of recovery, the current-password rule and token revocation is unverified (`docs/staging-checklist.md` §B).

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — password security (2026-11-27)
+- Fixed: the reset form could return with browser Back after signing out, and was offered to any signed-in session.
+- Added: change password in the grown-up area, requiring the current password.
+- Intended Auth settings declared: 8-character minimum, email confirmation on, current password required (not yet applied to any hosted project).
+
 ## Unreleased — WONDER (2026-11-26): rebrand from WONDERIVA (product-facing), age bands, account recovery
 - Product renamed WONDER (working name, clearance pending); technical identifiers unchanged. Age bands 0–3/4–6/7–9/10–12 (migration `20261126100000`). Password recovery (`/parent/reset`), localized auth messages.
 

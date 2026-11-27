@@ -11,6 +11,11 @@
 | SEC-6 | No analytics, no cookies beyond Supabase auth storage for grown-up accounts | code review |
 | SEC-7 | Parent gate: random localized arithmetic before settings/links | e2e J8 |
 
+## Grown-up passwords (ACC-3, ACC-7)
+- Recovery (`/parent/reset`) works only in the session created by the emailed link; ordinary changes require the current password. At least 8 characters.
+- The app's checks run in the browser and can be bypassed by calling the API. The enforcing controls are the Supabase settings (minimum length, current password required, email confirmation), declared in `supabase/config.jsonc`; **hosted staging does not yet match** (`specs/07-governance/approval-register.md`).
+- Residual risks: the auth library leaves the link token in browser history (it is rejected once the session is signed out on the server; unverified on hosted Supabase); sessions from other emailed links (confirmation, magic link) may also be exempt from the current-password rule on the server.
+
 ## Data inventory
 Children: nothing server-side. Device only: content-language and max-age preferences, reading progress, completed games, playlist (`localStorage`, key prefix `wonderiva.`).
 Grown-up accounts (legacy, optional): email, password hash (Supabase), UI language, child nickname + age band. See `docs/decisions.md`.

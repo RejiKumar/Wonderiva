@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import ParentPanel from '../components/ParentPanel'
 import TextField from '../components/TextField'
+import ChangePassword from './ChangePassword'
 import { LANGUAGES } from '../i18n/languages'
 import { loadLanguage } from '../i18n'
 import { createChild, deleteChild, listChildren } from '../lib/children'
@@ -257,6 +258,10 @@ export default function ParentArea() {
               {languageError}
             </p>
           ) : null}
+        </ParentPanel>
+
+        <ParentPanel title={t('parentArea.changePassword')}>
+          <ChangePassword />
         </ParentPanel>
 
         <ParentPanel title={t('account.title')}>

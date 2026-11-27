@@ -265,7 +265,8 @@
     "signOut": "Cerrar sesión",
     "language": "Idioma",
     "age45": "4-5",
-    "age67": "6-7"
+    "age67": "6-7",
+    "changePassword": "Cambiar contraseña"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -287,6 +288,7 @@
     "updatePassword": "Guardar nueva contraseña",
     "passwordUpdated": "Tu contraseña se ha actualizado.",
     "resetInvalid": "Este enlace no es válido o ha caducado. Solicita uno nuevo.",
+    "currentPassword": "Contraseña actual",
     "err": {
       "invalid": "Correo o contraseña incorrectos.",
       "duplicate": "Ya existe una cuenta con este correo.",
@@ -295,7 +297,10 @@
       "emailInvalid": "Introduce un correo electrónico válido.",
       "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
       "passwordRequired": "La contraseña es obligatoria.",
-      "generic": "Algo salió mal. Inténtalo de nuevo."
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "currentPasswordRequired": "Introduce tu contraseña actual.",
+      "currentPasswordWrong": "La contraseña actual no es correcta.",
+      "recoveryRequired": "Este enlace no es válido o ha caducado. Solicita uno nuevo."
     }
   },
   "account": {
