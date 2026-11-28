@@ -269,6 +269,7 @@
     "age45": "4-5",
     "age67": "6-7",
     "changePassword": "Changer le mot de passe",
+    "languageSaving": "Enregistrement de votre langue…",
     "languageSaved": "Langue enregistrée.",
     "languageNotSaved": "Impossible d'enregistrer votre langue. Veuillez réessayer.",
     "languageNotLoaded": "Impossible de charger votre langue enregistrée."

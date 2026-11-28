@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, type Route } from '@playwright/test'
 
 /** Shared by the language specs (I18N-9, ACC-10). */
@@ -10,6 +11,7 @@ export type Strings = {
     title: string
     languageSaved: string
     languageNotSaved: string
+    languageSaving: string
   }
 }
 
@@ -35,6 +37,7 @@ export async function controlBundle(page: Page, code: string, mode: Mode) {
   const state = { mode }
   const requests: string[] = []
   const held: Array<() => Promise<void>> = []
+  const refusals: Array<() => Promise<void>> = []
 
   await page.route('**/assets/common-*', async (route: Route) => {
     const response = await route.fetch()
@@ -50,6 +53,7 @@ export async function controlBundle(page: Page, code: string, mode: Mode) {
       return route.fulfill({ status: 404, body: 'gone' })
     if (state.mode === 'pass') return route.fulfill({ response, body })
     held.push(() => route.fulfill({ response, body }))
+    refusals.push(() => route.abort())
   })
 
   return {
@@ -58,6 +62,13 @@ export async function controlBundle(page: Page, code: string, mode: Mode) {
       state.mode = next
     },
     requested: () => expect.poll(() => requests.length).toBeGreaterThan(0),
+    /** Lets the held download fail. */
+    async drop() {
+      await expect.poll(() => refusals.length).toBeGreaterThan(0)
+      state.mode = 'abort'
+      held.length = 0
+      for (const refuse of refusals.splice(0)) await refuse()
+    },
     /** Lets the held download finish and waits until the app has had it. */
     async release() {
       await expect.poll(() => held.length).toBeGreaterThan(0)
@@ -109,6 +120,18 @@ export async function expectActionsReachable(page: Page) {
   }
 }
 
+/**
+ * Waits two frames, so that anything the page has already queued has run: a notice that is about to be
+ * removed is gone before it is asserted.
+ */
+export const settled = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  )
+
 export const noSidewaysScroll = (page: Page) =>
   page.evaluate(
     () =>
@@ -124,23 +147,35 @@ export async function accountRow(
   const writes: string[] = []
   let reads = 0
   let failReads = false
+  let heldReads: Array<() => Promise<void>> | null = null
+  let heldWrites: Array<(confirmed: boolean) => Promise<void>> | null = null
   await page.route('**/rest/v1/parents**', (route) => {
+    const reply = (rows: unknown[]) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(rows),
+      })
     if (route.request().method() === 'PATCH') {
       const { language } = route.request().postDataJSON() as {
         language: string
       }
       writes.push(language)
-      row.language = language
-      row.language_selected_at = new Date().toISOString()
-    } else {
-      reads++
-      if (failReads) return route.fulfill({ status: 500, body: '{}' })
+      const confirm = () => {
+        row.language = language
+        row.language_selected_at = new Date().toISOString()
+        return reply([{ id: 'parent-1', ...row }])
+      }
+      // a refused update answers with no row, and changes nothing
+      if (heldWrites)
+        return void heldWrites.push((ok) => (ok ? confirm() : reply([])))
+      return confirm()
     }
-    return route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([{ id: 'parent-1', ...row }]),
-    })
+    reads++
+    if (failReads) return route.fulfill({ status: 500, body: '{}' })
+    const asAsked = [{ id: 'parent-1', ...row }]
+    if (heldReads) return void heldReads.push(() => reply(asAsked))
+    return reply(asAsked)
   })
   return {
     row,
@@ -149,5 +184,33 @@ export async function accountRow(
     failReads(value: boolean) {
       failReads = value
     },
+    /** From now on the test answers each save: confirmed or refused. */
+    holdWrites() {
+      const waiting: Array<(confirmed: boolean) => Promise<void>> = []
+      heldWrites = waiting
+      return async (confirmed: boolean) => {
+        await expect.poll(() => waiting.length).toBeGreaterThan(0)
+        await waiting.shift()!(confirmed)
+      }
+    },
+    /** From now on the test decides when a read is answered. */
+    holdReads() {
+      const waiting: Array<() => Promise<void>> = []
+      heldReads = waiting
+      return async () => {
+        await expect.poll(() => waiting.length).toBeGreaterThan(0)
+        await waiting.shift()!()
+      }
+    },
   }
+}
+
+/** axe-core WCAG 2.2 A/AA violations of the page as it is now. */
+export async function violations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  return results.violations.map(
+    (v) => v.id + ': ' + v.nodes.map((n) => n.target.join(' ')).join(' | '),
+  )
 }

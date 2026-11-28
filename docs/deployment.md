@@ -20,15 +20,15 @@
 
 ## Release steps
 1. `npm run check && npm run test:e2e` green; `npm run weight -w apps/web` within budget.
-2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted. There are **9** migrations, applied in file-name order in one run: 6 grants API access (the app does not work without it on a project without default grants), 7 completes existing accounts, 8 narrows the grants and adds the translation edit-time trigger, 9 records the chosen interface language (apply it before or with the app release: the app reads the new column).
+2. Staging Supabase: apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`). Do **not** apply `supabase/seed.sql` to production (sample content, flagged `is_sample`); use it on staging only if wanted. There are **9** migrations, applied in file-name order in one run: 6 grants API access (the app does not work without it on a project without default grants), 7 completes existing accounts, 8 narrows the grants and adds the translation edit-time trigger, 9 records the chosen interface language and **must be applied and checked before any app version that reads the new column is released** (see "Language choice migration").
 3. Create the first staff user and insert the `admin` role (see `docs/api-and-database.md`).
-4. Build: `VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=… npm run build`. Deploy `apps/web/dist`.
+4. Only after step 2 and its checks have passed: build `VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=… npm run build`. Deploy `apps/web/dist`.
 5. Smoke: `/health.json` returns `{"status":"ok"}`; `/en` shows catalogue rows; `/en/admin` requires sign-in; headers present (`curl -I`).
 6. Submit `/sitemap.xml` to search engines after the domain is live.
 
 ## Rollback
 - Front end: redeploy the previous build artifact (keep the last 3 `dist` bundles). The service worker updates with `registerType: 'prompt'`.
-- Database: migrations are additive. To roll back, restore from backup (below) or write a reversing migration; never edit an applied migration.
+- Database: migrations are additive. To roll back, restore from backup (below) or write a reversing migration; never edit an applied migration. Roll the app back **before** removing anything it reads.
 
 ### Grants migration `20261127100000_explicit_grants.sql`
 It changes privileges only: no table, row, policy or RLS setting.
@@ -89,7 +89,18 @@ select tgname from pg_trigger where tgrelid = 'public.content_translations'::reg
 ### Language choice migration `20261127130000_language_choice.sql`
 Adds one nullable column, one function and one trigger. No existing value, grant or policy changes.
 
-**Sequence:** apply it **before or with** the app release that reads `language_selected_at`. An app released first reports that the saved language cannot be loaded; it writes nothing. The earlier app keeps working with the new column.
+**Release order: the migration strictly first, then the app.** Not in one simultaneous step:
+1. Apply the migration.
+2. Run the checks below. All three must give the expected result.
+3. Only then release an app version that reads `language_selected_at`, and confirm that a signed-in grown-up sees no "saved language could not be loaded" message (the hosted API must have picked up the new column; not verified on hosted Supabase).
+
+The earlier app keeps working with the new column, and choices it saves are recorded.
+
+**If the app is released first** (checked against the database in `apps/web/tests/db/releaseOrder.test.ts`):
+- every signed-in grown-up's read of the saved language **fails**: the account area shows the message with Retry, and `/` and the account screens use the fallback;
+- **saves can still succeed** (the app writes `language` and reads back `id, language`), and the screen says "saved", but nothing records the selection;
+- after the migration is applied, another language than English saved in that window is still applied, but **English chosen in that window cannot be told from the default and is not applied** until the grown-up chooses it again. The migration cannot recover it.
+- Remedy: apply the migration at once; do not edit `parents` rows to invent markers (D5).
 
 **Check after applying** (read-only, SQL editor): the first returns `0` immediately after applying to a project with no choices made since, the second `false`, the third the trigger's name.
 ```sql
@@ -98,13 +109,25 @@ select has_column_privilege('authenticated', 'public.parents', 'language_selecte
 select tgname from pg_trigger where tgrelid = 'public.parents'::regclass and tgname = 'parents_language_selected';
 ```
 
-**Recovery / rollback** (a **new** migration, after releasing an app that does not read the column; tested locally)
+**Maintenance rule.** The trigger records a choice for **any** update that names `language`, including one the owner runs in the SQL editor (`releaseOrder.test.ts`). A bulk or corrective update would mark rows as chosen. If one is ever needed, disable the trigger inside the same transaction and enable it again:
+```sql
+begin;
+alter table public.parents disable trigger parents_language_selected;
+-- the correction
+alter table public.parents enable trigger parents_language_selected;
+commit;
+```
+
+**Recovery / rollback: the app strictly first, then the database** (the reverse of release).
+1. Release an app version that does not read the column. An installed copy of the newer app can keep running from its cache until all its windows are closed (the service worker waits; not verified on a real redeployment). While it does, step 3 makes its reads fail as above.
+2. Confirm the older app is the one being served.
+3. Only if the column itself must go, apply a **new** migration (these statements are tested locally):
 ```sql
 drop trigger parents_language_selected on public.parents;
 drop function public.parents_language_selected();
 alter table public.parents drop column language_selected_at;
 ```
-Language values are kept. Recorded choices are lost: a chosen English can then no longer be told from the default. If it stops part-way, fix the cause and run the file again; running it twice is safe.
+Usually keep the column: the earlier app ignores it. Dropping it keeps every language value and **loses every recorded choice**: a chosen English can no longer be told from the default, and applying migration 9 again starts with empty markers. If either direction stops part-way, fix the cause and run the file again; running it twice is safe.
 
 ## Backups
 Enable Supabase daily backups / point-in-time recovery on the production project. Before each migration run `pg_dump` of `public` (owner action). Media bucket: enable bucket versioning or periodic export.

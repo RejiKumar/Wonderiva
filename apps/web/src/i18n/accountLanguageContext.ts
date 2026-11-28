@@ -19,6 +19,8 @@ export interface AccountLanguage {
   start: string
   /** True once it is known who is signed in and what that account holds, or that it cannot be known. */
   settled: boolean
+  /** The chosen language the account has not answered about yet: it is not saved. */
+  saving: string | null
   /** The outcome of the latest save. */
   saveStatus: SaveStatus | null
   clearSaveStatus: () => void
@@ -26,8 +28,11 @@ export interface AccountLanguage {
   choose: (language: string) => Promise<void>
   /** "Try again" on the grown-up screens: a failed choice is chosen again, so it is also saved. */
   retryLanguage: (language: string) => void
-  /** True while a choice is downloading: nothing else may ask for a language. */
-  isChoosing: () => boolean
+  /**
+   * Puts the grown-up screens on `target`. A newer choice that is downloading or has failed keeps its place and
+   * its notice (A-4, A-8).
+   */
+  follow: (target: string) => void
   /** The grown-up screens have been left. */
   leave: () => void
 }

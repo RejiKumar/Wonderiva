@@ -1,6 +1,13 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { signIn } from './helpers'
-import { accountRow, noSidewaysScroll, strings } from './language'
+import { jwt, signIn } from './helpers'
+import {
+  accountRow,
+  controlBundle,
+  noSidewaysScroll,
+  strings,
+  violations,
+} from './language'
 
 // ACC-10 in real browsers, against a simulated account. A second browser context stands for a second device.
 // The service worker is blocked: in Playwright's WebKit a controlled page's account requests skip the
@@ -157,4 +164,206 @@ test('B-11 sign-out removes the device copy and keeps the screen', async ({
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta')
   await page.goto('/')
   await expect(page).toHaveURL(/\/en$/)
+})
+
+test('B-6 a signed-out visitor is asked about no account and gets the browser language', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    locale: 'ta-IN',
+    serviceWorkers: 'block',
+  })
+  const page = await context.newPage()
+  const account = await accountRow(page, chosen('fr'))
+  const asked: string[] = []
+  page.on('request', (r) => {
+    if (/\/(auth|rest)\/v1\//.test(r.url())) asked.push(r.url())
+  })
+  // a copy left behind must be ignored and removed
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1')
+      localStorage.setItem('wonderiva.uiLang', '"fr"')
+    }
+  })
+
+  await page.goto('/parent')
+  await expect(page.getByTestId('sign-in')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta')
+  expect(await copy(page)).toBeNull()
+
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/ta$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta')
+  await expect(page.getByTestId('ui-language')).toHaveValue('ta')
+
+  await page.goto('/parent/reset')
+  await expect(page.getByTestId('reset-invalid')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta')
+
+  expect(asked).toEqual([])
+  expect(account.reads()).toBe(0)
+  expect(account.writes).toEqual([])
+  await context.close()
+})
+
+test('B-7 the screen is usable while the account is read, and a choice made then wins', async ({
+  page,
+}) => {
+  const account = await accountRow(page, chosen('ta'))
+  const answerRead = account.holdReads()
+  await signIn(page)
+  const select = page.getByTestId('language-select')
+  await expect.poll(() => account.reads()).toBe(1)
+  await expectArea(page, 'en')
+  await expect(select).toBeEnabled()
+  await expect(page.getByTestId('profile-item')).toBeVisible()
+
+  await select.selectOption('fr')
+  await expect(page.getByTestId('language-saved')).toHaveText(
+    strings('fr').parentArea.languageSaved,
+  )
+  // the late answer still says Tamil
+  const answered = page.waitForResponse('**/rest/v1/parents**')
+  await answerRead()
+  await (await answered).finished()
+  await expectArea(page, 'fr')
+  await page.locator('header a[href="/"]').click()
+  await expect(page).toHaveURL(/\/fr$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  expect(await copy(page)).toBe('"fr"')
+  expect(account.writes).toEqual(['fr'])
+  expect(account.row.language).toBe('fr')
+})
+
+test('B-7 a late answer does not move the screen after a choice that failed', async ({
+  page,
+}) => {
+  const account = await accountRow(page, chosen('ta'))
+  const answerRead = account.holdReads()
+  await signIn(page)
+  await expect.poll(() => account.reads()).toBe(1)
+  await controlBundle(page, 'ml', 'abort')
+  await page.getByTestId('language-select').selectOption('ml')
+  const notice = page.getByTestId('language-load-error')
+  await expect(notice).toBeVisible()
+  await answerRead()
+  // the answer has been taken in: the device copy now holds it
+  await expect.poll(() => copy(page)).toBe('"ta"')
+  await expectArea(page, 'en')
+  await expect(page).toHaveURL(/\/parent$/)
+  await expect(notice).toBeVisible()
+  expect(account.writes).toEqual([])
+})
+
+/** A recovery link for the simulated grown-up, as recovery.spec builds it. */
+async function recoveryLink(page: Page) {
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  const token = jwt({ sub: 'parent-1', exp })
+  const passwords: string[] = []
+  await page.route('**/auth/v1/**', (route) => {
+    if (!route.request().url().includes('/user'))
+      return route.fulfill({ status: 204, body: '' })
+    if (route.request().method() === 'PUT')
+      passwords.push(
+        (route.request().postDataJSON() as { password: string }).password,
+      )
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 'parent-1',
+        email: 'parent@example.com',
+        aud: 'authenticated',
+        role: 'authenticated',
+        app_metadata: {},
+        user_metadata: {},
+        created_at: '2026-11-26T00:00:00.000Z',
+      }),
+    })
+  })
+  const url =
+    '/parent/reset#access_token=' +
+    token +
+    '&expires_at=' +
+    exp +
+    '&expires_in=3600&refresh_token=r&token_type=bearer&type=recovery'
+  return { url, passwords }
+}
+
+for (const code of ['ta', 'ar'])
+  test(
+    'B-16 the recovery page uses the saved language and recovery works as before, in ' +
+      code,
+    async ({ page }) => {
+      const text = JSON.parse(
+        readFileSync('src/i18n/locales/' + code + '/common.json', 'utf8'),
+      ) as { auth: Record<string, string> }
+      const account = await accountRow(page, chosen(code))
+      const link = await recoveryLink(page)
+      await page.goto(link.url)
+      await expect(page.getByTestId('new-password-input')).toBeVisible()
+      await expect(page.locator('html')).toHaveAttribute('lang', code)
+      await expect(page.locator('html')).toHaveAttribute(
+        'dir',
+        code === 'ar' ? 'rtl' : 'ltr',
+      )
+      await expect(
+        page.getByTestId('reset-password').getByRole('heading', { level: 1 }),
+      ).toHaveText(text.auth.resetTitle!)
+      await expect(page).toHaveURL(/\/parent\/reset/)
+
+      await page.getByTestId('new-password-input').fill('brand-new-password-1')
+      await page.getByTestId('reset-submit').click()
+      await expect(page.getByTestId('reset-done')).toHaveText(
+        text.auth.passwordUpdated!,
+      )
+      expect(link.passwords).toEqual(['brand-new-password-1'])
+
+      // ACC-3: the same signed-in grown-up, outside the recovery session, gets no form
+      await page.reload()
+      await expect(page.getByTestId('reset-invalid')).toHaveText(
+        text.auth.resetInvalid!,
+      )
+      await expect(page.getByTestId('new-password-input')).toHaveCount(0)
+      await expect(page.locator('html')).toHaveAttribute('lang', code)
+      expect(account.writes).toEqual([])
+    },
+  )
+
+test('L-3 moving the start page to the saved language leaves focus where it is', async ({
+  page,
+}) => {
+  const account = await accountRow(page, chosen('ta'))
+  await signIn(page)
+  await expectArea(page, 'ta')
+  await page.evaluate(() => localStorage.removeItem('wonderiva.uiLang'))
+  const answerRead = account.holdReads()
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/en$/)
+  const link = page.locator('.wv-nav a').nth(1)
+  await link.focus()
+  await answerRead()
+  await expect(page).toHaveURL(/\/ta$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta')
+  await expect(link).toBeFocused()
+  // a navigation the reader asks for still takes focus to the content
+  await page.keyboard.press('Enter')
+  await expect(page).not.toHaveURL(/\/ta$/)
+  await expect(page.locator('main#main')).toBeFocused()
+})
+
+test('B-8, L-2 a failed read passes an accessibility scan, and Retry keeps focus in reach', async ({
+  page,
+}) => {
+  const account = await accountRow(page, chosen('ta'))
+  account.failReads(true)
+  await signIn(page)
+  const retry = page.getByTestId('language-read-retry')
+  await expect(retry).toBeVisible()
+  expect(await violations(page)).toEqual([])
+  await retry.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('language-select')).toBeFocused()
+  await expect(retry).toBeVisible()
 })

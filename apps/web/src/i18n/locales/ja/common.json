@@ -269,6 +269,7 @@
     "age45": "4-5",
     "age67": "6-7",
     "changePassword": "パスワードを変更",
+    "languageSaving": "言語を保存しています…",
     "languageSaved": "言語を保存しました。",
     "languageNotSaved": "言語を保存できませんでした。もう一度お試しください。",
     "languageNotLoaded": "保存した言語を読み込めませんでした。"

@@ -35,6 +35,9 @@ export function createLanguageController(host: LanguageHost, initial: string) {
   }
   let latest = 0
   let current: { code: string; request: LanguageRequest } | null = null
+  /** Counts what requests have put on screen, so an older fallback cannot cover it. */
+  let appearances = 0
+  let fallbacks = 0
   const downloads = new Map<string, Promise<void>>()
   const listeners = new Set<() => void>()
 
@@ -68,6 +71,7 @@ export function createLanguageController(host: LanguageHost, initial: string) {
     const isLatest = () => ticket === latest
     const show = (): LanguageOutcome => {
       host.show(code)
+      appearances++
       set({ requested: code, shown: code, status: 'idle' })
       return 'applied'
     }
@@ -90,8 +94,46 @@ export function createLanguageController(host: LanguageHost, initial: string) {
     return next
   }
 
+  /**
+   * Puts a fallback back on screen (A-8). It is not a new request: a newer download keeps going and its
+   * failure stays reported. It gives way to any later fallback and to anything a request has shown since.
+   */
+  function restore(code: string): Promise<LanguageOutcome> {
+    const asked = latest
+    const turn = ++fallbacks
+    const seen = appearances
+    const stale = () =>
+      asked !== latest || turn !== fallbacks || seen !== appearances
+    /** Nothing newer is waiting to be shown or reported. */
+    const settled = () =>
+      state.status === 'idle' ||
+      (state.status === 'failed' && state.requested === code)
+
+    const apply = (): LanguageOutcome => {
+      if (stale()) return 'superseded'
+      if (state.shown !== code) host.show(code)
+      if (!settled()) set({ ...state, shown: code })
+      else {
+        current = null
+        set({ requested: code, shown: code, status: 'idle' })
+      }
+      return 'applied'
+    }
+
+    if (host.isLoaded(code)) return Promise.resolve(apply())
+    return download(code).then(apply, () => {
+      if (stale()) return 'superseded'
+      if (settled()) {
+        current = null
+        set({ requested: code, shown: state.shown, status: 'failed' })
+      }
+      return 'failed'
+    })
+  }
+
   return {
     request,
+    restore,
     getState: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener)

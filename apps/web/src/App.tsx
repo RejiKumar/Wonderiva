@@ -9,7 +9,6 @@ import {
 } from 'react-router-dom'
 import { applyUiConfigCssVars } from './config/ui.config'
 import { DEFAULT_LANGUAGE, detectLanguage, isSupported } from './i18n/languages'
-import { requestLanguage } from './i18n'
 import { AccountLanguageProvider } from './i18n/accountLanguage'
 import { useAccountLanguage } from './i18n/accountLanguageContext'
 import { FROM_START } from './i18n/useStartPageLanguage'
@@ -49,12 +48,9 @@ function UiGuard() {
 
 /** The grown-up account lives outside /:ui, so it asks for its language itself (I18N-9, ACC-10). */
 function GrownUpLanguage({ children }: { children: React.ReactNode }) {
-  const { target, restore, isChoosing, leave, retryLanguage } =
-    useAccountLanguage()
+  const { target, restore, follow, leave, retryLanguage } = useAccountLanguage()
   useLayoutEffect(() => leave, [leave])
-  useLayoutEffect(() => {
-    if (!isChoosing()) requestLanguage(target)
-  }, [target, restore, isChoosing])
+  useLayoutEffect(() => follow(target), [target, restore, follow])
   return (
     <>
       {children}

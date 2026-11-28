@@ -11,5 +11,10 @@
 9. **Legacy Mannvaasam files** (village scene, ChildHome, scene art, their tests) remain on disk, unrouted, pending the owner's approval to delete (decision D-007).
 10. **Not verified:** real-device screen readers (only axe-core), non-Chromium browsers, slow-network throttling, load/performance beyond the first-load budget.
 9. **Hardening migration untested on hosted Supabase.** Verified on local Postgres (11 tests, including the upgrade path with orphaned roles and a storage-schema stub). Run the staging checklist before relying on it.
-11. **Saved interface language** (ACC-10) is verified only against a simulated account. A grown-up who chose English before choices were recorded sees the browser language until choosing English again (R-22). The three newest interface strings await native review.
+11. **Saved interface language** (ACC-10) is verified only against a simulated account. A grown-up who chose English before choices were recorded sees the browser language until choosing English again (R-22). The four newest interface strings await native review.
 12. **A language that cannot be downloaded** leaves the page in the previous language with a notice, while the address (and any content fallback that follows it) names the chosen one (decision D1).
+13. **Shared device, second account without sign-out** (R-24): the earlier account's language can show until the new account's saved language is read.
+14. **No timeouts** (R-25): a download that never ends shows no failure notice; a save that never ends keeps "Saving…" and holds back later saves until reload.
+15. **Offline retry** (R-26): after a failed language import, retrying without a network needs a reload.
+16. **The language already shown** (R-27) cannot be saved by selecting it again; choose another and return.
+17. **A choice that fails before the saved language appears** leaves the account screen in the earlier language, with the notice, until the area is left.

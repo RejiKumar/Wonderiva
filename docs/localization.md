@@ -15,13 +15,14 @@ Switching the interface language **never** changes the content-language preferen
 - Ask for a language with `requestLanguage(code)`; never call `i18n.changeLanguage` from a screen. The request reports `applied`, `superseded` or `failed` and never throws.
 - A language selector shows `selectorValue(useLanguageState())`.
 - `<LanguageNotice>` reports a failed download. Place it after the page content so it stays at the bottom of the window.
+- To put a saved language back, use `restoreLanguage(code)`: a newer choice and its notice stay. Give a language selector `data-language-control`, where focus goes after a successful retry.
 - Each non-English bundle is built twice: the chunk (precached) and the file used only to retry after a failed import.
 
 ## Saved language (ACC-10)
 - Stored in `parents.language`; `parents.language_selected_at` records that it was chosen (`docs/api-and-database.md` "Language choice").
 - Read once per sign-in by `i18n/accountLanguage.tsx`; saved only after it is shown, one write at a time.
 - Device copy: `localStorage` `wonderiva.uiLang`, a language code only, removed at sign-out.
-- The note `parentArea.languageNotLoaded` (added 2026-11-27) awaits native review.
+- Four strings await native review: `common.languageFailed`, `common.reload`, `parentArea.languageNotLoaded` (2026-11-27) and `parentArea.languageSaving` (2026-11-28).
 
 ## Fallback (I18N-5)
 `localize(item, [contentLang?, ui])` → requested → base → `en` → original → first complete. The detail page shows a note when the shown language differs from the first preference. Only `complete` translations are public.

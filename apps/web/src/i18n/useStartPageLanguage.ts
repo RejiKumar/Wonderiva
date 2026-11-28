@@ -4,6 +4,8 @@ import { useAccountLanguage } from './accountLanguageContext'
 
 /** Marks the history entry that `/` created, so its language may still be corrected. */
 export const FROM_START = { fromStart: true }
+/** Marks that move: it is the same page, not somewhere the reader asked to go. */
+export const CORRECTION = { correction: true }
 
 /**
  * `/` opens at once in the best language known. When the account answers, that one entry is moved to the
@@ -18,6 +20,9 @@ export function useStartPageLanguage(ui: string) {
   useEffect(() => {
     if (!fromStart || !settled) return
     const rest = pathname.replace(`/${ui}`, '')
-    navigate(`/${start}${rest}${search}`, { replace: true, state: null })
+    navigate(`/${start}${rest}${search}`, {
+      replace: true,
+      state: CORRECTION,
+    })
   }, [fromStart, settled, start, ui, pathname, search, navigate])
 }

@@ -1,6 +1,6 @@
 # Milestone plan: language reliability (R-19, R-18)
 
-**Status: IMPLEMENTED and verified locally, 2026-11-27; not pushed, not run in CI, nothing applied to a hosted project.** Approved with the changes in §4.1. Baseline `14e9870` (CI run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510) passed). §2 and §3 describe the baseline; evidence is in §12.
+**Status: IMPLEMENTED; corrected on 2026-11-28 after a pre-push review (§13); verified locally; not pushed, not run in CI, nothing applied to a hosted project.** Approved with the changes in §4.1. Baseline `14e9870` (CI run [45983392510](https://github.com/RejiKumar/Wonderiva/actions/runs/45983392510) passed). §2 and §3 describe the baseline; evidence is in §12 and §13.
 
 ## 1. Scope
 Two tasks, each verifiable and committable on its own.
@@ -106,8 +106,8 @@ The recommendations as put to the owner. **§4.1 is what was approved and is bin
 | A-4 | If the latest request fails: text, `lang`, `dir` and selector show the language in use; a localized `role="alert"` notice names the failed language and offers Reload (D1); no unhandled error, no raw error text | U, CT, E2E |
 | A-5 | After the network returns, **Try again** or choosing the language again shows it **without a reload** in all three engines; Reload also works. Choosing another language removes the notice | E2E |
 | A-6 | Back, forward, route changes and leaving for `/parent` during a load end in the destination's language | CT, E2E |
-| A-7 | No screen changes the language after it has been left | CT |
-| A-8 | Account area: the save starts only after the language is shown (D2); selector, interface and account agree once settled; "saved" never shows beside another language | CT, E2E |
+| A-7 | No screen changes the language after it has been left; a choice not yet on screen when the account area is left is given up and not saved | CT |
+| A-8 | Account area: the save starts only after the language is shown (D2); selector, interface and account agree once settled; "saved" never shows beside another language; a refused save never leaves its language as the fallback; a failed latest download keeps its notice whatever saves or account answers do | CT, E2E |
 | A-9 | Content filter, content translation choice, audio and subtitle language are unchanged by any of the above | CT, E2E |
 | A-10 | A first visit to `/xx` whose bundle fails shows English with the A-4 notice | E2E |
 
@@ -116,7 +116,7 @@ The recommendations as put to the owner. **§4.1 is what was approved and is bin
 - It publishes `{ requested, shown, status }` for React (`useSyncExternalStore`, no new dependency). A request for the shown language still supersedes a pending one.
 - A failed download is not remembered by the app. Because the tested Chromium kept the failed import (B1), a retry fetches the bundle as a file (`i18n/bundles.ts`), so **Try again** works without a reload in all three engines; **Reload** remains.
 - One notice component used by the public layout and the grown-up screens. Two new strings (message with the language's native name, Reload) in nine languages.
-- The account provider replaces `ParentArea`'s parallel load/save handling: request → if `applied`, save → on save failure, a mounted grown-up screen goes back to the last confirmed language; no other screen changes.
+- The account provider replaces `ParentArea`'s parallel load/save handling: request → if `applied`, save → on save failure, a mounted grown-up screen goes back to the saved language, or to the fallback when nothing is saved (state model: §13.2); no other screen changes.
 
 ### Files
 Application: `i18n/index.ts`, `controller.ts`, `bundles.ts`, `useLanguageState.ts`, `accountLanguage.tsx`, `accountLanguageContext.ts`, `layout/Layout.tsx`, `App.tsx`, `routes/ParentArea.tsx`, `components/LanguageNotice.tsx`, `lib/auth.ts`, `auth/AuthContext.tsx`, `i18n/locales/*/common.json`.
@@ -209,7 +209,7 @@ B depends on A's controller. A does not depend on B or on any database change.
 | Decisions D1–D8 | block the work |
 | Native review of new strings (with ACC-9) | strings ship machine-quality until reviewed |
 | Operations 2–4 in the approval register | ACC-10 cannot pass `LOCALLY_VERIFIED` without staging |
-| Migration 9 with 1–8 | apply together; the app must accept null before or with it |
+| Migration 9 | apply after 1–8 and **strictly before** the app version that reads the marker (`docs/deployment.md` "Language choice migration") |
 | `ParentArea` rewrite | ACC-4 restore and latest-choice behaviour could regress |
 | `/` redirect change | journeys that expect browser detection at `/` |
 | Applying a saved language late | labels change under the reader; Arabic flips direction |
@@ -230,11 +230,11 @@ Tests were written first and seen failing on the unchanged behaviour: 26 unit an
 | A-1 latest wins | `controller.test`; `languageSwitch.test` "latest request wins" | A-1 (two) |
 | A-2 superseded has no effect | `controller.test`; "superseded download that fails" | — |
 | A-3 pending state | "keeps the previous language whole" | A-3 |
-| A-4 failure notice | "keeps the address, shows the language in use", "words the notice" | A-4 (failure, narrow screens) |
+| A-4 failure notice | "keeps the address, shows the language in use", "words the notice"; `languageOverlap.test` (with a failed save, with late account answers) | A-4 (failure, narrow screens, accessibility scan ×3); A-8, A-4 (four) |
 | A-5 recovery | `bundles.test`; "Try again", "choosing the same language again" | A-5 (abort, 404, Reload) |
 | A-6 navigation | "navigation during a download" | A-6 (two) |
-| A-7 nothing after leaving | `languageSave.test` "leaving, signing out"; "removing the app" | — |
-| A-8 account agrees | `languageSave.test` "save only what has been shown"; `auth.test` session guard | A-8 (two) |
+| A-7 nothing after leaving | `languageSave.test` "leaving, signing out"; "removing the app"; `languageOverlap.test` "leaving the account area", "a change of user" | A-8, A-4 "later visit" |
+| A-8 account agrees | `languageSave.test`; `controllerRestore.test`; `languageOverlap.test`; `auth.test` session guard | A-8 (two); A-8, A-4 (four) |
 | A-9 independence | "leaves the content filter alone" | journeys J1 |
 | A-10 first visit fails | `startup.test`; "on a first visit" | A-10 |
 | Offline (precache) | — | `pwa.spec` (Chromium) |
@@ -254,8 +254,8 @@ Unit and component tests were written first and seen failing (59 failures, `red-
 | B-2, B-3 no choice, no writes | "unrecorded English", "writes nothing" | B-17 |
 | B-4 chosen English | "restores chosen English" | B-4 |
 | B-5 unsupported value | `auth.test` `chosenLanguage`; "ignores the unsupported saved value" | — |
-| B-6 signed out | "asks nothing" | — |
-| B-7 loading and manual choice | "while the saved language is being read" | — |
+| B-6 signed out | "asks nothing" | B-6 (added 2026-11-28) |
+| B-7 loading and manual choice | "while the saved language is being read" | B-7 (two, added 2026-11-28) |
 | B-8 read failure | `auth.test` `readLanguage`; "cannot be read" | B-8 |
 | B-9 save failure | "puts the saved language back" | `account-narrow` |
 | B-10 ordered writes | `languageSave.test` | — |
@@ -264,12 +264,67 @@ Unit and component tests were written first and seen failing (59 failures, `red-
 | B-13 one read | "reads once per sign-in" | — |
 | B-14 other axes | "leaves the content language preference alone" | — |
 | B-15 database | `languageChoice.test` | — |
-| B-16 recovery page | "recovery form in the saved language"; existing `recovery.test` | — |
+| B-16 recovery page | "recovery form in the saved language"; existing `recovery.test` | B-16 (Tamil, Arabic; added 2026-11-28) |
 | B-17 unmarked values | `chosenLanguage`; "saved before choices were recorded" | B-17 |
 
 Found by tests and fixed during the task: a failed save before the account had answered kept a stand-in language; a failed save could change a child page just opened, away from its address; a failure after leaving could hide the saved language on return; restoring through a changed value alone did not work when the server answered at once.
 Test changes beyond new tests: the shared fake account can be read; the browser sign-in helper simulates the account row every account has (ACC-8); `routes.test` "creates a profile" now waits for the name, a race reproduced on the earlier code with a 20 ms delay (`profile-race-before.log`). `saved-language.spec` blocks the service worker: in Playwright's WebKit a controlled page's account requests skipped the simulation after a reload (`sw-probe.log`).
 
 ### Full verification and what is open
-All A and B criteria have passing local evidence. Found afterwards and fixed: an A-8 case (two overlapping failures, `bf645ee`) and an intermittent WebKit hang in the test helper (R-23, `107ac5e`). On a fresh clone of `107ac5e` the CI steps passed: 331 unit/component, 313 database, 326 browser + 2 known skips, 245,546 B. Results and the two earlier failed runs: `docs/staging-acceptance-report.md` §L.
-Open: CI, staging (reading, writing, RLS, migration 9, a real second device), R-22, native review of three strings.
+**Corrected 2026-11-28.** The statement made here on 2026-11-27, that all A and B criteria had passing local evidence, was wrong: B-6, B-7 and B-16 had no browser test although they require one, and A-8 did not hold. Kept for history: an A-8 case (`bf645ee`) and an intermittent WebKit hang in the test helper (R-23, `107ac5e`) were fixed that day, and a fresh clone of `107ac5e` passed with 331 unit/component, 313 database, 326 browser + 2 known skips, 245,546 B (`docs/staging-acceptance-report.md` §L). `bf645ee` itself introduced one of the defects in §13.
+Open now: §13.6.
+
+## 13. Corrections after the pre-push review (2026-11-28)
+
+### 13.1 Findings
+| ID | Defect | Origin | Correction |
+|---|---|---|---|
+| H-1a | After a failed save, a later failed choice could leave the unsaved language on screen with no message | present in `81817f4`; `bf645ee` also hid the notice | state model §13.2 |
+| H-1b | A failed choice on a later visit could be reverted silently | introduced by `bf645ee` | the flag that caused it is removed |
+| M-1 | Putting the saved language back removed the newer download notice | `81817f4` / `bf645ee` | the controller restores a fallback without replacing the newer choice |
+| C-1 | A download ending just after the account area was left was shown and saved, and `/` moved to it (A-7). In a browser the address changes before the next screen asks | present since `81817f4`; found by a WebKit browser test during this correction | leaving gives up a choice that has not appeared |
+| C-2 | Sign-out during a download switched the screen to the unfinished choice (B-11), and an account change could show the earlier account's download or notice | found by new tests during this correction | only the signed-in user's own choice is protected |
+| C-3 | The account area's language selector had no accessible name (axe `select-name`) | older than this milestone | labelled with the panel's name |
+| L-2 | Try again dropped keyboard focus | `da9f600` | the notice stays while retrying; then focus moves to the selector |
+| L-3 | Moving `/` to the saved language moved focus and replaced the page content | `81817f4` | the correction keeps the page and its focus |
+
+### 13.2 State model
+A language on screen is never assumed to be saved. Each fact is held separately.
+
+| Fact | Meaning | Changed by |
+|---|---|---|
+| saved (`saved`, `confirmed`) | what the account is known to hold | the account read; a confirmed save |
+| shown (controller) | what is on screen, always a loaded bundle | requests; restoring a fallback |
+| unshown choice (`unshown`) | the latest choice while downloading or failed | the grown-up's choice |
+| outstanding save (`saving`) | the chosen language the account has not answered about | an applied choice; the answer |
+| refused (`refused`) | a language the account would not keep | a refused save; cleared when it is saved or read |
+| kept screen (`hold`) | what the screens stay on during this visit | a choice; sign-out; released by a refused save |
+
+Rules:
+1. Screen target: kept language, else saved, else the device copy, else the browser language. It is never derived from what is on screen after a refusal.
+2. A refused save releases the kept language and puts the target back **at once**, also while a newer choice downloads. A refused language that is still on screen (its fallback could not be downloaded) is never kept by a later choice, and "not saved" stays.
+3. Only the signed-in user's latest choice is protected: while it downloads or after it failed, the screen is moved with `restore`, which keeps its pending state and notice. Otherwise the screen requests its target.
+4. A fallback that cannot be downloaded is reported only when no newer choice is pending or failed.
+5. Saves are sent one at a time, in the order shown, and only for the account in which they were chosen. Account answers never create a choice.
+6. Leaving the grown-up screens gives up a choice that has not appeared; a save already on its way completes.
+
+### 13.3 Interpretations for the owner to confirm
+- Rule 2 moves the screen from the unsaved language to the saved one although the newer choice then fails. D1 ("keep the last loaded interface language") governs load failures; this move is caused by the save failure (D2, ACC-4).
+- When a choice fails before the saved language has appeared (B-7), the screen keeps the earlier language until the area is left, with the failure notice (D1).
+- "Saving your language…" is a new status line, added so that a shown but unconfirmed language is not presented as saved.
+
+### 13.4 Evidence
+Tests were written first and seen failing; browser tests for B-6, B-7 and B-16 cover behaviour that already worked, so each behaviour was broken on purpose in a scratch copy and the test failed. Details and full verification: `docs/staging-acceptance-report.md` §M.
+
+### 13.5 Remaining findings and their disposition
+| ID | Confirmed? | Severity | User impact | Disposition |
+|---|---|---|---|---|
+| L-1 device copy and another account | yes (component probe) | Low | If another account's session replaces the first without a sign-out (page opened from an e-mail link), it sees the first account's language until its read answers, or for the visit if the read fails. Nothing is written; only a language code | Accepted, pending owner (R-24): telling the copy's owner needs an identifier, which D6 forbids |
+| L-4 no timeouts | yes (component probe) | Low | A stalled download shows no notice (selector stays busy; choosing again or reloading works). A stalled save keeps "Saving…", never "saved", and later saves wait behind it | Accepted (R-25): no timeout was chosen; a timed-out write may still arrive |
+| L-5 retry file not precached | mechanism yes (the build precaches the 8 chunks, not the 8 files); impact not reproduced | Low | After a failed import, retrying while offline needs a reload | Accepted (R-26); option: precache the files |
+| L-6 shown language cannot be saved | yes (Chromium, keyboard) | Low | To record the language already shown, including English for R-22, choose another and return | Accepted, pending owner (R-27): needs a "keep this language" action |
+| L-7 owner updates record a choice | yes (database test) | Low | A maintenance update of `parents.language` would mark rows as chosen | Accepted with a maintenance rule in the runbook (R-28) |
+| L-8 browser test headroom | yes (measured) | Low | A slower CI machine could exceed the unchanged 90 s limit | Accepted (R-29); limit unchanged; watch the first CI run |
+
+### 13.6 Open
+Push and CI; migration 9 on staging; staging checks; real devices and screen readers; native review of four strings; the owner confirmations in §13.3 and `specs/07-governance/approval-register.md` §B.

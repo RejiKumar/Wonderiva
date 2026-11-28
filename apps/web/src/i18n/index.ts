@@ -48,4 +48,8 @@ export const requestLanguage = (code: string) =>
 export const loadLanguage = (code: string): Promise<LanguageOutcome> =>
   requestLanguage(code).done
 
+/** Puts a fallback back on screen without replacing a newer choice or its failure notice (A-8). */
+export const restoreLanguage = (code: string): Promise<LanguageOutcome> =>
+  languageController.restore(isSupported(code) ? code : DEFAULT_LANGUAGE)
+
 export default i18n

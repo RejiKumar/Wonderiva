@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — language corrections (2026-11-28)
+- Fixed: after a failed save, the account area could keep an unsaved language, or drop a failed choice without saying so; putting the saved language back no longer removes a newer failure notice.
+- Fixed: a download ending just after the account area was left, or during sign-out, could still take over the screen and be saved.
+- Added: "Saving your language…" until the account confirms a choice.
+- Fixed: Try again keeps keyboard focus; moving the start page to the saved language no longer moves focus; the account language selector has an accessible name.
+- Docs: migration 9 must be applied strictly before the app that reads its column; rollback order.
+
 ## Unreleased — saved language (2026-11-27)
 - Added: the grown-up's saved interface language is restored on the account screens and at the start page, on any device; a failed read is reported with Retry; a code-only device copy is removed at sign-out.
 - Added migration `20261127130000_language_choice.sql` (9th): records when the interface language was chosen; no existing value changes (not applied to any hosted project).

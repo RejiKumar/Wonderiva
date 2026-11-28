@@ -1,17 +1,18 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Link,
   NavLink,
   Outlet,
   useLocation,
   useNavigate,
+  useNavigationType,
   useParams,
 } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES, isSupported } from '../i18n/languages'
 import { requestLanguage } from '../i18n'
 import { selectorValue, useLanguageState } from '../i18n/useLanguageState'
-import { useStartPageLanguage } from '../i18n/useStartPageLanguage'
+import { CORRECTION, useStartPageLanguage } from '../i18n/useStartPageLanguage'
 import LanguageNotice from '../components/LanguageNotice'
 import { SECTIONS } from '../lib/sections'
 
@@ -31,15 +32,26 @@ export default function Layout() {
     if (isSupported(ui)) requestLanguage(ui)
   }, [ui])
 
+  // The start page moving itself to the saved language is not a route change the reader made (L-3).
+  const corrected =
+    useNavigationType() === 'REPLACE' &&
+    !!(location.state as Partial<typeof CORRECTION> | null)?.correction
+
+  // `main` is replaced for each new page, and kept through a correction so focus inside it survives.
+  const [page, setPage] = useState({ path: location.pathname, key: 0 })
+  if (page.path !== location.pathname)
+    setPage({
+      path: location.pathname,
+      key: corrected ? page.key : page.key + 1,
+    })
+
   // Move focus to main content on route change (screen reader + keyboard users, A11Y-1)
-  const first = useRef(true)
+  const visited = useRef(location.pathname)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    main.current?.focus({ preventScroll: false })
-  }, [location.pathname])
+    if (visited.current === location.pathname) return
+    visited.current = location.pathname
+    if (!corrected) main.current?.focus({ preventScroll: false })
+  }, [location.pathname, corrected])
 
   function switchLanguage(next: string) {
     // The address already asks for it (its download failed): ask again.
@@ -91,6 +103,7 @@ export default function Layout() {
               id="ui-lang"
               className="wv-select"
               value={selectorValue(language)}
+              data-language-control
               aria-busy={language.status === 'loading'}
               onChange={(e) => switchLanguage(e.target.value)}
               data-testid="ui-language"
@@ -109,7 +122,7 @@ export default function Layout() {
         ref={main}
         tabIndex={-1}
         className="wv-container wv-page-enter"
-        key={location.pathname}
+        key={page.key}
       >
         <Outlet />
         <LanguageNotice tone="child" onRetry={requestLanguage} />

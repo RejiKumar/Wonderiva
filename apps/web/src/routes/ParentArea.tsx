@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
@@ -19,8 +19,9 @@ export default function ParentArea() {
   const { t } = useTranslation()
   const { client, user, signOut, deleteAccount } = useAuth()
   const language = useLanguageState()
-  const { choose, saveStatus, clearSaveStatus, read, retryRead } =
+  const { choose, saving, saveStatus, clearSaveStatus, read, retryRead } =
     useAccountLanguage()
+  const languageSelect = useRef<HTMLSelectElement>(null)
   const [profiles, setProfiles] = useState<ChildProfile[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
   const [nickname, setNickname] = useState('')
@@ -239,7 +240,10 @@ export default function ParentArea() {
 
         <ParentPanel title={t('parentArea.language')}>
           <select
+            ref={languageSelect}
             data-testid="language-select"
+            data-language-control
+            aria-label={t('parentArea.language')}
             value={selectorValue(language)}
             aria-busy={language.status === 'loading'}
             onChange={(e) => void choose(e.target.value)}
@@ -262,12 +266,21 @@ export default function ParentArea() {
               </p>
               <Button
                 data-testid="language-read-retry"
-                onClick={retryRead}
+                onClick={() => {
+                  // This message goes away while the account is read: keep focus beside it.
+                  languageSelect.current?.focus()
+                  retryRead()
+                }}
                 className="mt-2"
               >
                 {t('common.retry')}
               </Button>
             </div>
+          ) : null}
+          {saving === language.shown ? (
+            <p data-testid="language-saving" role="status" className="mt-2">
+              {t('parentArea.languageSaving')}
+            </p>
           ) : null}
           {saveStatus?.result === 'failed' ? (
             <p

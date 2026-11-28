@@ -21,6 +21,6 @@ J8 Parents: info page visible; gate rejects wrong answer; correct answer reveals
 J9 Admin publish: new draft → add English translation → thumbnail → review → published → appears in public catalogue; publish without translation is rejected.
 J10 Navigation integrity: every header nav link loads a non-error page.
 
-Language ordering (I18N-9, ACC-10) is tested with downloads and account answers that the test releases: `src/test/bundles.ts` in components, `tests/e2e/language.ts` in browsers (service worker blocked; the offline case is in `pwa.spec`).
+Language ordering (I18N-9, ACC-10) is tested with downloads and account answers that the test releases: `src/test/bundles.ts` in components, `tests/e2e/language.ts` in browsers (service worker blocked; the offline case is in `pwa.spec`). Overlapping save and download results are covered in `routes/languageOverlap.test.tsx`; a notice that might be removed is asserted again after the page has settled.
 
 Failures are fixed and re-run; remaining blockers are logged in project-status.md.

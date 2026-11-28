@@ -269,6 +269,7 @@
     "age45": "4-5",
     "age67": "6-7",
     "changePassword": "تغيير كلمة المرور",
+    "languageSaving": "جارٍ حفظ لغتك…",
     "languageSaved": "تم حفظ اللغة.",
     "languageNotSaved": "تعذّر حفظ لغتك. يرجى المحاولة مرة أخرى.",
     "languageNotLoaded": "تعذّر تحميل لغتك المحفوظة."

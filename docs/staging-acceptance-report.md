@@ -322,6 +322,7 @@ Run [45978872373](https://github.com/RejiKumar/Wonderiva/actions/runs/4597887237
 - Hosted Supabase behaviour is unverified.
 
 ## L. Language reliability, R-19 and R-18 (2026-11-27; committed locally, not pushed)
+> **Correction, 2026-11-28:** a pre-push review of `14e9870..5e85d3e` found that A-8 did not hold and that B-6, B-7 and B-16 had no browser test. The results below are kept as run; see §M.
 No push, GitHub or Supabase contact, hosted migration, Auth change, deployment or data change. Browser tests use a simulated account on a local build.
 
 | Commit | Content |
@@ -389,3 +390,48 @@ Unit suite repeated 16 times on the Task B tree (default, 2 and 32 workers): 329
 
 ### Not verified
 CI on these commits; hosted Supabase (reading, writing, RLS, migration 9); real devices and screen readers; installed Safari and Chrome versions' handling of a failed import; behaviour after a real redeployment; native review of the new strings (`common.languageFailed`, `common.reload`, `parentArea.languageNotLoaded`).
+
+## M. Pre-push corrections (2026-11-28; local commit, not pushed)
+No push, fetch, GitHub or Supabase contact, hosted migration, Auth change, deployment or data change. Browser tests use a simulated account on a local build. Findings and state model: `milestone-language-reliability.md` §13.
+
+### Review run before the corrections (on `5e85d3e`)
+`npm run check`, build and weight passed (331, 313, 245,546 B). The first browser run **did not start**: the test web server's build exited 3221225477 and no test ran. The second passed: 326 + 2 skipped. Five probes reproduced H-1 and L-1, L-2.
+
+### Seen failing first
+| Run on the earlier code | Result |
+|---|---|
+| New component and controller tests (34) | 29 failed; the 5 that passed guard behaviour that already worked |
+| `language-switch` and `saved-language` specs, three engines | 20 failed, 82 passed |
+| "later visit" browser test after adding a settle step, 5 repeats × 3 engines | 15 of 15 failed |
+| "gives the choice up" component test (C-1), added when C-1 was found | failed |
+
+One new browser test first passed on the unfixed code in Firefox by seeing the notice just before it was removed; it now asserts again after the page settles. The account-area browser tests were strengthened after these red runs (the settle step, and a wait for the child page); their final versions ran in the breakage checks and the full verification, not again against the unfixed code.
+
+### A failure during the correction
+The first browser run of the corrected code: 101 passed, **1 failed** (WebKit, "later visit"). The retained trace showed the address already at `/es` while the child page had not yet asked for its language; the released Hindi download was still the latest choice, was shown and saved, and `/` moved to `/hi`. An application defect (C-1), fixed. Afterwards 30 of 30 repeats passed in three engines.
+
+### Do the browser tests for existing behaviour detect a break?
+In a scratch copy, each behaviour was broken on purpose (Chromium). All were caught: saved language put back over a newer choice (M-1; the two "both are said" tests fail); recovery page without the saved language (B-16); signed-out visitor given the stored copy (B-6); account queried while signed out (B-6); late answer overriding a newer save (B-7); late answer moving the screen after a failed choice (B-7); start-page correction taking focus (L-3); no saving status. The first version of the signed-out query break sent no request, because the read function also refuses; the break was corrected, not the test.
+
+### Random sequences
+A temporary probe ran seeded random sequences of choices, download and save results, leaving, returning and Try again, and checked the rules after each settled. Corrected code: **1800 sequences (1173 refused saves), 0 violations**. The same probe on `5e85d3e`, first 600: **17 violations**. A first, stricter rule flagged 6 sequences in which a choice failed before the saved language had appeared; that is the D1/B-7 behaviour, and the rule was narrowed to refused languages. One run of 4000 exceeded the probe's own 900 s limit and gave no result.
+
+### Full verification
+Fresh clone of `5e85d3e` plus the changes, LF checkout, `CI=1`, no `VITE_` variables, Windows, Node 24; browser install skipped (already installed).
+
+| Command | Exit | Time | Result |
+|---|---|---|---|
+| `npm ci --offline --no-audit --no-fund` | 0 | 21 s | installed |
+| `npm run check` | 0 | 87 s | 0 lint errors / 5 existing warnings; formatting, token gate, typecheck; **366** unit/component (32 files); **317** database (9 files) |
+| `npm run build -w apps/web` | 0 | 7 s | existing warning: a chunk exceeds 500 kB minified |
+| `npm run weight -w apps/web` | 0 | 1 s | **246,051 B / 256,000 B** (was 245,546; 9,949 B left) |
+| `npm run test:e2e` | 0 | 846 s | **371 passed, 2 skipped**: Chromium 229, Firefox 72, WebKit 70 + 2 known skips (J2 song playback on this Windows build; skip link) |
+
+Slowest browser test: Chromium 33.7 s of 90 s, WebKit 47.0 s of 180 s. No retry, timeout, worker, budget, CI or Playwright setting changed.
+The full verification passed on its first run. The browser-build crash seen in the review did not recur, including in 20 further repeats of that build.
+
+### Changes to earlier tests
+No earlier test or assertion was removed or changed. The shared browser helper gained held reads, held writes, a held-download failure, a settle step and an accessibility scan; the simulated account answers as before when nothing is held.
+
+### Not verified
+CI on these commits; hosted Supabase (reading, writing, RLS, migration 9, API schema refresh); real devices and screen readers; installed Safari and Chrome; behaviour after a real redeployment; native review of four strings.

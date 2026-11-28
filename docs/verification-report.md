@@ -1,6 +1,6 @@
 # Verification report (2026-11-25, local only)
 
-> Superseded for current numbers by `docs/staging-acceptance-report.md` §L (language reliability, 2026-11-27: 331 unit, 313 DB, Chromium 214, Firefox 57, WebKit 55 + 2 skipped; 245,546 B first load). The tables below are the 2026-11-25 record.
+> Superseded for current numbers by `docs/staging-acceptance-report.md` §M (2026-11-28: 366 unit/component, 317 DB, Chromium 229, Firefox 72, WebKit 70 + 2 skipped; 246,051 B first load; local only). The tables below are the 2026-11-25 record.
 
 All results below were produced in this working tree; nothing was run against hosted infrastructure.
 

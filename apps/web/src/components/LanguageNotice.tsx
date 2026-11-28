@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { languageInfo } from '../i18n/languages'
 import { useLanguageState } from '../i18n/useLanguageState'
@@ -5,10 +6,22 @@ import Button from './Button'
 
 const SLOT = '{language}'
 
+/** Where focus goes once the notice and its button are gone: the language selector, else the page content. */
+function focusLanguageControl() {
+  // asked for separately: a combined selector would answer with whichever comes first on the page
+  const target =
+    document.querySelector<HTMLElement>('[data-language-control]') ??
+    document.querySelector<HTMLElement>('main')
+  if (!target) return
+  if (target.tagName === 'MAIN') target.tabIndex = -1
+  target.focus()
+}
+
 /**
  * Shown while the latest requested language could not be loaded (D1). Worded in the language in use;
  * "Try again" needs no reload, "Reload page" also picks up a replaced deployment. Place it after the page
  * content: it stays at the bottom of the window wherever the reader is, below no sticky header.
+ * It stays while "Try again" is trying, so that the button keeps keyboard focus.
  */
 export default function LanguageNotice({
   tone,
@@ -19,22 +32,37 @@ export default function LanguageNotice({
 }) {
   const { t } = useTranslation()
   const { requested, status } = useLanguageState()
-  if (status !== 'failed') return null
+  /** The language "Try again" was pressed for, while that attempt lasts. */
+  const [retried, setRetried] = useState<string | null>(null)
+  const retrying = status === 'loading' && retried === requested
+  const visible = status === 'failed' || retrying
+  const returnFocus = useRef(false)
+  if (retried !== null && !visible) setRetried(null)
+
+  useEffect(() => {
+    if (visible || !returnFocus.current) return
+    returnFocus.current = false
+    // Only if focus went away with the button: a reader who has moved on is left alone.
+    if (document.activeElement === document.body) focusLanguageControl()
+  }, [visible])
+
+  function press(id: string) {
+    if (id === 'language-reload') return window.location.reload()
+    if (retrying) return
+    returnFocus.current = true
+    setRetried(requested)
+    onRetry(requested)
+  }
+
+  if (!visible) return null
 
   const [before, after = ''] = t('common.languageFailed', {
     language: SLOT,
   }).split(SLOT)
   const actions = [
-    {
-      id: 'language-retry',
-      label: t('common.retry'),
-      run: () => onRetry(requested),
-    },
-    {
-      id: 'language-reload',
-      label: t('common.reload'),
-      run: () => window.location.reload(),
-    },
+    // not `disabled` while trying, which would take focus away
+    { id: 'language-retry', label: t('common.retry'), busy: retrying },
+    { id: 'language-reload', label: t('common.reload'), busy: undefined },
   ]
 
   return (
@@ -48,9 +76,15 @@ export default function LanguageNotice({
       }
     >
       <p>
-        {before}
-        <bdi lang={requested}>{languageInfo(requested).native}</bdi>
-        {after}
+        {retrying ? (
+          t('common.loading')
+        ) : (
+          <>
+            {before}
+            <bdi lang={requested}>{languageInfo(requested).native}</bdi>
+            {after}
+          </>
+        )}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         {actions.map((action) =>
@@ -60,7 +94,8 @@ export default function LanguageNotice({
               type="button"
               data-testid={action.id}
               className="wv-btn wv-btn--ghost wv-btn--small"
-              onClick={action.run}
+              aria-disabled={action.busy}
+              onClick={() => press(action.id)}
             >
               {action.label}
             </button>
@@ -68,7 +103,8 @@ export default function LanguageNotice({
             <Button
               key={action.id}
               data-testid={action.id}
-              onClick={action.run}
+              aria-disabled={action.busy}
+              onClick={() => press(action.id)}
             >
               {action.label}
             </Button>

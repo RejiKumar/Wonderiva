@@ -265,6 +265,7 @@
     "signOut": "Sign out",
     "language": "Language",
     "changePassword": "Change password",
+    "languageSaving": "Saving your language…",
     "languageSaved": "Language saved.",
     "languageNotSaved": "Your language could not be saved. Please try again.",
     "languageNotLoaded": "Your saved language could not be loaded."

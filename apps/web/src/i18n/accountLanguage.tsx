@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { languageController, requestLanguage } from './index'
+import { languageController, requestLanguage, restoreLanguage } from './index'
 import type { LanguageRequest } from './controller'
 import { detectLanguage } from './languages'
 import { readDeviceLanguage, storeDeviceLanguage } from './deviceLanguage'
@@ -18,16 +18,22 @@ import {
   type SaveStatus,
 } from './accountLanguageContext'
 
-/** What the screens depend on; replaced as soon as the user changes. */
+/**
+ * What the screens depend on; replaced as soon as the user changes. What the account holds (`saved`), what the
+ * screens are kept on (`hold`) and what is still awaiting the account (`saving`) are separate things: a language
+ * on screen is never taken to be a saved one.
+ */
 interface View {
   userId: string | null
   read: ReadState
-  /** The language the account holds as the grown-up's choice, once known. */
+  /** The language the account is known to hold as the grown-up's choice. */
   saved: string | null
   /** Keeps the screens on a language during this visit, ahead of what the account says. */
   hold: string | null
   /** Raised when the screen must be put back on `target`, even if its value has not changed. */
   restore: number
+  /** The chosen language the account has not answered about yet. */
+  saving: string | null
   saveStatus: SaveStatus | null
 }
 
@@ -37,8 +43,16 @@ const newView = (userId: string | null, hold: string | null = null): View => ({
   saved: null,
   hold,
   restore: 0,
+  saving: null,
   saveStatus: null,
 })
+
+/** A choice that is not on screen: still downloading, or its download failed. */
+interface Unshown {
+  language: string
+  request: LanguageRequest
+  failed: boolean
+}
 
 /** Bookkeeping of one signed-in session; replaced when the user changes. */
 interface Session {
@@ -53,16 +67,11 @@ interface Session {
   queue: Promise<void>
   /** The language the account is known to hold. */
   confirmed: string | null
-  /** What was shown before the first change that is not yet confirmed. */
-  baseline: string | null
-  pending: LanguageRequest | null
-  failedChoice: string | null
-  /** The screen was put back to a stand-in because the account had not answered yet. */
-  standIn: boolean
+  /** A language the account would not keep: no screen is to be held on it. */
+  refused: string | null
+  unshown: Unshown | null
   /** The grown-up screens have been left since the latest choice. */
   left: boolean
-  /** A save failed while a newer choice was downloading, so the screen has still to be put back. */
-  owed: boolean
 }
 
 const newSession = (userId: string | null): Session => ({
@@ -73,13 +82,13 @@ const newSession = (userId: string | null): Session => ({
   saving: 0,
   queue: Promise.resolve(),
   confirmed: null,
-  baseline: null,
-  pending: null,
-  failedChoice: null,
-  standIn: false,
+  refused: null,
+  unshown: null,
   left: false,
-  owed: false,
 })
+
+const downloading = ({ unshown }: Session) =>
+  !!unshown && !unshown.failed && unshown.request.isLatest()
 
 /**
  * The interface language of the grown-up account (ACC-4, ACC-10). Reads the saved choice once per sign-in,
@@ -130,19 +139,9 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
         if (session.current !== mine || mine.written !== written) return
         if (!result.ok) return patch(mine, { read: 'failed' })
         mine.confirmed = result.language
+        if (mine.refused === result.language) mine.refused = null
         remember(result.language)
-        // The account's own answer replaces a stand-in put back after a failed save.
-        const replace = mine.standIn
-        mine.standIn = false
-        patch(
-          mine,
-          {
-            read: 'ready',
-            saved: result.language,
-            ...(replace ? { hold: null } : {}),
-          },
-          replace,
-        )
+        patch(mine, { read: 'ready', saved: result.language })
       })
     },
     [patch, remember],
@@ -167,37 +166,42 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
     async (language: string) => {
       const mine = session.current
       const choice = ++mine.choice
-      const before = languageController.getState().shown
-      mine.baseline ??= before
-      mine.failedChoice = null
-      mine.standIn = false
+      const shown = languageController.getState().shown
+      // A language the account refused may still be on screen: it is not one to stay on.
+      const refused = shown === mine.refused
       mine.left = false
-      const request = requestLanguage(language)
-      mine.pending = request
+      const unshown: Unshown = {
+        language,
+        request: requestLanguage(language),
+        failed: false,
+      }
+      mine.unshown = unshown
       // The screen stays as it is until the choice arrives, whatever a late read says.
-      patch(mine, { hold: before, saveStatus: null })
+      patch(
+        mine,
+        refused ? { hold: null } : { hold: shown, saveStatus: null },
+        refused,
+      )
 
-      const outcome = await request.done
-      if (mine.pending === request) mine.pending = null
+      const outcome = await unshown.request.done
+      if (outcome === 'failed') unshown.failed = true
+      else if (mine.unshown === unshown) mine.unshown = null
       // D2: only a language that has been shown is saved.
       if (outcome !== 'applied') {
-        if (outcome === 'failed') mine.failedChoice = language
-        if (mine.choice !== choice) return
         // Nobody is there to keep a screen for, or the choice was left before it appeared.
-        if (outcome === 'superseded' || mine.left) patch(mine, { hold: null })
-        // This choice will not appear, so an earlier one that was never saved must not stay (A-8).
-        else if (mine.owed) {
-          mine.owed = false
-          patch(mine, {}, true)
-        }
+        if (mine.choice === choice && (outcome === 'superseded' || mine.left))
+          patch(mine, { hold: null })
         return
       }
       if (session.current !== mine) return
-      mine.owed = false
-      if (mine.choice === choice) patch(mine, { hold: language })
 
       const save = ++mine.save
       mine.saving++
+      patch(mine, {
+        ...(mine.choice === choice ? { hold: language } : {}),
+        saving: language,
+        saveStatus: null,
+      })
       mine.queue = mine.queue
         .then(async () => {
           // A newer save is waiting, or someone else has signed in: do not send this one.
@@ -213,25 +217,31 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
             remember(language)
             patch(mine, { read: 'ready', saved: language })
           }
+          // A newer save is on its way: that one decides what is said.
           if (mine.save !== save) return
-          const restore = mine.confirmed ?? mine.baseline
-          mine.baseline = null
           if (result.ok) {
+            mine.refused = null
             // Not announced when a newer choice is already on its way.
-            if (mine.choice === choice)
-              patch(mine, {
-                hold: null,
-                saveStatus: { language, result: 'saved' },
-              })
+            patch(
+              mine,
+              mine.choice === choice
+                ? {
+                    saving: null,
+                    hold: null,
+                    saveStatus: { language, result: 'saved' },
+                  }
+                : { saving: null },
+            )
             return
           }
-          mine.standIn = !mine.confirmed
-          mine.owed = !!mine.pending?.isLatest()
-          // The grown-up screen, if it is still there, follows this back. No other screen is touched (A-7).
+          mine.refused = language === mine.confirmed ? null : language
+          // ACC-4: the grown-up screen, if it is still there, goes back to what the account holds, or to the
+          // fallback when it holds nothing known. No other screen is touched (A-7).
           patch(
             mine,
             {
-              hold: mine.confirmed ? null : restore,
+              saving: null,
+              hold: null,
               saveStatus: { language, result: 'failed' },
             },
             true,
@@ -247,9 +257,33 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
     [patch, remember],
   )
 
+  const follow = useCallback(
+    (target: string) => {
+      const mine = session.current
+      const { unshown } = mine
+      // Only this user's own latest choice is protected. Anything else is replaced.
+      if (mine.userId !== userId || !unshown?.request.isLatest()) {
+        requestLanguage(target)
+        return
+      }
+      // It has just appeared, and `choose` is about to take it over.
+      if (!unshown.failed && languageController.getState().status === 'idle')
+        return
+      // A newer choice is downloading or has failed: move the screen, keep the choice and its notice.
+      void restoreLanguage(target)
+    },
+    [userId],
+  )
+
   const retryLanguage = useCallback(
     (language: string) => {
-      if (session.current.failedChoice === language) void choose(language)
+      const { unshown } = session.current
+      if (
+        unshown?.failed &&
+        unshown.language === language &&
+        unshown.request.isLatest()
+      )
+        void choose(language)
       else requestLanguage(language)
     },
     [choose],
@@ -258,7 +292,6 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
   const retryRead = useCallback(() => {
     const mine = session.current
     if (!mine.userId) return
-    mine.baseline = null
     patch(mine, { read: 'loading', hold: null, saveStatus: null }, true)
     read(mine)
   }, [patch, read])
@@ -267,16 +300,14 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
     () => setView((v) => ({ ...v, saveStatus: null })),
     [],
   )
-  const isChoosing = useCallback(
-    () => !!session.current.pending?.isLatest(),
-    [],
-  )
   const leave = useCallback(() => {
     const mine = session.current
     mine.left = true
-    // A choice still downloading or saving settles the matter itself.
-    if (mine.saving > 0 || mine.pending?.isLatest()) return
-    mine.baseline = null
+    // A choice that has not appeared yet is given up with the screen (A-7). In a browser the address has
+    // already changed and the next screen has yet to ask, so a download ending now would still be the latest.
+    if (downloading(mine)) requestLanguage(languageController.getState().shown)
+    // A save on its way settles the matter itself.
+    if (mine.saving > 0) return
     setView((v) => ({ ...v, hold: null }))
   }, [])
 
@@ -295,16 +326,18 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
       restore: view.restore,
       start,
       settled,
+      saving: view.saving,
       saveStatus: view.saveStatus,
       clearSaveStatus,
       choose,
       retryLanguage,
-      isChoosing,
+      follow,
       leave,
     }),
     [
       view.read,
       view.restore,
+      view.saving,
       view.saveStatus,
       retryRead,
       target,
@@ -313,7 +346,7 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
       clearSaveStatus,
       choose,
       retryLanguage,
-      isChoosing,
+      follow,
       leave,
     ],
   )

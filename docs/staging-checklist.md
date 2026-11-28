@@ -15,9 +15,10 @@ Run only against a **staging** Supabase project created by the owner. Never prod
 - [ ] SEC-8: as a signed-in parent, read the account, change language, add and delete a child profile; a second parent's rows are never returned or changed. As anon, `children`, `parents` and `user_roles` return 42501.
 - [ ] SEC-8: as an editor, save a **new and then an existing** translation through the app (checks the upsert column grants against real PostgREST).
 - [ ] SEC-8: the four queries in `docs/deployment.md` "Grant cleanup and translation time" give the expected results; as a signed-in user, reading `languages` through the API returns 42501 while anon still lists nine.
+- [ ] Order: migration 9 was applied and checked **before** any app version that reads `language_selected_at` was released to this environment.
 - [ ] ACC-10: the three queries in `docs/deployment.md` "Language choice migration" give the expected results; choosing a language on `/parent` sets `language_selected_at`; a direct API update of that column is refused (42501); signing in on a second device shows the chosen language.
 - [ ] CAT-1: editing a translation moves its `updated_at`; saving it unchanged does not.
-- [ ] ACC-4: changing the language on `/parent` shows "saved" and the new value is in `parents.language`; with the request blocked, a failure is shown and the previous language returns.
+- [ ] ACC-4: changing the language on `/parent` shows "saved" and the new value is in `parents.language`; with the request blocked, a failure is shown and the saved language returns; while a save is outstanding the screen says it is saving.
 - [ ] Optional: load `supabase/seed.sql` into staging only (sample content, flagged `is_sample`).
 - [ ] `STAGING_SUPABASE_URL=… STAGING_ANON_KEY=… node scripts/staging-smoke.mjs --i-confirm-staging` → all PASS.
 
