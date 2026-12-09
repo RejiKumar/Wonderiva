@@ -266,6 +266,72 @@ test('J9 admin: create, translate, review and publish; workflow is enforced', as
   ).toBeVisible()
 })
 
+test('J9b admin: category, country, age range and thumbnail are set, edited and read back', async ({
+  page,
+}) => {
+  await page.goto('/en/admin')
+  await expect(page.getByTestId('admin')).toBeVisible({ timeout: 30_000 })
+  // Same readiness signal as J9: the item list means the in-browser database is up. The category and
+  // country lists come from it too, and their selects stay disabled until they have loaded.
+  await expect(page.getByTestId('admin-list')).toBeVisible()
+  await expect(page.getByTestId('new-category')).toBeEnabled()
+  await expect(page.getByTestId('new-country')).toBeEnabled()
+  await page.getByTestId('new-slug').fill('e2e-details-tale')
+  await page.getByTestId('new-thumb').fill('/thumbs/discover-japan.svg')
+  await page.getByTestId('new-category').selectOption('fairy-tales')
+  await page.getByTestId('new-country').selectOption('JP')
+  await expect(page.getByTestId('new-slug')).toHaveValue('e2e-details-tale')
+  await page.getByTestId('new-create').click()
+
+  // what was chosen at creation is loaded into the details form
+  await expect(page.getByTestId('details-form')).toBeVisible()
+  await expect(page.getByTestId('details-category')).toHaveValue('fairy-tales')
+  await expect(page.getByTestId('details-country')).toHaveValue('JP')
+  await expect(page.getByTestId('details-age-min')).toHaveValue('3')
+  await expect(page.getByTestId('details-age-max')).toHaveValue('10')
+  await expect(page.getByTestId('details-thumb')).toHaveValue(
+    '/thumbs/discover-japan.svg',
+  )
+
+  // a refused range: the message says why, and the stored values stay
+  await page.getByTestId('details-age-min').fill('12')
+  await page.getByTestId('details-age-max').fill('4')
+  await page.getByTestId('details-save').click()
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Ages must be whole numbers' }),
+  ).toBeVisible()
+  await expect(page.getByTestId('details-age-min')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  )
+
+  // a new range, category, country and thumbnail, saved together
+  await page.getByTestId('details-age-min').fill('11')
+  await page.getByTestId('details-age-max').fill('12')
+  await page.getByTestId('details-category').selectOption('animal-tales')
+  await page.getByTestId('details-country').selectOption('EG')
+  await page.getByTestId('details-thumb').fill('/thumbs/discover-egypt.svg')
+  await expect(page.getByTestId('thumb-new')).toBeVisible()
+  await expect(
+    page.getByTestId('thumb-current').locator('img'),
+  ).toHaveAttribute('src', '/thumbs/discover-japan.svg')
+  await page.getByTestId('details-save').click()
+  await expect(page.getByTestId('admin-msg')).toContainText('Saved')
+
+  // read back from the database: the form is rebuilt from the reloaded item
+  await expect(page.getByTestId('details-age-min')).toHaveValue('11')
+  await expect(page.getByTestId('details-age-max')).toHaveValue('12')
+  await expect(page.getByTestId('details-category')).toHaveValue('animal-tales')
+  await expect(page.getByTestId('details-country')).toHaveValue('EG')
+  await expect(page.getByTestId('details-thumb')).toHaveValue(
+    '/thumbs/discover-egypt.svg',
+  )
+  await expect(page.getByTestId('thumb-new')).toHaveCount(0)
+  await expect(
+    page.getByTestId('thumb-current').locator('img'),
+  ).toHaveAttribute('src', '/thumbs/discover-egypt.svg')
+})
+
 test('J10 every header navigation link loads a real page', async ({ page }) => {
   // Nine full page loads, each re-initializing the in-browser database: slow engines need headroom.
   test.setTimeout(240_000)

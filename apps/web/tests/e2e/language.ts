@@ -7,6 +7,7 @@ import { expect, type Page, type Route } from '@playwright/test'
 export type Strings = {
   nav: { home: string; interfaceLanguage: string }
   common: { languageFailed: string; retry: string; reload: string }
+  auth: { resetTitle: string; passwordUpdated: string }
   parentArea: {
     title: string
     languageSaved: string
@@ -139,12 +140,22 @@ export const noSidewaysScroll = (page: Page) =>
       document.documentElement.clientWidth,
   )
 
-/** The simulated `parents` row of the signed-in grown-up, with every write recorded. */
+/** The version the database records with a write: a new one every time, worded as PostgREST words it. */
+let versions = 0
+const nextVersion = () =>
+  `2026-11-28T00:00:00.${String(++versions).padStart(6, '0')}+00:00`
+
+/**
+ * The simulated `parents` row of the signed-in grown-up, with every write recorded. Like the database, it applies
+ * a write that names a version only while the row still has that version, at the moment it is answered.
+ */
 export async function accountRow(
   page: Page,
   row: { language: string; language_selected_at: string | null },
 ) {
   const writes: string[] = []
+  /** The version each write named, as it arrived (`eq.<version>` or `is.null`). */
+  const named: Array<string | null> = []
   let reads = 0
   let failReads = false
   let heldReads: Array<() => Promise<void>> | null = null
@@ -156,14 +167,22 @@ export async function accountRow(
         contentType: 'application/json',
         body: JSON.stringify(rows),
       })
+    const query = new URL(route.request().url()).searchParams
     if (route.request().method() === 'PATCH') {
       const { language } = route.request().postDataJSON() as {
         language: string
       }
       writes.push(language)
+      const version = query.get('language_selected_at')
+      named.push(version)
       const confirm = () => {
+        const held =
+          row.language_selected_at === null
+            ? 'is.null'
+            : `eq.${row.language_selected_at}`
+        if (version !== null && version !== held) return reply([])
         row.language = language
-        row.language_selected_at = new Date().toISOString()
+        row.language_selected_at = nextVersion()
         return reply([{ id: 'parent-1', ...row }])
       }
       // a refused update answers with no row, and changes nothing
@@ -171,8 +190,15 @@ export async function accountRow(
         return void heldWrites.push((ok) => (ok ? confirm() : reply([])))
       return confirm()
     }
-    reads++
+    // A save looks up the version without asking for the language: it is not a read of the saved language.
+    const columns = query.get('select')?.split(',') ?? []
+    const looking = !columns.includes('language')
+    if (!looking) reads++
     if (failReads) return route.fulfill({ status: 500, body: '{}' })
+    if (looking)
+      return reply([
+        { id: 'parent-1', language_selected_at: row.language_selected_at },
+      ])
     const asAsked = [{ id: 'parent-1', ...row }]
     if (heldReads) return void heldReads.push(() => reply(asAsked))
     return reply(asAsked)
@@ -180,17 +206,21 @@ export async function accountRow(
   return {
     row,
     writes,
+    named,
     reads: () => reads,
     failReads(value: boolean) {
       failReads = value
     },
-    /** From now on the test answers each save: confirmed or refused. */
+    /**
+     * From now on the test answers each save, confirmed or refused: the oldest waiting one, or the one at
+     * `index` among those waiting.
+     */
     holdWrites() {
       const waiting: Array<(confirmed: boolean) => Promise<void>> = []
       heldWrites = waiting
-      return async (confirmed: boolean) => {
-        await expect.poll(() => waiting.length).toBeGreaterThan(0)
-        await waiting.shift()!(confirmed)
+      return async (confirmed: boolean, index = 0) => {
+        await expect.poll(() => waiting.length).toBeGreaterThan(index)
+        await waiting.splice(index, 1)[0]!(confirmed)
       }
     },
     /** From now on the test decides when a read is answered. */

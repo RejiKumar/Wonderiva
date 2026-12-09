@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import ParentPanel from '../components/ParentPanel'
 import TextField from '../components/TextField'
+import { useHeldChoice } from '../components/useHeldChoice'
 import ChangePassword from './ChangePassword'
 import { LANGUAGES } from '../i18n/languages'
 import { useAccountLanguage } from '../i18n/accountLanguageContext'
@@ -21,7 +22,11 @@ export default function ParentArea() {
   const language = useLanguageState()
   const { choose, saving, saveStatus, clearSaveStatus, read, retryRead } =
     useAccountLanguage()
-  const languageSelect = useRef<HTMLSelectElement>(null)
+  // A key that only moves the selector saves nothing: the choice is made when it is confirmed (PD-9).
+  const languageChoice = useHeldChoice(
+    selectorValue(language),
+    (code) => void choose(code),
+  )
   const [profiles, setProfiles] = useState<ChildProfile[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
   const [nickname, setNickname] = useState('')
@@ -239,22 +244,32 @@ export default function ParentArea() {
         </ParentPanel>
 
         <ParentPanel title={t('parentArea.language')}>
-          <select
-            ref={languageSelect}
-            data-testid="language-select"
-            data-language-control
-            aria-label={t('parentArea.language')}
-            value={selectorValue(language)}
-            aria-busy={language.status === 'loading'}
-            onChange={(e) => void choose(e.target.value)}
-            className="min-h-[var(--hit-min-parent)] w-full rounded-[var(--radius-sm)] border border-[var(--color-slate)] bg-[var(--color-paper)] px-2 text-[length:var(--text-base)]"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code} lang={l.code}>
-                {l.native}
-              </option>
-            ))}
-          </select>
+          <div {...languageChoice.group}>
+            <select
+              {...languageChoice.select}
+              data-testid="language-select"
+              data-language-control
+              aria-label={t('parentArea.language')}
+              aria-busy={language.status === 'loading'}
+              className="min-h-[var(--hit-min-parent)] w-full rounded-[var(--radius-sm)] border border-[var(--color-slate)] bg-[var(--color-paper)] px-2 text-[length:var(--text-base)]"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code} lang={l.code}>
+                  {l.native}
+                </option>
+              ))}
+            </select>
+            {languageChoice.held !== null ? (
+              <Button
+                {...languageChoice.button}
+                data-testid="language-apply"
+                variant="parent"
+                className="mt-2"
+              >
+                {t('nav.applyLanguage')}
+              </Button>
+            ) : null}
+          </div>
           {read === 'failed' ? (
             <div
               role="alert"
@@ -268,7 +283,7 @@ export default function ParentArea() {
                 data-testid="language-read-retry"
                 onClick={() => {
                   // This message goes away while the account is read: keep focus beside it.
-                  languageSelect.current?.focus()
+                  languageChoice.select.ref.current?.focus()
                   retryRead()
                 }}
                 className="mt-2"
@@ -292,7 +307,9 @@ export default function ParentArea() {
             </p>
           ) : null}
           {saveStatus?.result === 'saved' &&
-          saveStatus.language === language.shown ? (
+          saveStatus.language === language.shown &&
+          // never "saved" beside another language, also one that is only held (I18N-9)
+          languageChoice.held === null ? (
             <p data-testid="language-saved" role="status" className="mt-2">
               {t('parentArea.languageSaved')}
             </p>

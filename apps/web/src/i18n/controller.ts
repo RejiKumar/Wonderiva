@@ -34,7 +34,11 @@ export function createLanguageController(host: LanguageHost, initial: string) {
     status: 'idle',
   }
   let latest = 0
-  let current: { code: string; request: LanguageRequest } | null = null
+  let current: {
+    code: string
+    request: LanguageRequest
+    wanted: (() => boolean) | undefined
+  } | null = null
   /** Counts what requests have put on screen, so an older fallback cannot cover it. */
   let appearances = 0
   let fallbacks = 0
@@ -46,26 +50,44 @@ export function createLanguageController(host: LanguageHost, initial: string) {
     listeners.forEach((listener) => listener())
   }
 
-  /** One download per language at a time. A failure is forgotten, so it can be tried again. */
-  function download(code: string): Promise<void> {
-    let running = downloads.get(code)
-    if (!running) {
-      running = host
-        .load(code)
-        .then((bundle) => host.add(code, bundle))
-        .finally(() => downloads.delete(code))
-      downloads.set(code, running)
+  /**
+   * The download under way for a language, shared by whoever waits for it. A failure is forgotten, so it can be
+   * tried again. A download may also never end (I18N-9 A-5): `again` starts a further attempt beside it.
+   * Whichever arrives first serves; the newest attempt decides a failure.
+   */
+  function download(code: string, again: boolean): Promise<void> {
+    const earlier = downloads.get(code)
+    if (earlier && !again) return earlier
+    const attempt = host.load(code).then((bundle) => host.add(code, bundle))
+    const running = earlier
+      ? new Promise<void>((resolve, reject) => {
+          earlier.then(resolve, () => undefined)
+          attempt.then(resolve, reject)
+        })
+      : attempt
+    downloads.set(code, running)
+    const forget = () => {
+      if (downloads.get(code) === running) downloads.delete(code)
     }
+    running.then(forget, forget)
     return running
   }
 
-  function request(code: string): LanguageRequest {
+  /**
+   * `wanted` is asked when a download ends: a request nobody wants any more changes nothing (A-7). A request
+   * made without it is wanted for as long as it is the latest.
+   */
+  function request(code: string, wanted?: () => boolean): LanguageRequest {
     // Asking again for what is already on its way, or already shown, is not a new request.
     const repeated =
       current?.code === code &&
       (state.status === 'loading' ||
         (state.status === 'idle' && host.isLoaded(code)))
-    if (repeated) return current!.request
+    if (repeated) {
+      // Someone who wants it whatever happens has joined.
+      if (!wanted) current!.wanted = undefined
+      return current!.request
+    }
 
     const ticket = ++latest
     const isLatest = () => ticket === latest
@@ -76,21 +98,32 @@ export function createLanguageController(host: LanguageHost, initial: string) {
       return 'applied'
     }
 
+    /** True if this request may no longer say how it ended. One nobody wants any more is withdrawn. */
+    const over = () => {
+      if (!isLatest()) return true
+      const asking = current?.wanted
+      if (!asking || asking()) return false
+      latest++
+      current = null
+      set({ requested: state.shown, shown: state.shown, status: 'idle' })
+      return true
+    }
+
     let done: Promise<LanguageOutcome>
     if (host.isLoaded(code)) done = Promise.resolve(show())
     else {
       set({ requested: code, shown: state.shown, status: 'loading' })
-      done = download(code).then(
-        () => (isLatest() ? show() : 'superseded'),
+      done = download(code, true).then(
+        () => (over() ? 'superseded' : show()),
         () => {
-          if (!isLatest()) return 'superseded'
+          if (over()) return 'superseded'
           set({ requested: code, shown: state.shown, status: 'failed' })
           return 'failed'
         },
       )
     }
     const next = { done, isLatest }
-    current = { code, request: next }
+    current = { code, request: next, wanted }
     return next
   }
 
@@ -121,7 +154,7 @@ export function createLanguageController(host: LanguageHost, initial: string) {
     }
 
     if (host.isLoaded(code)) return Promise.resolve(apply())
-    return download(code).then(apply, () => {
+    return download(code, false).then(apply, () => {
       if (stale()) return 'superseded'
       if (settled()) {
         current = null

@@ -27,6 +27,13 @@ import { useData } from '../state/DataContext'
 import { useAsync } from '../state/useAsync'
 import { useUiLang } from '../state/useCatalogue'
 import { AsyncBoundary } from '../ui/Status'
+import {
+  CategoryCountryFields,
+  DetailsForm,
+  MetaMessages,
+} from './AdminDetails'
+import { useAdminLists, type AdminLists } from '../state/useAdminLists'
+import type { AsyncState } from '../state/useAsync'
 
 const STATUSES: PublishStatus[] = ['draft', 'review', 'published', 'archived']
 const MEDIA_KINDS: MediaInput['kind'][] = [
@@ -45,10 +52,12 @@ function messageOf(e: unknown): string {
 function Editor({
   item,
   admin,
+  lists,
   onChanged,
 }: {
   item: ContentItem
   admin: AdminRepository
+  lists: AsyncState<AdminLists>
   onChanged: () => void
 }) {
   const { t } = useTranslation()
@@ -182,6 +191,15 @@ function Editor({
           {msg.text}
         </p>
       ) : null}
+
+      <DetailsForm
+        key={`${item.id}|${item.ageMin}|${item.ageMax}|${item.thumbnailUrl}|${item.categorySlug}|${item.countryCode}`}
+        item={item}
+        admin={admin}
+        lists={lists}
+        onSaved={onChanged}
+        onMessage={setMsg}
+      />
 
       <h3>{t('admin.translations')}</h3>
       <form
@@ -357,6 +375,7 @@ function Studio({ admin }: { admin: AdminRepository }) {
   })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [createError, setCreateError] = useState<string | null>(null)
+  const lists = useAdminLists()
   const current = state.data?.find((i) => i.id === selected) ?? null
 
   async function create(e: FormEvent) {
@@ -385,6 +404,7 @@ function Studio({ admin }: { admin: AdminRepository }) {
         className="wv-panel"
         onSubmit={(e) => void create(e)}
         aria-label={t('admin.new')}
+        noValidate
       >
         <h2>{t('admin.new')}</h2>
         <div className="wv-controls" style={{ justifyContent: 'flex-start' }}>
@@ -403,9 +423,20 @@ function Studio({ admin }: { admin: AdminRepository }) {
             <select
               className="wv-select"
               value={form.contentType}
-              onChange={(e) =>
-                setForm({ ...form, contentType: e.target.value as ContentType })
-              }
+              onChange={(e) => {
+                const contentType = e.target.value as ContentType
+                // A category belongs to one type: do not carry it over to another.
+                const fits = lists.data?.categories.some(
+                  (c) =>
+                    c.slug === form.categorySlug &&
+                    c.contentType === contentType,
+                )
+                setForm({
+                  ...form,
+                  contentType,
+                  categorySlug: fits ? form.categorySlug : null,
+                })
+              }}
             >
               {CONTENT_TYPES.map((c) => (
                 <option key={c} value={c}>
@@ -470,6 +501,19 @@ function Studio({ admin }: { admin: AdminRepository }) {
               data-testid="new-thumb"
             />
           </label>
+          <CategoryCountryFields
+            type={form.contentType}
+            category={form.categorySlug ?? ''}
+            country={form.countryCode ?? ''}
+            onCategory={(slug) =>
+              setForm({ ...form, categorySlug: slug || null })
+            }
+            onCountry={(code) =>
+              setForm({ ...form, countryCode: code || null })
+            }
+            lists={lists}
+            testIdPrefix="new"
+          />
           <button
             className="wv-btn wv-btn--small"
             type="submit"
@@ -478,6 +522,11 @@ function Studio({ admin }: { admin: AdminRepository }) {
             {t('admin.create')}
           </button>
         </div>
+        <MetaMessages
+          errors={errors}
+          thumbnail={form.thumbnailUrl}
+          idPrefix="new"
+        />
         {Object.keys(errors).length ? (
           <p role="alert" className="wv-status--error">
             {t('admin.invalid')}
@@ -557,7 +606,12 @@ function Studio({ admin }: { admin: AdminRepository }) {
         </AsyncBoundary>
       </section>
       {current ? (
-        <Editor item={current} admin={admin} onChanged={state.reload} />
+        <Editor
+          item={current}
+          admin={admin}
+          lists={lists}
+          onChanged={state.reload}
+        />
       ) : null}
     </div>
   )

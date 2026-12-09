@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { matchPath } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { languageController, requestLanguage, restoreLanguage } from './index'
 import type { LanguageRequest } from './controller'
@@ -57,14 +58,16 @@ interface Unshown {
 /** Bookkeeping of one signed-in session; replaced when the user changes. */
 interface Session {
   userId: string | null
-  /** Number of the latest choice, and of the latest choice that reached the save queue. */
+  /** Number of the latest choice, of the latest save, and of the newest save the account has confirmed. */
   choice: number
   save: number
+  kept: number
   /** Saves the account has confirmed: an older read must not undo them. */
   written: number
-  saving: number
-  /** One write at a time, in the order chosen. */
-  queue: Promise<void>
+  /** The latest save has not been answered. */
+  saving: boolean
+  /** Writes sent and not yet answered, whichever they are. */
+  unanswered: number
   /** The language the account is known to hold. */
   confirmed: string | null
   /** A language the account would not keep: no screen is to be held on it. */
@@ -78,9 +81,10 @@ const newSession = (userId: string | null): Session => ({
   userId,
   choice: 0,
   save: 0,
+  kept: 0,
   written: 0,
-  saving: 0,
-  queue: Promise.resolve(),
+  saving: false,
+  unanswered: 0,
   confirmed: null,
   refused: null,
   unshown: null,
@@ -90,17 +94,23 @@ const newSession = (userId: string | null): Session => ({
 const downloading = ({ unshown }: Session) =>
   !!unshown && !unshown.failed && unshown.request.isLatest()
 
+/** The addresses of the grown-up screens: moving between them, or within one, is not leaving. */
+const GROWN_UP = ['/parent', '/parent/reset']
+const isGrownUpAddress = (path: string) =>
+  GROWN_UP.some((screen) => !!matchPath(screen, path))
+
 /**
  * The interface language of the grown-up account (ACC-4, ACC-10). Reads the saved choice once per sign-in,
  * saves new choices after they are shown, and keeps the device copy. It never writes on its own.
  */
 export function AccountLanguageProvider({ children }: { children: ReactNode }) {
-  const { status, user, readLanguage, updateLanguage } = useAuth()
+  const { status, user, readLanguage, updateLanguage, currentUserId } =
+    useAuth()
   const userId = status === 'signedIn' ? (user?.id ?? null) : null
   const [view, setView] = useState<View>(() => newView(null))
   const [copy, setCopy] = useState(readDeviceLanguage)
   const session = useRef<Session>(newSession(null))
-  const auth = useRef({ readLanguage, updateLanguage })
+  const auth = useRef({ readLanguage, updateLanguage, currentUserId })
 
   // Adjusted while rendering, so no screen ever sees the previous account's state.
   if (status !== 'loading' && view.userId !== userId) {
@@ -148,8 +158,8 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
   )
 
   useLayoutEffect(() => {
-    auth.current = { readLanguage, updateLanguage }
-  }, [readLanguage, updateLanguage])
+    auth.current = { readLanguage, updateLanguage, currentUserId }
+  }, [readLanguage, updateLanguage, currentUserId])
 
   // One read per user per sign-in: keyed on the user, so token refreshes do nothing.
   useLayoutEffect(() => {
@@ -170,9 +180,16 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
       // A language the account refused may still be on screen: it is not one to stay on.
       const refused = shown === mine.refused
       mine.left = false
+      // A download can end after the reader has gone and before React has taken that in. The browser's address
+      // and the signed-in account are the first to know (A-7).
+      const address = window.location.pathname
+      const stillThere = () =>
+        auth.current.currentUserId() === mine.userId &&
+        (window.location.pathname === address ||
+          isGrownUpAddress(window.location.pathname))
       const unshown: Unshown = {
         language,
-        request: requestLanguage(language),
+        request: requestLanguage(language, stillThere),
         failed: false,
       }
       mine.unshown = unshown
@@ -196,63 +213,62 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
       if (session.current !== mine) return
 
       const save = ++mine.save
-      mine.saving++
+      mine.saving = true
       patch(mine, {
         ...(mine.choice === choice ? { hold: language } : {}),
         saving: language,
         saveStatus: null,
       })
-      mine.queue = mine.queue
-        .then(async () => {
-          // A newer save is waiting, or someone else has signed in: do not send this one.
-          if (session.current !== mine || mine.save !== save) return
-          const result = await auth.current.updateLanguage(
-            language,
-            mine.userId ?? undefined,
-          )
-          if (session.current !== mine) return
-          if (result.ok) {
-            mine.written++
-            mine.confirmed = language
-            remember(language)
-            patch(mine, { read: 'ready', saved: language })
-          }
-          // A newer save is on its way: that one decides what is said.
-          if (mine.save !== save) return
-          if (result.ok) {
-            mine.refused = null
-            // Not announced when a newer choice is already on its way.
-            patch(
-              mine,
-              mine.choice === choice
-                ? {
-                    saving: null,
-                    hold: null,
-                    saveStatus: { language, result: 'saved' },
-                  }
-                : { saving: null },
-            )
-            return
-          }
-          mine.refused = language === mine.confirmed ? null : language
-          // ACC-4: the grown-up screen, if it is still there, goes back to what the account holds, or to the
-          // fallback when it holds nothing known. No other screen is touched (A-7).
-          patch(
-            mine,
-            {
-              saving: null,
-              hold: null,
-              saveStatus: { language, result: 'failed' },
-            },
-            true,
-          )
+      // Sent at once: an earlier write may never be answered, and the database will not store it over this one.
+      const overtaking = mine.unanswered > 0
+      mine.unanswered++
+      const result = await auth.current
+        .updateLanguage(language, mine.userId ?? undefined, {
+          wanted: () => session.current === mine && mine.save === save,
+          overtaking,
         })
-        // One unexpected failure must not stop every later save.
-        .catch(() => undefined)
-        .finally(() => {
-          mine.saving--
-        })
-      await mine.queue
+        .catch(() => ({ ok: false }))
+      mine.unanswered--
+      if (session.current !== mine) return
+      // Confirmed writes count in the order sent, not in the order answered.
+      if (result.ok && save > mine.kept) {
+        mine.kept = save
+        mine.written++
+        mine.confirmed = language
+        if (mine.refused === language) mine.refused = null
+        remember(language)
+        patch(mine, { read: 'ready', saved: language })
+      }
+      // A newer save is on its way: that one decides what is said.
+      if (mine.save !== save) return
+      mine.saving = false
+      if (result.ok) {
+        mine.refused = null
+        // Not announced when a newer choice is already on its way.
+        patch(
+          mine,
+          mine.choice === choice
+            ? {
+                saving: null,
+                hold: null,
+                saveStatus: { language, result: 'saved' },
+              }
+            : { saving: null },
+        )
+        return
+      }
+      mine.refused = language === mine.confirmed ? null : language
+      // ACC-4: the grown-up screen, if it is still there, goes back to what the account holds, or to the
+      // fallback when it holds nothing known. No other screen is touched (A-7).
+      patch(
+        mine,
+        {
+          saving: null,
+          hold: null,
+          saveStatus: { language, result: 'failed' },
+        },
+        true,
+      )
     },
     [patch, remember],
   )
@@ -292,7 +308,11 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
   const retryRead = useCallback(() => {
     const mine = session.current
     if (!mine.userId) return
-    patch(mine, { read: 'loading', hold: null, saveStatus: null }, true)
+    // Reading again gives up no outstanding choice: one still downloading, or shown and awaiting the account,
+    // keeps the screen and goes on saying that it is being saved (I18N-9).
+    if (mine.saving || downloading(mine)) patch(mine, { read: 'loading' })
+    // Otherwise the screen is free to show what the account holds.
+    else patch(mine, { read: 'loading', hold: null, saveStatus: null }, true)
     read(mine)
   }, [patch, read])
 
@@ -307,7 +327,7 @@ export function AccountLanguageProvider({ children }: { children: ReactNode }) {
     // already changed and the next screen has yet to ask, so a download ending now would still be the latest.
     if (downloading(mine)) requestLanguage(languageController.getState().shown)
     // A save on its way settles the matter itself.
-    if (mine.saving > 0) return
+    if (mine.saving) return
     setView((v) => ({ ...v, hold: null }))
   }, [])
 

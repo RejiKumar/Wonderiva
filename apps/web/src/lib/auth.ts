@@ -169,33 +169,91 @@ async function currentUserId(client: SupabaseClient): Promise<string | null> {
   return data.user?.id ?? null
 }
 
+/** Where one save stands among the others of its session. */
+export interface SaveOrder {
+  /** False once a newer choice has replaced this one: it is then not written. */
+  wanted: () => boolean
+  /**
+   * True if an earlier write of this session was still unanswered when this one was made. Only then is a version
+   * that moves under this save taken to be that write arriving, and the save tried again. Otherwise someone else
+   * has chosen since, and this choice does not replace theirs.
+   */
+  overtaking: boolean
+}
+
+const ALONE: SaveOrder = { wanted: () => true, overtaking: false }
+
+/** How often one save looks again after finding that the choice was stored by an earlier write meanwhile. */
+const SAVE_ATTEMPTS = 5
+
+/**
+ * When the account's choice was last recorded (`parents.language_selected_at`, set by the database on every
+ * write of the language), exactly as the database words it. Null inside: no choice recorded. Null: unknown.
+ */
+async function choiceVersion(
+  client: SupabaseClient,
+  userId: string,
+): Promise<{ at: string | null } | null> {
+  const { data, error } = await client
+    .from('parents')
+    .select('id, language_selected_at')
+    .eq('id', userId)
+  const row = data?.length === 1 ? data[0] : null
+  if (error || row?.id !== userId) return null
+  return { at: (row.language_selected_at as string | null) ?? null }
+}
+
 /**
  * ACC-4: success means the account row came back holding the new value. An update that matches no row is
  * not an error to the database, so the returned row is what proves the save. Database text is not passed on.
+ *
+ * A write may never be answered, and giving up on it here would not stop the database from applying it later. So
+ * every write names the version it replaces: once a newer choice has been stored, an older write matches no row,
+ * whenever it arrives (I18N-9). A write refused because an earlier one of this session moved the version is tried
+ * again, while it is still the one wanted.
  */
 export async function updateLanguage(
   client: SupabaseClient,
   language: string,
   /** The account the choice was made in; nothing is written if another one is signed in by now. */
   expectedUserId?: string,
+  { wanted, overtaking }: SaveOrder = ALONE,
 ): Promise<AuthResult> {
+  const failed: AuthResult = { ok: false, code: 'generic' }
   try {
     const userId = await currentUserId(client)
     if (!userId)
       return { ok: false, message: GENERIC_AUTH_ERROR, code: 'invalid' }
-    if (expectedUserId && expectedUserId !== userId)
-      return { ok: false, code: 'generic' }
-    const { data, error } = await client
-      .from('parents')
-      .update({ language })
-      .eq('id', userId)
-      .select('id, language')
-    const row = data?.length === 1 ? data[0] : null
-    if (error || row?.id !== userId || row?.language !== language)
-      return { ok: false, code: 'generic' }
-    return { ok: true }
+    if (expectedUserId && expectedUserId !== userId) return failed
+    let version = await choiceVersion(client, userId)
+    for (let attempt = 0; version && attempt < SAVE_ATTEMPTS; attempt++) {
+      // Asked after the version was read: a newer choice made from here on is stored over this one, never under.
+      if (!wanted()) return failed
+      const write = client.from('parents').update({ language }).eq('id', userId)
+      const { data, error } = await (
+        version.at === null
+          ? write.is('language_selected_at', null)
+          : write.eq('language_selected_at', version.at)
+      ).select('id, language')
+      if (error) return failed
+      if (data?.length) {
+        const row = data.length === 1 ? data[0] : null
+        return row?.id === userId && row.language === language
+          ? { ok: true }
+          : failed
+      }
+      // No row: either the account refuses, or another write got there since the version was read.
+      if (!overtaking) return failed
+      const now: { at: string | null } | null = await choiceVersion(
+        client,
+        userId,
+      )
+      if (!now || now.at === version.at) return failed
+      version = now
+    }
+    return failed
   } catch {
-    return { ok: false, code: 'generic' }
+    return failed
   }
 }
 

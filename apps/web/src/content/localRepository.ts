@@ -209,32 +209,38 @@ export function createLocalAdmin(): AdminRepository {
       return one(rows[0].id)
     },
     async updateMeta(id, p) {
+      // One statement for every changed field, so a rejected value leaves all of them as they were (moving
+      // the range from 3-10 to 11-12 in two steps would break age_min <= age_max in between).
+      const sets: string[] = []
+      const args: unknown[] = [id]
+      const set = (column: string, value: unknown) => {
+        args.push(value)
+        sets.push(`${column} = $${args.length}`)
+      }
+      if (p.thumbnailUrl !== undefined)
+        set('thumbnail_url', p.thumbnailUrl.trim() || null)
+      if (p.ageMin !== undefined) set('age_min', p.ageMin)
+      if (p.ageMax !== undefined) set('age_max', p.ageMax)
+      if (p.countryCode !== undefined) set('country_code', p.countryCode)
       await run('authenticated', async (sql) => {
-        if (p.thumbnailUrl !== undefined)
-          await sql(
-            'update public.content_items set thumbnail_url = $2 where id = $1',
-            [id, p.thumbnailUrl || null],
-          )
-        if (p.ageMin !== undefined)
-          await sql(
-            'update public.content_items set age_min = $2 where id = $1',
-            [id, p.ageMin],
-          )
-        if (p.ageMax !== undefined)
-          await sql(
-            'update public.content_items set age_max = $2 where id = $1',
-            [id, p.ageMax],
-          )
-        if (p.countryCode !== undefined)
-          await sql(
-            'update public.content_items set country_code = $2 where id = $1',
-            [id, p.countryCode],
-          )
-        if (p.categorySlug !== undefined)
-          await sql(
-            `update public.content_items set category_id = ${categoryId.replace('$X', '$2')} where id = $1`,
-            [id, p.categorySlug],
-          )
+        if (p.categorySlug !== undefined) {
+          if (p.categorySlug === null) set('category_id', null)
+          else {
+            const found = await sql(
+              'select id from public.categories where slug = $1',
+              [p.categorySlug],
+            )
+            // An unknown category must not quietly clear the one the item has.
+            if (!found.length) throw new Error('Unknown category')
+            set('category_id', found[0].id)
+          }
+        }
+        if (!sets.length) return
+        const done = await sql(
+          `update public.content_items set ${sets.join(', ')} where id = $1 returning id`,
+          args,
+        )
+        if (!done.length) throw new Error('Nothing was updated')
       })
     },
     async upsertTranslation(id, t) {

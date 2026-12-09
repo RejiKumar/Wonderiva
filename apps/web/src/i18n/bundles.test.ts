@@ -50,6 +50,50 @@ describe('bundle source', () => {
     await expect(source.load('ml')).rejects.toThrow()
   })
 
+  // I18N-9 A-5: a second import of a module on its way waits for the first, which may never end.
+  it('fetches the file while an import of the same bundle has not ended', async () => {
+    const chunk = vi.fn(() => new Promise<unknown>(() => undefined))
+    const fetchFile = vi.fn(async () => answer(bundle))
+    const source = createBundleSource(
+      { ml: chunk },
+      { ml: '/ml.json' },
+      fetchFile,
+    )
+    void source.load('ml')
+    await expect(source.load('ml')).resolves.toEqual(bundle)
+    await expect(source.load('ml')).resolves.toEqual(bundle)
+    expect(chunk).toHaveBeenCalledTimes(1)
+    expect(fetchFile).toHaveBeenCalledTimes(2)
+  })
+
+  it('imports again once an import has ended well', async () => {
+    const chunk = vi.fn(async () => bundle)
+    const fetchFile = vi.fn()
+    const source = createBundleSource(
+      { ml: chunk },
+      { ml: '/ml.json' },
+      fetchFile,
+    )
+    await source.load('ml')
+    await source.load('ml')
+    expect(chunk).toHaveBeenCalledTimes(2)
+    expect(fetchFile).not.toHaveBeenCalled()
+  })
+
+  it('does not let a fetch wait for an earlier one through the HTTP cache', async () => {
+    const fetched = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(answer(bundle))
+    const source = createBundleSource(
+      { ml: () => new Promise<unknown>(() => undefined) },
+      { ml: '/ml.json' },
+    )
+    void source.load('ml')
+    await source.load('ml')
+    expect(fetched).toHaveBeenCalledWith('/ml.json', { cache: 'no-store' })
+    fetched.mockRestore()
+  })
+
   it('rejects a language it has no bundle for', async () => {
     const source = createBundleSource({}, {}, vi.fn())
     await expect(source.load('xx')).rejects.toThrow()

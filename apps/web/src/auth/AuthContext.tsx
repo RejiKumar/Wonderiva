@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -18,6 +19,7 @@ import {
   updateLanguage as libUpdateLanguage,
   readLanguage as libReadLanguage,
   type SavedLanguage,
+  type SaveOrder,
   changePassword as libChangePassword,
   completePasswordRecovery as libCompletePasswordRecovery,
   NOT_CONFIGURED_ERROR,
@@ -44,7 +46,10 @@ export interface AuthContextValue {
   updateLanguage: (
     language: string,
     expectedUserId?: string,
+    order?: SaveOrder,
   ) => Promise<AuthResult>
+  /** Who is signed in, known as soon as the client says so, before any screen has taken it in. */
+  currentUserId: () => string | null
   /** The signed-in account's saved interface language (ACC-10). */
   readLanguage: (expectedUserId: string) => Promise<SavedLanguage>
   /**
@@ -83,12 +88,15 @@ export function AuthProvider({
   const [user, setUser] = useState<AuthUser | null>(null)
   const [recoveryUserId, setRecoveryUserId] = useState<string | null>(null)
   const recovery = recoveryUserId !== null && user?.id === recoveryUserId
+  const signedIn = useRef<string | null>(null)
+  const currentUserId = useCallback(() => signedIn.current, [])
 
   useEffect(() => {
     if (!resolved) return
     let cancelled = false
     const apply = (next: { id: string; email?: string } | null) => {
       if (cancelled) return
+      signedIn.current = next?.id ?? null
       setUser(next ? toAuthUser(next) : null)
       setStatus(next ? 'signedIn' : 'signedOut')
     }
@@ -130,6 +138,7 @@ export function AuthProvider({
         }
       const result = await libSignIn(resolved, input)
       if (result.ok && result.userId) {
+        signedIn.current = result.userId
         setRecoveryUserId(null)
         setUser({ id: result.userId, email: input.email.trim() })
         setStatus('signedIn')
@@ -149,6 +158,7 @@ export function AuthProvider({
         }
       const result = await libSignUp(resolved, input)
       if (result.ok && result.userId) {
+        signedIn.current = result.userId
         setRecoveryUserId(null)
         setUser({ id: result.userId, email: input.email.trim() })
         setStatus('signedIn')
@@ -161,6 +171,7 @@ export function AuthProvider({
   const signOut = useCallback(async () => {
     setRecoveryUserId(null) // first, so it is gone even if the request fails
     if (resolved) await libSignOut(resolved)
+    signedIn.current = null
     setUser(null)
     setStatus('signedOut')
   }, [resolved])
@@ -170,6 +181,7 @@ export function AuthProvider({
       return { ok: false, message: NOT_CONFIGURED_ERROR, code: 'notConfigured' }
     const result = await libDeleteAccount(resolved)
     if (result.ok) {
+      signedIn.current = null
       setRecoveryUserId(null)
       setUser(null)
       setStatus('signedOut')
@@ -178,14 +190,18 @@ export function AuthProvider({
   }, [resolved])
 
   const updateLanguage = useCallback(
-    async (language: string, expectedUserId?: string): Promise<AuthResult> => {
+    async (
+      language: string,
+      expectedUserId?: string,
+      order?: SaveOrder,
+    ): Promise<AuthResult> => {
       if (!resolved)
         return {
           ok: false,
           message: NOT_CONFIGURED_ERROR,
           code: 'notConfigured',
         }
-      return libUpdateLanguage(resolved, language, expectedUserId)
+      return libUpdateLanguage(resolved, language, expectedUserId, order)
     },
     [resolved],
   )
@@ -258,6 +274,7 @@ export function AuthProvider({
       signOut,
       deleteAccount,
       updateLanguage,
+      currentUserId,
       readLanguage,
       recovery,
       requestPasswordReset,
@@ -273,6 +290,7 @@ export function AuthProvider({
       signOut,
       deleteAccount,
       updateLanguage,
+      currentUserId,
       readLanguage,
       recovery,
       requestPasswordReset,

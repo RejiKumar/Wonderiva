@@ -23,33 +23,48 @@ interface Waiting {
  * completion order can be produced without timing.
  */
 export function holdBundles() {
-  const waiting = new Map<string, Waiting>()
+  /** The attempts pending for each language, oldest first. */
+  const waiting = new Map<string, Waiting[]>()
   const spy = vi.spyOn(bundleSource, 'load').mockImplementation(
     (code) =>
       new Promise((resolve, reject) => {
-        waiting.set(code, {
-          succeed: () => resolve(real.get(code)),
-          fail: () => reject(new Error('Failed to fetch')),
-        })
+        waiting.set(code, [
+          ...(waiting.get(code) ?? []),
+          {
+            succeed: () => resolve(real.get(code)),
+            fail: () => reject(new Error('Failed to fetch')),
+          },
+        ])
       }),
   )
-  async function end(code: string, how: keyof Waiting) {
+  /** Ends every pending attempt, or only the one at `index`. */
+  async function end(code: string, how: keyof Waiting, index?: number) {
     await waitFor(() =>
       expect(waiting.has(code), `${code} requested`).toBe(true),
     )
-    const request = waiting.get(code)!
-    waiting.delete(code)
+    const attempts = waiting.get(code)!
+    const ended =
+      index === undefined ? attempts.splice(0) : attempts.splice(index, 1)
+    expect(ended.length, `attempt ${index} for ${code}`).toBeGreaterThan(0)
+    if (!attempts.length) waiting.delete(code)
     // the macrotask lets every continuation of the finished download run
     await act(async () => {
-      request[how]()
+      for (const attempt of ended) attempt[how]()
       await new Promise((done) => setTimeout(done, 0))
     })
   }
   return {
     spy,
     pending: () => [...waiting.keys()],
-    arrive: (code: string) => end(code, 'succeed'),
-    fail: (code: string) => end(code, 'fail'),
+    arrive: (code: string, index?: number) => end(code, 'succeed', index),
+    fail: (code: string, index?: number) => end(code, 'fail', index),
+    /** Ends the download at this very moment, inside the caller's own task. */
+    release(code: string) {
+      const attempts = waiting.get(code)
+      expect(attempts, `${code} requested`).toBeDefined()
+      waiting.delete(code)
+      for (const attempt of attempts!) attempt.succeed()
+    },
     /** Leaves nothing in flight for the next test. */
     async drain() {
       for (const code of [...waiting.keys()]) await end(code, 'fail')

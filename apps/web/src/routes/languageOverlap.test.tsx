@@ -280,6 +280,42 @@ describe('when the saved language itself cannot be downloaded', () => {
     return { fake, answer }
   }
 
+  // A-8, PD-6 (milestone §13.2, rules 2 and 4): the refused language stays on screen while the saved one cannot
+  // be downloaded. It is not presented as saved.
+  it('leaves the refused language on screen, never as saved, while the saved one is on its way and after it fails', async () => {
+    const { fake, answer } = await refusedBeforeSpanishLoaded()
+    await answer(0, refused)
+    expect(lang()).toBe('ta')
+    // as while any language downloads, the selector shows what was asked for (A-3)
+    expect(select().value).toBe('es')
+    expect(select()).toHaveAttribute('aria-busy', 'true')
+    expect(byId('language-error')).toHaveTextContent(
+      ta.parentArea.languageNotSaved,
+    )
+    expect(byId('language-saving')).not.toBeInTheDocument()
+    expect(byId('language-saved')).not.toBeInTheDocument()
+    expect(notice()).not.toBeInTheDocument() // still downloading
+    await bundles.fail('es')
+    expectScreen('ta')
+    expectNotice('Español', 'ta')
+    expect(byId('language-error')).toBeInTheDocument()
+    expect(byId('language-saved')).not.toBeInTheDocument()
+    expect(copy()).toBe('"es"')
+    expect(writes(fake)).toEqual(['ta'])
+  })
+
+  it('shows the saved language on a later visit once it can be downloaded', async () => {
+    const { answer } = await refusedBeforeSpanishLoaded()
+    await answer(0, refused)
+    await bundles.fail('es')
+    fireEvent.click(screen.getByText('probe-child'))
+    await flush()
+    fireEvent.click(screen.getByText('probe-account'))
+    await screen.findByTestId('language-select')
+    await bundles.arrive('es')
+    expectScreen('es')
+  })
+
   it('reports it, and Try again brings it back', async () => {
     const { fake, answer } = await refusedBeforeSpanishLoaded()
     await answer(0, refused)
@@ -391,6 +427,87 @@ describe('a change of user while a choice is unsettled', () => {
     expectScreen('hi')
     expect(notice()).not.toBeInTheDocument()
     expect(byId('language-error')).not.toBeInTheDocument()
+  })
+
+  // T-4: an account with no language of its own leads to the same screen language as before the choice, so
+  // nothing would ask again later: only the change of user can drop the earlier account's unfinished language.
+  describe.each([
+    [
+      'holds no choice',
+      async (fake: FakeClient) => {
+        fake.__account.language = 'en'
+        fake.__account.language_selected_at = null
+      },
+    ],
+    [
+      'cannot be read',
+      async (fake: FakeClient) => {
+        fake.__answerParentsRead(async () => refused)
+      },
+    ],
+    [
+      'has not been read yet',
+      async (fake: FakeClient) => {
+        fake.__answerParentsRead(() => new Promise(() => undefined))
+      },
+    ],
+  ])('and the next account %s', (_name, account) => {
+    /** A grown-up with no saved language, English on screen; their choice does not settle. */
+    async function openUnchosen() {
+      const fake = fakeClient({ sessionUser: PARENT, account: unmarked })
+      mount(fake)
+      await screen.findByTestId('language-select')
+      await flush()
+      expectScreen('en')
+      return fake
+    }
+
+    it('it does not inherit the earlier download', async () => {
+      const fake = await openUnchosen()
+      choose('ml')
+      expect(select().value).toBe('ml')
+      await account(fake)
+      await become(fake, OTHER)
+      // at once, not only when the download ends
+      expect(select().value).toBe('en')
+      expect(select()).toHaveAttribute('aria-busy', 'false')
+      await bundles.arrive('ml')
+      expectScreen('en')
+      expect(notice()).not.toBeInTheDocument()
+      expect(byId('language-saving')).not.toBeInTheDocument()
+      expect(byId('language-saved')).not.toBeInTheDocument()
+      expect(writes(fake)).toEqual([])
+    })
+
+    it('it does not inherit the earlier failure', async () => {
+      const fake = await openUnchosen()
+      choose('ml')
+      await bundles.fail('ml')
+      expectNotice('മലയാളം', 'en')
+      await account(fake)
+      await become(fake, OTHER)
+      expectScreen('en')
+      expect(notice()).not.toBeInTheDocument()
+      expect(writes(fake)).toEqual([])
+    })
+  })
+
+  it('the next account inherits neither the unanswered save nor its message', async () => {
+    const fake = await openSpanish()
+    const answer = heldSaves(fake)
+    choose('ta')
+    await bundles.arrive('ta')
+    expect(byId('language-saving')).toBeInTheDocument()
+    fake.__account.language = 'en'
+    fake.__account.language_selected_at = null
+    await become(fake, OTHER)
+    expectScreen('en')
+    expect(byId('language-saving')).not.toBeInTheDocument()
+    await answer(0, saved('ta'))
+    expectScreen('en')
+    expect(byId('language-saved')).not.toBeInTheDocument()
+    expect(byId('language-error')).not.toBeInTheDocument()
+    expect(copy()).toBeNull()
   })
 
   it('sign-out keeps the language on screen, whatever was still downloading', async () => {

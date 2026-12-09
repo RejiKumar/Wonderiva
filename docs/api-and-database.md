@@ -121,6 +121,8 @@ A `parents` row is created by the `on_auth_user_created` trigger (migration 1) w
 
 Limit: whoever chose English before migration 9 must choose it once more to have it restored. An owner's SQL edit of `language` also records a choice.
 
+**Saving the choice** (uncommitted work after `47a4e77`; approved 2026-12-08, PD-4 and PD-5. The application must not be released before migration 9 is applied and verified on the target project). The app reads `id, language_selected_at` of the signed-in parent, then updates `language` only where `language_selected_at` still has that value (`is null` when none is recorded). The trigger records a new value with every such write, so an older request that arrives late matches no row. It retries, up to five writes, only when an earlier save from the same page was still unanswered. Saving therefore needs migration 9 as well as reading. No grant, policy or migration changed. Tested against the migrations in PGlite (`tests/db/saveOrder.test.ts`); not verified through PostgREST or a hosted project.
+
 ## Hardening migration `20261125120000_hardening.sql`
 - `media` bucket no longer accepts `image/svg+xml` (SVG can carry script). Existing SVG objects are not deleted: audit `storage.objects` after applying.
 - `user_roles.user_id` now references `auth.users(id) on delete cascade`; orphaned roles are removed during the migration.

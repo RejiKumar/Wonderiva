@@ -42,8 +42,11 @@ export const languageController = createLanguageController(
 show(DEFAULT_LANGUAGE)
 
 /** Asks for an interface language. An unsupported code means English (I18N-9). */
-export const requestLanguage = (code: string) =>
-  languageController.request(isSupported(code) ? code : DEFAULT_LANGUAGE)
+export const requestLanguage = (code: string, wanted?: () => boolean) =>
+  languageController.request(
+    isSupported(code) ? code : DEFAULT_LANGUAGE,
+    wanted,
+  )
 
 export const loadLanguage = (code: string): Promise<LanguageOutcome> =>
   requestLanguage(code).done

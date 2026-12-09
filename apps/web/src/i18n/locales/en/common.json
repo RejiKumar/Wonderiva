@@ -16,6 +16,7 @@
     "parents": "Parents",
     "main": "Main navigation",
     "interfaceLanguage": "Interface language",
+    "applyLanguage": "Change language",
     "parentArea": "Grown-up area",
     "backToChild": "Back"
   },
@@ -366,6 +367,20 @@
     "invalid": "Please fix the highlighted fields.",
     "missing": "Missing: {{langs}}",
     "complete": "All languages complete",
-    "list": "All content"
+    "list": "All content",
+    "none": "None",
+    "details": "Details",
+    "saveDetails": "Save details",
+    "noChanges": "Nothing was changed.",
+    "thumbCurrent": "Current thumbnail",
+    "thumbNew": "New thumbnail (not saved yet)",
+    "thumbNone": "No thumbnail yet",
+    "thumbBroken": "That image could not be loaded. Check the address before saving.",
+    "listsFailed": "The categories and countries could not be loaded.",
+    "err": {
+      "age": "Ages must be whole numbers from 0 to 18, and the minimum cannot be above the maximum.",
+      "thumbnail": "Use an image from this site (an address starting with /; png, jpg, webp or svg) or from the media bucket (png, jpg or webp).",
+      "thumbnailRequired": "A published item needs a thumbnail."
+    }
   }
 }

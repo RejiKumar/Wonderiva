@@ -1,6 +1,8 @@
 # Verification report (2026-11-25, local only)
 
 > Superseded for current numbers by `docs/staging-acceptance-report.md` §M (2026-11-28: 366 unit/component, 317 DB, Chromium 229, Firefox 72, WebKit 70 + 2 skipped; 246,051 B first load; local only). The tables below are the 2026-11-25 record.
+>
+> Correction 2026-11-28: those numbers record the §M run. What some of them show was overstated, and defects remain open at `47a4e77`: see `docs/staging-acceptance-report.md` §N. Nothing here is verified in CI or on a hosted project for the unpushed commits.
 
 All results below were produced in this working tree; nothing was run against hosted infrastructure.
 
@@ -36,3 +38,9 @@ Running `npm run build` while the e2e preview server was serving `apps/web/dist`
 - Grown-up area used a physical `mr-4` margin (wrong in RTL): now `me-4`.
 - Home/search touch targets under 44 px: fixed.
 - Older Safari exposes only `webkitAudioContext`: fallback added.
+
+## Remediation round, 2026-12-02
+See `docs/staging-acceptance-report.md` §O (results, failure-first evidence, what did not go cleanly). Everything above this line describes earlier states.
+
+## Owner decisions round, 2026-12-08
+See `docs/staging-acceptance-report.md` §P. Everything above this line describes earlier states.

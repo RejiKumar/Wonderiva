@@ -5,6 +5,7 @@ import {
   accountRow,
   controlBundle,
   noSidewaysScroll,
+  settled,
   strings,
   violations,
 } from './language'
@@ -244,17 +245,37 @@ test('B-7 a late answer does not move the screen after a choice that failed', as
   await signIn(page)
   await expect.poll(() => account.reads()).toBe(1)
   await controlBundle(page, 'ml', 'abort')
+  // watched only: a screen about to move to the late answer would have to download Tamil first
+  const tamil = await controlBundle(page, 'ta', 'pass')
   await page.getByTestId('language-select').selectOption('ml')
   const notice = page.getByTestId('language-load-error')
   await expect(notice).toBeVisible()
   await answerRead()
   // the answer has been taken in: the device copy now holds it
   await expect.poll(() => copy(page)).toBe('"ta"')
+  // whatever the page asked for in answer to it has been seen once a later request has
+  await settled(page)
+  await laterRequestSeen(page)
+  expect(tamil.requests, 'the Tamil bundle was asked for').toEqual([])
   await expectArea(page, 'en')
   await expect(page).toHaveURL(/\/parent$/)
   await expect(notice).toBeVisible()
   expect(account.writes).toEqual([])
 })
+
+/**
+ * Makes a request and waits until the test has seen it. A page's requests reach the test in the order made, so
+ * every earlier one has been seen by then.
+ */
+async function laterRequestSeen(page: Page) {
+  let seen = false
+  await page.route('**/later-request', (route) => {
+    seen = true
+    return route.fulfill({ status: 204, body: '' })
+  })
+  await page.evaluate(() => fetch('/later-request').then(() => undefined))
+  expect(seen).toBe(true)
+}
 
 /** A recovery link for the simulated grown-up, as recovery.spec builds it. */
 async function recoveryLink(page: Page) {
@@ -330,6 +351,73 @@ for (const code of ['ta', 'ar'])
       expect(account.writes).toEqual([])
     },
   )
+
+// A-8, PD-6 (milestone §13.2, rules 2 and 4): when the saved language itself cannot be downloaded, the refused
+// language stays on screen until the saved one can be shown. It is not presented as saved.
+test('A-8 a refused save while the saved language cannot be downloaded: the choice stays, never as saved', async ({
+  page,
+}) => {
+  const account = await accountRow(page, chosen('es'))
+  const answerRead = account.holdReads()
+  await signIn(page)
+  await expect.poll(() => account.reads()).toBe(1)
+  const spanish = await controlBundle(page, 'es', 'abort')
+  const answer = account.holdWrites()
+  await page.getByTestId('language-select').selectOption('ta')
+  await expect.poll(() => account.writes).toEqual(['ta'])
+  await answerRead()
+  await expect.poll(() => copy(page)).toBe('"es"')
+  await answer(false)
+
+  const refused = page.getByTestId('language-error')
+  const notice = page.getByTestId('language-load-error')
+  await expect(refused).toHaveText(strings('ta').parentArea.languageNotSaved)
+  await expect(notice.locator('p')).toHaveText(
+    strings('ta').common.languageFailed.replace('{{language}}', 'Español'),
+  )
+  await settled(page)
+  await expectArea(page, 'ta')
+  await expect(page.getByTestId('language-saved')).toHaveCount(0)
+  await expect(page.getByTestId('language-saving')).toHaveCount(0)
+  expect(account.row.language).toBe('es')
+
+  spanish.set('pass')
+  await page.getByTestId('language-retry').click()
+  await expectArea(page, 'es')
+  await expect(notice).toHaveCount(0)
+  expect(account.writes).toEqual(['ta'])
+})
+
+// B-16 with a slow or failing read. The page shows no notice about the read: D7 places one in the grown-up
+// area, and none is asserted or ruled out here.
+for (const read of ['slow', 'failed'] as const)
+  test(`B-16 the recovery page works while the saved language read is ${read}`, async ({
+    page,
+  }) => {
+    const account = await accountRow(page, chosen('es'))
+    if (read === 'failed') account.failReads(true)
+    const answerRead = read === 'slow' ? account.holdReads() : null
+    const link = await recoveryLink(page)
+    await page.goto(link.url)
+    const input = page.getByTestId('new-password-input')
+    await expect(input).toBeVisible()
+    await expect.poll(() => account.reads()).toBeGreaterThan(0)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await input.fill('brand-new-password-1')
+    if (answerRead) {
+      await answerRead()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+      // what was typed, and where, is kept when the language changes
+      await expect(input).toHaveValue('brand-new-password-1')
+      await expect(input).toBeFocused()
+    }
+    await page.getByTestId('reset-submit').click()
+    await expect(page.getByTestId('reset-done')).toHaveText(
+      strings(read === 'slow' ? 'es' : 'en').auth.passwordUpdated,
+    )
+    expect(link.passwords).toEqual(['brand-new-password-1'])
+    expect(account.writes).toEqual([])
+  })
 
 test('L-3 moving the start page to the saved language leaves focus where it is', async ({
   page,

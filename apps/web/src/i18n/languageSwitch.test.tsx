@@ -18,6 +18,7 @@ import { DataProvider } from '../state/DataContext'
 import { holdBundles, readRealBundles, resetLanguage } from '../test/bundles'
 import { asClient, fakeClient } from '../test/fakes'
 import { dataValue, item } from '../test/fakeRepo'
+import { languageInfo } from './languages'
 import ar from './locales/ar/common.json'
 import en from './locales/en/common.json'
 import hi from './locales/hi/common.json'
@@ -42,14 +43,15 @@ function Probe() {
   )
 }
 
-function open(path = '/en/parents') {
+function open(
+  path = '/en/parents',
+  items = [item({ slug: 'one', featured: true })],
+) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider client={asClient(fakeClient({ sessionUser: null }))}>
         <AppStateProvider>
-          <DataProvider
-            value={dataValue([item({ slug: 'one', featured: true })])}
-          >
+          <DataProvider value={dataValue(items)}>
             <App />
             <Probe />
           </DataProvider>
@@ -74,8 +76,8 @@ function expectShown(code: Code) {
   expect(document.documentElement.dir || 'ltr').toBe(
     code === 'ar' ? 'rtl' : 'ltr',
   )
-  expect(document.documentElement.style.getPropertyValue('--font-ui')).not.toBe(
-    '',
+  expect(document.documentElement.style.getPropertyValue('--font-ui')).toBe(
+    languageInfo(code).font,
   )
   expect(homeLink()).toBe(strings[code].nav.home)
   expect(selector().value).toBe(code)
@@ -142,15 +144,24 @@ describe('latest request wins (A-1, A-2)', () => {
     expect(notice()).not.toBeInTheDocument()
   })
 
-  it('choosing a language again while it is downloading does not download it twice', async () => {
-    open()
-    await choose('ml')
-    await choose('en')
-    await choose('ml')
-    await bundles.arrive('ml')
-    expectShown('ml')
-    expect(bundles.spy).toHaveBeenCalledTimes(1)
-  })
+  // I18N-9 A-5: the first download may never end, so choosing again must be able to get round it.
+  it.each([
+    ['the earlier attempt', 0],
+    ['the further attempt', 1],
+  ])(
+    'choosing a language again while it is downloading starts one further attempt, and %s can serve',
+    async (_name, index) => {
+      open()
+      await choose('ml')
+      await choose('en')
+      await choose('ml')
+      expect(bundles.spy).toHaveBeenCalledTimes(2)
+      await bundles.arrive('ml', index)
+      expectShown('ml')
+      expect(notice()).not.toBeInTheDocument()
+      expect(bundles.spy).toHaveBeenCalledTimes(2)
+    },
+  )
 })
 
 describe('while downloading (A-3)', () => {
@@ -161,6 +172,9 @@ describe('while downloading (A-3)', () => {
     expect(selector()).toHaveAttribute('aria-busy', 'true')
     expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.dir).toBe('ltr')
+    expect(document.documentElement.style.getPropertyValue('--font-ui')).toBe(
+      languageInfo('en').font,
+    )
     expect(homeLink()).toBe(en.nav.home)
     await bundles.arrive('ar')
     expect(selector()).toHaveAttribute('aria-busy', 'false')
@@ -278,6 +292,49 @@ describe('navigation during a download (A-6, A-7)', () => {
 })
 
 describe('independence from content language (A-9)', () => {
+  // There is no control for audio or subtitle language: the audio shown follows the content language. This
+  // checks only that an interface change leaves that alone when a content language is set.
+  it('switching the interface leaves the chosen content language and its audio alone', async () => {
+    const stored = { contentLang: 'ta', maxAge: null }
+    window.localStorage.setItem('wonderiva.prefs', JSON.stringify(stored))
+    const translation = (language: string) => ({
+      language,
+      title: `Title ${language}`,
+      description: 'Desc',
+      body: { pages: [{ text: 'Page one' }] },
+      status: 'complete' as const,
+    })
+    const audio = (language: string) => ({
+      mime: 'audio/mpeg',
+      id: language,
+      kind: 'audio' as const,
+      language,
+      url: `/audio/${language}.mp3`,
+      label: null,
+    })
+    const story = item({
+      slug: 'one',
+      translations: ['en', 'ta', 'ml', 'hi'].map(translation),
+      media: ['en', 'ta', 'ml', 'hi'].map(audio),
+    })
+    open('/en/stories/one', [story])
+    const source = async () => {
+      await screen.findByTestId('story-reader')
+      return document.querySelector('audio')!.getAttribute('src')
+    }
+    expect(await source()).toBe('/audio/ta.mp3')
+    await choose('ml')
+    await bundles.arrive('ml')
+    expectShown('ml')
+    expect(await source()).toBe('/audio/ta.mp3')
+    await choose('hi')
+    await bundles.fail('hi')
+    expect(await source()).toBe('/audio/ta.mp3')
+    expect(JSON.parse(window.localStorage.getItem('wonderiva.prefs')!)).toEqual(
+      stored,
+    )
+  })
+
   it('a failed interface switch leaves the content filter alone', async () => {
     window.localStorage.setItem(
       'wonderiva.prefs',

@@ -7,14 +7,16 @@
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
+    "build:release": "npm run build:release -w apps/web",
     "lint": "npm run lint -w apps/web",
     "typecheck": "npm run typecheck -w apps/web",
     "test": "npm run test -w apps/web",
     "test:integration": "npm run test:integration -w apps/web",
     "test:e2e": "npm run test:e2e -w apps/web",
     "tokens": "npm run tokens -w apps/web",
-    "check": "npm run lint && npm run tokens && npm run typecheck && npm run test && npm run test:db",
+    "check": "npm run lint && npm run tokens && npm run typecheck && npm run test && npm run test:db && npm run test:release",
     "test:db": "npm run test:db -w apps/web",
+    "test:release": "npm run test:release -w apps/web",
     "seed:gen": "npm run seed:gen -w apps/web",
     "sitemap": "node scripts/gen-sitemap.mjs"
   },

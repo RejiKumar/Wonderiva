@@ -19,6 +19,7 @@ J6 Filter/sort: Songs → category filter reduces results.
 J7 Language switch + RTL: switch to Arabic → `html[dir=rtl]`, lang=ar.
 J8 Parents: info page visible; gate rejects wrong answer; correct answer reveals settings; max-age hides content.
 J9 Admin publish: new draft → add English translation → thumbnail → review → published → appears in public catalogue; publish without translation is rejected.
+J9b Admin details: category and country chosen at creation, then age range, category, country and thumbnail edited, saved together and read back; a refused range is explained and nothing is stored (CMS-1). Unit: `adminMeta.test` (age and thumbnail rules), `adminDetails.test` (form loads stored values, sends only changes, refusals, failed save, category/type rule, list failure). DB: `staffMeta.test` (writable columns pinned, one-statement range change, FK and check refusals, non-staff and anonymous, visibility after publish; both default-privilege baselines).
 J10 Navigation integrity: every header nav link loads a non-error page.
 
 Language ordering (I18N-9, ACC-10) is tested with downloads and account answers that the test releases: `src/test/bundles.ts` in components, `tests/e2e/language.ts` in browsers (service worker blocked; the offline case is in `pwa.spec`). Overlapping save and download results are covered in `routes/languageOverlap.test.tsx`; a notice that might be removed is asserted again after the page has settled.

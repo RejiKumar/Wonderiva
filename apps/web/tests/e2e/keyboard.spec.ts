@@ -76,12 +76,20 @@ test('keyboard-only journey: open a story, read to the end, return', async ({
 
 test('language select and filters work from the keyboard', async ({ page }) => {
   await page.goto('/en')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   const select = page.getByTestId('ui-language')
   await select.focus()
   await page.keyboard.press('ArrowDown')
-  await expect
-    .poll(() => page.locator('html').getAttribute('lang'))
-    .not.toBe('en')
+  // moving the selector is not yet a change (WCAG 3.2.2) ...
+  await expect(select).not.toHaveValue('en')
+  const chosen = await select.inputValue()
+  await expect(page).toHaveURL(/\/en$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(select).toBeFocused()
+  // ... pressing Enter is
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(new RegExp(`/${chosen}$`))
+  await expect(page.locator('html')).toHaveAttribute('lang', chosen)
 })
 
 test('parent gate is keyboard-operable', async ({ page }) => {

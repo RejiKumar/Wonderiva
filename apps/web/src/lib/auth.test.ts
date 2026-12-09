@@ -14,7 +14,7 @@ import {
   GENERIC_AUTH_ERROR,
   DUPLICATE_EMAIL_ERROR,
 } from './auth'
-import { fakeClient as accountClient } from '../test/fakes'
+import { fakeClient as accountClient, type ParentsWrite } from '../test/fakes'
 
 function fakeClient() {
   return {
@@ -150,25 +150,38 @@ describe('signUp', () => {
 })
 
 describe('updateLanguage (ACC-4)', () => {
+  const STAMP = '2026-11-27T10:00:00.000001+00:00'
   const saving = (answer: { data: unknown; error: unknown }) => {
     const c = fakeClient()
     c.auth.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
     const select = vi.fn().mockResolvedValue(answer)
-    const eq = vi.fn().mockReturnValue({ select })
+    const versionIs = vi.fn().mockReturnValue({ select })
+    const versionEq = vi.fn().mockReturnValue({ select })
+    const eq = vi.fn().mockReturnValue({ eq: versionEq, is: versionIs })
     const update = vi.fn().mockReturnValue({ eq })
-    c.from.mockReturnValue({ update })
-    return { c, update, eq, select }
+    const looked = vi.fn().mockResolvedValue({
+      data: [{ id: 'u1', language_selected_at: STAMP }],
+      error: null,
+    })
+    const look = vi.fn().mockReturnValue({ eq: looked })
+    c.from.mockReturnValue({ update, select: look })
+    return { c, update, eq, select, versionEq, look, looked }
   }
 
   it('succeeds only when the saved row comes back', async () => {
-    const { c, update, eq, select } = saving({
+    const { c, update, eq, select, versionEq, look, looked } = saving({
       data: [{ id: 'u1', language: 'ta' }],
       error: null,
     })
     expect(await updateLanguage(client(c), 'ta')).toEqual({ ok: true })
+    expect(update).toHaveBeenCalledTimes(1)
     expect(update).toHaveBeenCalledWith({ language: 'ta' })
     expect(eq).toHaveBeenCalledWith('id', 'u1')
     expect(select).toHaveBeenCalledWith('id, language')
+    // the write names the version it replaces, exactly as the database worded it
+    expect(look).toHaveBeenCalledWith('id, language_selected_at')
+    expect(looked).toHaveBeenCalledWith('id', 'u1')
+    expect(versionEq).toHaveBeenCalledWith('language_selected_at', STAMP)
   })
 
   it.each([
@@ -224,6 +237,188 @@ describe('updateLanguage (ACC-4)', () => {
     expect(result).toEqual({ ok: false, code: 'generic' })
     expect(update).not.toHaveBeenCalled()
     expect(await updateLanguage(client(c), 'ta', 'u1')).toEqual({ ok: true })
+  })
+})
+
+// I18N-9: a write may never be answered, and the database may apply it at any later moment. Whenever it does,
+// it must not replace a newer choice.
+describe('updateLanguage: an older write never replaces a newer one (I18N-9)', () => {
+  const session = { sessionUser: { id: 'u1' } }
+  const failed = { ok: false, code: 'generic' }
+  /** Holds every write on its way to the database, to be applied when the test says. */
+  function onTheWay(c: ReturnType<typeof accountClient>) {
+    const writes: Array<ParentsWrite & { arrive: () => void }> = []
+    c.__answerParents(
+      (write) =>
+        new Promise((resolve) => {
+          writes.push({ ...write, arrive: () => resolve(write.apply()) })
+        }),
+    )
+    return async (index: number) => {
+      await vi.waitFor(() => expect(writes.length).toBeGreaterThan(index))
+      return writes[index]!
+    }
+  }
+
+  const whileWanted = (wanted: () => boolean, overtaking = true) => ({
+    wanted,
+    overtaking,
+  })
+
+  /** Two choices, the older one's write still on its way when the newer one is made. */
+  async function overtaken() {
+    const c = accountClient(session)
+    const write = onTheWay(c)
+    let current = 'ml'
+    const choose = (code: string) => {
+      const second = current !== code
+      current = code
+      return updateLanguage(
+        client(c),
+        code,
+        'u1',
+        whileWanted(() => current === code, second),
+      )
+    }
+    const older = choose('ml')
+    await write(0)
+    const newer = choose('ta')
+    await write(1)
+    return { c, write, older, newer }
+  }
+
+  it('names "no recorded choice" for the first one', async () => {
+    const c = accountClient(session)
+    const write = onTheWay(c)
+    const saving = updateLanguage(client(c), 'ta')
+    const first = await write(0)
+    expect(first.version).toBeNull()
+    first.arrive()
+    expect(await saving).toEqual({ ok: true })
+    expect(c.__account.language).toBe('ta')
+  })
+
+  it('refuses an older write that arrives after a newer one was stored', async () => {
+    const { c, write, older, newer } = await overtaken()
+    ;(await write(1)).arrive()
+    expect(await newer).toEqual({ ok: true })
+    ;(await write(0)).arrive() // delayed on the way, applied last
+    expect(await older).toEqual(failed)
+    expect(c.__account.language).toBe('ta')
+    expect(c.__calls.updates).toHaveLength(2) // not tried again
+  })
+
+  it('tries again when the older write got there first, so the newer one is stored', async () => {
+    const { c, write, older, newer } = await overtaken()
+    ;(await write(0)).arrive()
+    expect(await older).toEqual({ ok: true })
+    ;(await write(1)).arrive() // names the version the older write has just replaced
+    ;(await write(2)).arrive()
+    expect(await newer).toEqual({ ok: true })
+    expect(c.__account.language).toBe('ta')
+    expect(c.__calls.updates.map((u) => u.language)).toEqual(['ml', 'ta', 'ta'])
+  })
+
+  it('does not write a choice that was replaced while its version was read', async () => {
+    const c = accountClient(session)
+    expect(
+      await updateLanguage(
+        client(c),
+        'ml',
+        'u1',
+        whileWanted(() => false),
+      ),
+    ).toEqual(failed)
+    expect(c.__calls.updates).toEqual([])
+  })
+
+  it('does not try again once replaced', async () => {
+    const c = accountClient(session)
+    const write = onTheWay(c)
+    let wanted = true
+    const saving = updateLanguage(
+      client(c),
+      'ml',
+      'u1',
+      whileWanted(() => wanted),
+    )
+    const first = await write(0)
+    // someone else's write gets there first, and a newer choice is made here
+    c.__account.language_selected_at = '2026-11-28T09:00:00.5+00:00'
+    wanted = false
+    first.arrive()
+    expect(await saving).toEqual(failed)
+    expect(c.__calls.updates).toHaveLength(1)
+  })
+
+  // Another device or tab: its choice is newer than one this session is still trying to store.
+  it('does not replace a choice stored by someone else meanwhile', async () => {
+    const c = accountClient(session)
+    const write = onTheWay(c)
+    const saving = updateLanguage(client(c), 'ta')
+    const first = await write(0)
+    c.__account.language = 'fr'
+    c.__account.language_selected_at = '2026-11-28T09:00:00.5+00:00'
+    first.arrive()
+    expect(await saving).toEqual(failed)
+    expect(c.__account.language).toBe('fr')
+    expect(c.__calls.updates).toHaveLength(1)
+  })
+
+  it('reports a refusal at once when nothing else has written', async () => {
+    const c = accountClient(session)
+    c.__answerParents(async () => ({ data: [], error: null }))
+    expect(
+      await updateLanguage(
+        client(c),
+        'ta',
+        'u1',
+        whileWanted(() => true),
+      ),
+    ).toEqual(failed)
+    expect(c.__calls.updates).toHaveLength(1)
+    expect(c.__calls.versionReads).toHaveLength(2)
+  })
+
+  it('gives up when the choice keeps changing under it', async () => {
+    const c = accountClient(session)
+    let moves = 0
+    c.__answerParents(async (write) => {
+      c.__account.language_selected_at = `2026-11-28T09:00:00.${++moves}+00:00`
+      return write.apply()
+    })
+    expect(
+      await updateLanguage(
+        client(c),
+        'ta',
+        'u1',
+        whileWanted(() => true),
+      ),
+    ).toEqual(failed)
+    expect(c.__calls.updates).toHaveLength(5)
+  })
+
+  it.each([
+    ['refuses', async () => ({ data: null, error: { message: 'denied' } })],
+    ['finds no row', async () => ({ data: [], error: null })],
+    [
+      'returns another row',
+      async () => ({
+        data: [{ id: 'u2', language_selected_at: null }],
+        error: null,
+      }),
+    ],
+    [
+      'throws',
+      async () => {
+        throw new TypeError('Failed to fetch')
+      },
+    ],
+  ])('writes nothing when looking up the version %s', async (_name, answer) => {
+    const c = accountClient(session)
+    c.__answerParentsVersion(answer)
+    expect(await updateLanguage(client(c), 'ta')).toEqual(failed)
+    expect(c.__calls.updates).toEqual([])
   })
 })
 

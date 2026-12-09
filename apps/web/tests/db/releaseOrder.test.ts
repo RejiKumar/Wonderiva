@@ -3,7 +3,8 @@ import type { PGlite } from '@electric-sql/pglite'
 import { applyMigration, as, createDb } from './harness'
 
 // What docs/deployment.md "Language choice migration" says about release order, checked against the database
-// with the two statements the app sends (src/lib/auth.ts).
+// with the two statements the app sent up to commit 47a4e77 (src/lib/auth.ts). The app now looks up the choice
+// record before it writes, so it cannot save without migration 9: see saveOrder.test.ts.
 const CHOICE = '20261127130000_language_choice.sql'
 const A = '00000000-0000-0000-0000-00000000000a'
 const B = '00000000-0000-0000-0000-00000000000b'
@@ -69,7 +70,7 @@ describe('after migration 9', () => {
   })
 
   // Rolling back the database first leaves a released app that still reads the column.
-  it('breaks the read, not the save, if the column is dropped under a newer app', async () => {
+  it('breaks the read, not the save, of the app released up to 47a4e77 if the column is dropped (the current app cannot save either: saveOrder.test.ts)', async () => {
     await db.exec(`drop trigger parents_language_selected on public.parents;
       drop function public.parents_language_selected();
       alter table public.parents drop column language_selected_at;`)

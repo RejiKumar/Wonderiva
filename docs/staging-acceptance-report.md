@@ -1,6 +1,6 @@
 # WONDER — consolidated local verification and staging readiness report
 
-Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §L**; §K records the CI failure and fix, §J describes `5fcef4a`, §I is its first half, §H describes `ea74541`, §G `56f8eb6`, and §A–§F `54c9d19`.
+Date: 2026-11-27 (replaces the 2026-11-26 edition). Repository HEAD `fca10f8`, equal to `origin/main`, plus the work in §D, which the owner approved for a **local commit** on 2026-11-27 (checks in §F). No migration, deployment, Auth change or push was made. The dry run did use a temporary database login on staging (§E and `docs/supabase-login-role-report.md`). **Latest results are in §L**; §K records the CI failure and fix, §J describes `5fcef4a`, §I is its first half, §H describes `ea74541`, §G `56f8eb6`, and §A–§F `54c9d19`. **Added 2026-11-28: §N corrects statements in §L and §M.**
 
 ## A. Local verification results (actual exit codes)
 Runner: `node scripts/verify-local.mjs` (records real child exit codes and logs in `verification-logs/`, git-ignored). Run on 2026-11-27, overall exit **0**.
@@ -435,3 +435,114 @@ No earlier test or assertion was removed or changed. The shared browser helper g
 
 ### Not verified
 CI on these commits; hosted Supabase (reading, writing, RLS, migration 9, API schema refresh); real devices and screen readers; installed Safari and Chrome; behaviour after a real redeployment; native review of four strings.
+
+## N. Corrections to §L and §M (2026-11-28; records only, state of `47a4e77`)
+§L and §M are kept as written. Their command results stand as the record of those runs; the statements below about what the results show were wrong or overstated. Details: `milestone-language-reliability.md` §14.
+
+| Where | Statement | Correction |
+|---|---|---|
+| §M "Changes to earlier tests" | "No earlier test or assertion was removed or changed" | Literally true, but the `account-i18n` Arabic selector test had been vacuous since `81817f4`: its simulated account answers the read with Arabic, so it passes without the selector (T-3). The browser pass counts in §L and §M include it |
+| §M C-1 | "An application defect (C-1), fixed" | Partly fixed: a download ending between the address change and the removal of the account screen is still shown and saved (F2) |
+| Milestone §13.1 C-2 (cited by §M) | sign-out and account change, found by new tests and corrected | The account-change half has no test that fails when its check is removed (T-4) |
+| §M random sequences | 1800 sequences, 0 violations | The probe is not committed, and its description includes neither the account-read Retry (F3) nor a browser router (F2) |
+| §L, §M "Not verified" | native review of three, then four, strings | All 259 translated strings per non-English locale are unreviewed (`docs/localization.md`) |
+| Milestone §13.5, R-25 (cited by §M) | choosing again or reloading recovers a stalled operation | Choosing again does not |
+
+### Checks run for this correction
+Scratch clone of `47a4e77`, Windows. Temporary probe tests and one-line source changes were removed afterwards.
+
+| Command | Exit | Result |
+|---|---|---|
+| `npm ci --offline --no-audit --no-fund` | 0 | installed |
+| `npx vitest run` (in `apps/web`), unchanged code | 0 | 366 of 366 passed (32 files) |
+| same, account check removed from `follow` | 1 | 365 passed, 1 failed (sign-out test) |
+| same, release of the kept language removed from `leave()` | 0 | 366 passed |
+| same, release removed from `retryRead` | 0 | 366 passed |
+| 8 probe cases, first run: stalled download, save and read; Retry during a save; account change; router timing (2); second account | 1 | 5 ran to completion; the router and second-account cases did not, because of faults in the probe (a wrong link selector; a timeout, cause not established) |
+| corrected probe, the 3 remaining cases (`-t "F2|L-1"`, 20 s probe timeout) | 0 | 3 ran |
+| corrected probe, all 8 cases, default timeout | 0 | 8 of 8 ran. The probes log state instead of asserting it: the logs show R1, R2 (F2), F3, R5 and the correct account change |
+| probe: account change with the check removed | 0 | the next account showed the earlier account's language |
+
+Not run for this correction: browser tests, database tests, build, weight, CI, any hosted check. **R-18 and R-19 remain open and unverified in CI and hosted environments.**
+
+## O. Release-review remediation (2026-12-02; local, uncommitted, on `47a4e77`)
+Records and evidence for the fixes in `specs/05-implementation/milestone-language-reliability.md` §15, `docs/accessibility-testing.md`, `docs/release-runbook.md`, `docs/rollback-and-recovery.md` and `docs/reference-data.md`. §L to §N are kept. **Nothing here ran in CI, on Linux, in a real browser outside Playwright, or against any hosted project.** R-18 and R-19 stay open.
+
+### Verified tree
+Fresh LF clone of `47a4e77` plus the 94 changed or new files (9,470 lines added, 378 removed), made from the local repository only (`verify-final.sh`). Tree id `8a89876dff5daa72f80a7b2b9ad9d096316e8418`. No `VITE_` variable in the environment. This section, the pointer in `docs/verification-report.md` and two status notes in the execution controller and traceability were added afterwards; no other file changed.
+
+| Command (CI=1, Windows) | Exit | Result |
+|---|---|---|
+| `npm ci --offline --no-audit --no-fund` | 0 | installed |
+| `npm run check` (375 s) | 0 | lint 0 errors, 5 warnings (the 5 that exist at baseline); Prettier, tokens, typecheck pass; unit and component **496 passed** (37 files); database **462 passed** (13 files); release **120 passed** (4 files); no skips |
+| `npm run build -w apps/web` | 0 | |
+| `npm run weight -w apps/web` | 0 | first load **248,117 B of 256,000 B** (7,883 B left; 246,051 at `47a4e77`, +2,066). `budget.json` unchanged |
+| plain build with a dummy `apps/web/.env.local` holding two random markers | 0 | markers found in `dist`: **0** (file removed afterwards); then rebuilt and weighed again (exit 0, same size) |
+| `npm run test:e2e` (45.9 min) | 0 | 784 tests: **778 passed, 6 skipped, 0 failed**. Chromium 366 passed; Firefox 207 passed, 2 skipped; WebKit 205 passed, 4 skipped. The skips: two older WebKit conditional ones (J2 song playback, skip link) and four by-design cases that pick from an open select list, which only Chromium supports |
+
+An earlier full run of the same tree before one test fix (45.3 min): 777 passed, 6 skipped, **1 failed**: `a11y-reflow.spec.ts` "focus entering a header that stays leaves the reader where they were" (Chromium; page at 169 instead of 600). Cause: the test scrolled in the same frame as its focus change, and the page's own one-frame answer to a focus change then scrolled back. Reproduced 3 of 40 times, fixed by waiting one frame after the focus change (test only), then 100 of 100 passed. The final run above is on the fixed tree. Not a limit, retry or skip change.
+
+### Failure-first evidence (recorded by the agents and the orchestrator; dated 2026-11-28 to 2026-12-02)
+| Work | Against | Result |
+|---|---|---|
+| Language fixes (F1 to F3, A4-2, T-1 to T-6) | `47a4e77` sources | unit: 57 failed, 392 passed; Chromium browser 9 failed, 42 passed; notice spec 15 of 15 failed in 3 engines; F2 router tests 11 of 17 failed; 19 deliberate breaks of the final code all caught |
+| Save ordering in the database | `47a4e77` code, orchestrator | `saveOrder.test.ts` 7 of 11 failed; the independent reviewer then broke the version condition in the final code: 6 failed |
+| Accessibility (A4-1, A4-3) | stubs of the old behaviour | unit 29 failed, 7 passed; `Layout.test` 1 failed; browser: first version of the new specs 59 failed, 22 passed in Chromium; 21 deliberate breaks of the final code caught. Two breaks survived (open-list picks cannot be driven in headless Chromium; text contrast over the gradient cannot be judged by axe) |
+| Reference data, maintenance SQL, migration recovery | round-one files | 32 failed, 90 passed |
+| Release build | round-one scripts | release safety 32 failed, 5 passed; the orchestrator's second-review cases 6 of 6 failed on the round-two script |
+| Maintenance blocks | round-two document | 8 failed (typed commit, delete and re-insert) |
+
+### What did not go cleanly
+- All three working agents and the reviewer hit the 5-hour usage limit at least once and were resumed. Runs cut off by this were rerun from the start, as noted in the agents' reports.
+- One WebKit run of `notice-focus.spec.ts` stalled for 168 s in a wait for two animation frames (1 of 296 runs on that state); one WebKit `a11y-reflow` case stalled once in a similar wait. Neither recurred in the final runs; cause not established (R-35).
+- One earlier browser run of the accessibility agent was contaminated by running at the same time as another agent's, and was discarded.
+- The accessibility agent copied a wrong path by mistake into its own scratch folder (Git for Windows installation files, about 320 MB) and removed it. Nothing outside its scratch folder was touched.
+- The release agent and the reviewer used throwaway local PostgreSQL 16 and 18 servers on 127.0.0.1, stopped and deleted afterwards. No hosted database was contacted.
+- A leftover `tail` process of the reviewer was stopped by the orchestrator after its command line was checked.
+- Two of the accessibility agent's commands were blocked (a removal safety check and the auto-mode classifier); nothing in either ran. It then edited `notice-focus.spec.ts` (stricter: the header exemption was removed), later also with Python scripts; the orchestrator reviewed that diff. `keyboard.spec.ts` was replaced by the orchestrator after the owner approved it (D-051).
+
+### Changes to earlier tests (all listed; none loosened)
+`languageSwitch.test.tsx` "does not download it twice" replaced by two cases (one further attempt); `languageSave.test.tsx` "sends one write at a time" replaced (PD-4) and three cases reworked; `lib/auth.test.ts` mock follows the new query; shared fakes and browser helpers emulate the database's choice version; `account-i18n.spec.ts` Arabic switch no longer mocks the answer; `keyboard.spec.ts` "language select and filters work from the keyboard" replaced (D-051); `notice-focus.spec.ts` exemption removed; `releaseOrder.test.ts` retitled. No timeout, retry, worker, budget or CI setting changed; no test skipped or deleted.
+
+### Not verified
+CI on these changes; Ubuntu or any non-Windows system; hosted Supabase (reads, saves through PostgREST, RLS, migration 9, the delete-account function, SQL editor behaviour); real devices, screen readers, real zoom, operating-system select lists; installed-app update behaviour; the production reference-data script on any hosted project; native review of `nav.applyLanguage` and all other strings.
+
+## P. Owner decisions PD-1 to PD-9 (2026-12-08; local, uncommitted, on `47a4e77`)
+Decisions: milestone §16. Approval summary: `specs/07-governance/product-owner-approval-report.md`. §O is kept. **Nothing here ran in CI, on Linux, in Safari or on any device, or against any hosted project.**
+
+### Verified tree
+Fresh LF clone of `47a4e77` plus the working-tree changes, from the local repository only. Tree id `076437fc874ac7598318854bce50a790d7798f58`. It also held one stray build-info file left by a manual `tsc -b` (not part of the change set, not copied back; the project's own typecheck, `tsc --noEmit`, does not read it). Added or edited afterwards, documents only: this section, the approval report, the pointer in `docs/verification-report.md`, and items 11 and 12 in the execution controller's approval list.
+
+| Command (CI=1, Windows) | Exit | Result |
+|---|---|---|
+| `npm ci --offline --no-audit --no-fund` | 0 | installed |
+| `npm run check` (317 s) | 0 | lint 0 errors, 5 warnings (those at baseline); Prettier, tokens, typecheck pass; unit and component **511 passed** (38 files); database **462 passed** (13 files); release **120 passed** (4 files); no skips |
+| `npm run build -w apps/web`, `npm run weight -w apps/web` | 0, 0 | first load **248,251 B of 256,000 B** (7,749 B left; +134 B on §O). `budget.json` unchanged |
+| build with a dummy `.env.local` holding two random markers (in the scratch clone) | 0 | markers in `dist`: **0** |
+| `npm run test:e2e` (42.7 min, retries 0) | 0 | 796 tests: **790 passed, 6 skipped, 0 failed**. Chromium 370 passed; Firefox 211 passed, 2 skipped; WebKit 209 passed, 4 skipped. Skips as in §O |
+
+Not run: `npm run test:integration` (needs a hosted staging project).
+
+### Failure first
+- PD-9, component tests against the earlier `ParentArea`: 11 of 13 failed. Browser account tests against it: 9 failed (three engines).
+- WebKit defect, before the fix: 2 component tests failed; the header and account browser cases failed in WebKit; the account case failed 10 of 10 repeats.
+
+### Corrections to §O
+- "No timeout… setting changed" left out that a new test in `a11y-focus.spec.ts` used `test.slow()`, which triples its limit. It is removed. Without it the slowest such cases took 53.8 s of 90 s (Chromium), 54.6 s and 51.0 s of 180 s (Firefox, WebKit) here. It also left out that the new release suite sets 120 s limits.
+- The header selector was reported as verified with the WebKit defect above in it: no test moved to the same language again after Escape.
+- The documents and specs among the 94 files numbered 22, not 21.
+
+
+## Q. Staff controls, migration gate and `delete-account` hardening (2026-12-09; local, uncommitted, on `47a4e77`)
+Full detail and the failure-first replays: `specs/07-governance/pre-push-safety-audit.md`. Clean LF clone, Windows, `CI=1`, retries 0.
+
+| Command | Exit | Result |
+|---|---|---|
+| `npm run check` (rerun after one test-scope fix) | 0 | lint 0 errors / 5 warnings; **593** unit and component, **490** database, **136** release tests passed. First run exit 1: one release test looped over the new variable; fixed by scoping the loop, nothing weakened |
+| `npm run build -w apps/web` | 0 | |
+| `npm run weight -w apps/web` | 0 | **248,551 B of 256,000 B** |
+| `npm run test:e2e` (57.2 min) | 0 | **793 passed, 6 skipped, 0 failed** (chromium 371, firefox 212, webkit 210); same six skips as §P |
+
+**What it shows:** J9b (staff edit category, country, thumbnail and age range) passes on all three engines; the old local repository code failed it (check-constraint violation). The 13 behaviour and 3 static tests of the `delete-account` suite that distinguish the new function from the old one fail against the old source. **What it does not show:** the function under Deno or deployed, the migration statement being true of a real project, CI, real devices.
+
+**Rerun on the final code tree (2026-12-09):** `npm run test:e2e` exit 0, 799 tests, 793 passed, 6 skipped (same six), 0 failed, 63.5 min (chromium 371, firefox 212, webkit 210). Only documents changed afterwards. Status: READY FOR STAGING CODE; **not** HOSTED STAGING VERIFIED (`specs/07-governance/pre-push-approval-package.md` §1).

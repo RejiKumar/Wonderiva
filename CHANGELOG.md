@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — release-review remediation (2026-12-01, not committed)
+- Added: staff can set category and country and edit thumbnail address and age range after creation (CMS-1, D-065); thumbnail addresses are limited to this site or the media bucket and image types (D-067); a media bucket address ending in `.svg` is refused because the bucket refuses SVG (D-071).
+- Added: `npm run build:release` refuses without `RELEASE_MIGRATIONS_VERIFIED` naming a migration at least as new as the commit's newest (OPS-9, D-069).
+- Fixed: the `delete-account` function no longer deletes on a GET with a token, no longer returns internal error text, and its client import is pinned (D-070). Not deployed.
+- Fixed: choosing another language and back now retries a language download that never ends, and a later save is no longer held behind one that never ends. Each save writes only over the version it looked up (approved 2026-12-08). Saving needs migration 9, which **must be applied and verified on the target project before this version is released**.
+- Fixed: a download ending as the account area is left is no longer shown or saved (completes the entry of 2026-11-28 below, which was only partly true); Retry during a save keeps the chosen language and "Saving your language…".
+- Fixed: the language failure notice no longer hides the focused control.
+- Fixed: the page header no longer covers the whole window at 320×256 or 400% zoom (it scrolls away when it would take more than a third of the window); sideways scroll on Tamil and Malayalam pages; one arrow key press no longer changes the header language (Enter or a new "Change language" button applies it; accepted provisionally 2026-12-08, native review of the new string outstanding). The account selector now works the same way and no longer saves each language a key passes. In WebKit, moving to the same language again after Escape offers it again.
+- Added: a production release build that takes only explicit release variables and checks the result (`npm run build:release`), and a script for production reference data (not run on any hosted project).
+- Docs: release runbook, rollback and recovery, reference data; maintenance SQL rewritten to run as single guarded statements.
+
 ## Unreleased — language corrections (2026-11-28)
 - Fixed: after a failed save, the account area could keep an unsaved language, or drop a failed choice without saying so; putting the saved language back no longer removes a newer failure notice.
 - Fixed: a download ending just after the account area was left, or during sign-out, could still take over the screen and be saved.

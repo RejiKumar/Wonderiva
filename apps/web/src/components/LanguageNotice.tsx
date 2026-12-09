@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { languageInfo } from '../i18n/languages'
 import { useLanguageState } from '../i18n/useLanguageState'
 import Button from './Button'
+import { useFocusKeptClear } from './useFocusKeptClear'
 
 const SLOT = '{language}'
 
@@ -20,7 +21,8 @@ function focusLanguageControl() {
 /**
  * Shown while the latest requested language could not be loaded (D1). Worded in the language in use;
  * "Try again" needs no reload, "Reload page" also picks up a replaced deployment. Place it after the page
- * content: it stays at the bottom of the window wherever the reader is, below no sticky header.
+ * content: it stays at the bottom of the window wherever the reader is, below no sticky header, and moves out of
+ * the way of whatever has focus (WCAG 2.4.11).
  * It stays while "Try again" is trying, so that the button keeps keyboard focus.
  */
 export default function LanguageNotice({
@@ -37,6 +39,8 @@ export default function LanguageNotice({
   const retrying = status === 'loading' && retried === requested
   const visible = status === 'failed' || retrying
   const returnFocus = useRef(false)
+  const [box, setBox] = useState<HTMLDivElement | null>(null)
+  useFocusKeptClear(box)
   if (retried !== null && !visible) setRetried(null)
 
   useEffect(() => {
@@ -67,12 +71,13 @@ export default function LanguageNotice({
 
   return (
     <div
+      ref={setBox}
       role="alert"
       data-testid="language-load-error"
       className={
         tone === 'child'
-          ? 'wv-note sticky bottom-0 z-30 [overflow-wrap:anywhere]'
-          : 'sticky bottom-0 z-30 border-t border-[var(--color-hairline)] bg-[var(--color-paper)] px-6 py-3 text-[var(--color-danger)] [overflow-wrap:anywhere]'
+          ? 'wv-failure wv-note sticky bottom-0 z-30 [overflow-wrap:anywhere]'
+          : 'wv-failure sticky bottom-0 z-30 border-t border-[var(--color-hairline)] bg-[var(--color-paper)] px-6 py-3 text-[var(--color-danger)] [overflow-wrap:anywhere]'
       }
     >
       <p>

@@ -24,9 +24,33 @@ export interface NewItemInput {
   countryCode: string | null
 }
 
-export function validateNewItem(i: NewItemInput): FieldErrors {
+/**
+ * Thumbnails are images served by this site or by the project media bucket (the page policy only lets the
+ * site and *.supabase.co load images, so any other address would show nothing). The media bucket refuses SVG
+ * (migration 20261125120000: SVG can carry script), so a bucket address may not end in .svg (D-067, owner
+ * decision 2026-12-09). The site's own files ship with the build and may be SVG.
+ */
+const SITE_THUMB_RE = /^\/(?!\/)[^\s?#]+\.(png|jpe?g|webp|svg)$/i
+const BUCKET_THUMB_RE =
+  /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/media\/[^\s?#]+\.(png|jpe?g|webp)$/i
+export const isThumbnailUrl = (url: string): boolean =>
+  SITE_THUMB_RE.test(url) || BUCKET_THUMB_RE.test(url)
+
+export interface MetaInput {
+  ageMin: number
+  ageMax: number
+  thumbnailUrl: string
+}
+
+/**
+ * Age range and thumbnail of an item (CMS-1, CMS-4). A thumbnail may be empty only while the item is not
+ * published: the database checks it when an item is published, not when it is edited afterwards.
+ */
+export function validateMeta(
+  i: MetaInput,
+  opts: { thumbnailRequired?: boolean } = {},
+): FieldErrors {
   const e: FieldErrors = {}
-  if (!SLUG_RE.test(i.slug)) e.slug = 'slug'
   if (
     !Number.isInteger(i.ageMin) ||
     !Number.isInteger(i.ageMax) ||
@@ -35,7 +59,22 @@ export function validateNewItem(i: NewItemInput): FieldErrors {
     i.ageMin > i.ageMax
   )
     e.age = 'age'
-  if (i.thumbnailUrl && !URL_RE.test(i.thumbnailUrl)) e.thumbnailUrl = 'url'
+  const url = i.thumbnailUrl.trim()
+  if (url ? !isThumbnailUrl(url) : opts.thumbnailRequired)
+    e.thumbnailUrl = 'url'
+  return e
+}
+
+export type MetaPatch = Partial<
+  Pick<
+    NewItemInput,
+    'thumbnailUrl' | 'ageMin' | 'ageMax' | 'categorySlug' | 'countryCode'
+  >
+>
+
+export function validateNewItem(i: NewItemInput): FieldErrors {
+  const e = validateMeta(i)
+  if (!SLUG_RE.test(i.slug)) e.slug = 'slug'
   return e
 }
 
@@ -76,15 +115,8 @@ export interface AdminRepository {
     q?: string
   }): Promise<ContentItem[]>
   create(input: NewItemInput): Promise<ContentItem>
-  updateMeta(
-    id: string,
-    patch: Partial<
-      Pick<
-        NewItemInput,
-        'thumbnailUrl' | 'ageMin' | 'ageMax' | 'categorySlug' | 'countryCode'
-      >
-    >,
-  ): Promise<void>
+  /** Changes only the fields present, in one write: a failure leaves every field as it was. */
+  updateMeta(id: string, patch: MetaPatch): Promise<void>
   upsertTranslation(id: string, t: Translation): Promise<void>
   addMedia(id: string, m: MediaInput): Promise<void>
   removeMedia(mediaId: string): Promise<void>

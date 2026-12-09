@@ -58,6 +58,53 @@ const saved = (language: string) => ({
 })
 const refused = { data: [], error: null }
 
+/** Writes on their way to the database: the test decides when each one is applied there and answered. */
+function heldWrites(fake: FakeClient) {
+  const waiting: Array<() => void> = []
+  fake.__answerParents(
+    (write) =>
+      new Promise((resolve) => waiting.push(() => resolve(write.apply()))),
+  )
+  const sent = (index: number) =>
+    waitFor(() => expect(waiting.length).toBeGreaterThan(index))
+  return {
+    sent,
+    async apply(index: number) {
+      await sent(index)
+      await act(async () => {
+        waiting[index]!()
+        await new Promise((done) => setTimeout(done, 0))
+      })
+    },
+  }
+}
+
+/** Holds the version lookup that every save makes before it writes. */
+function heldVersions(fake: FakeClient) {
+  const waiting: Array<() => void> = []
+  fake.__answerParentsVersion(
+    () =>
+      new Promise((resolve) =>
+        waiting.push(() =>
+          resolve({
+            data: [{ id: PARENT.id, language_selected_at: null }],
+            error: null,
+          }),
+        ),
+      ),
+  )
+  return {
+    /** Answers the lookups, once exactly `count` have been asked. */
+    async answer(count: number) {
+      await waitFor(() => expect(waiting.length).toBe(count))
+      await act(async () => {
+        for (const go of waiting) go()
+        await new Promise((done) => setTimeout(done, 0))
+      })
+    },
+  }
+}
+
 function heldSaves(fake: FakeClient) {
   const waiting: Array<(value: unknown) => void> = []
   fake.__answerParents(
@@ -126,34 +173,109 @@ describe('save only what has been shown (A-8, D2)', () => {
     expect(document.documentElement.lang).toBe('ta')
   })
 
-  it('sends one write at a time, so the account ends with the last choice', async () => {
-    const fake = await openArea()
-    const answer = heldSaves(fake)
-    choose('ml')
-    await bundles.arrive('ml')
-    await waitFor(() => expect(writes(fake)).toEqual(['ml']))
-    choose('ta')
-    await bundles.arrive('ta')
-    expect(writes(fake)).toEqual(['ml'])
-    await answer(0, saved('ml'))
-    // the older result is not announced beside the newer language
-    expect(screen.queryByTestId('language-saved')).not.toBeInTheDocument()
-    await waitFor(() => expect(writes(fake)).toEqual(['ml', 'ta']))
-    await answer(1, saved('ta'))
-    expect(await screen.findByTestId('language-saved')).toBeInTheDocument()
-    expect(select().value).toBe('ta')
-  })
+  // F1: an earlier write may never be answered, so a later one does not wait for it. The database decides the
+  // order: a write is applied only over the version it names.
+  it.each(['older first', 'newer first'])(
+    'sends a later choice at once, and the account ends with it, applied %s',
+    async (order) => {
+      const fake = await openArea()
+      const database = heldWrites(fake)
+      choose('ml')
+      await bundles.arrive('ml')
+      await database.sent(0)
+      choose('ta')
+      await bundles.arrive('ta')
+      await database.sent(1)
+      expect(writes(fake)).toEqual(['ml', 'ta'])
+      expect(screen.getByTestId('language-saving')).toBeInTheDocument()
+      if (order === 'older first') {
+        await database.apply(0)
+        // the older result is not announced beside the newer language
+        expect(screen.queryByTestId('language-saved')).not.toBeInTheDocument()
+        expect(screen.getByTestId('language-saving')).toBeInTheDocument()
+        await database.apply(1) // refused: the version it names is gone
+        expect(screen.queryByTestId('language-saved')).not.toBeInTheDocument()
+        await database.apply(2) // the same choice, naming the new version
+        expect(writes(fake)).toEqual(['ml', 'ta', 'ta'])
+      } else {
+        await database.apply(1)
+        expect(screen.getByTestId('language-saved')).toBeInTheDocument()
+        await database.apply(0) // arrives last: refused, and not sent again
+        expect(writes(fake)).toEqual(['ml', 'ta'])
+      }
+      expect(fake.__account.language).toBe('ta')
+      expect(screen.getByTestId('language-saved')).toBeInTheDocument()
+      expect(screen.queryByTestId('language-saving')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('language-error')).not.toBeInTheDocument()
+      expect(select().value).toBe('ta')
+      expect(document.documentElement.lang).toBe('ta')
+      expect(window.localStorage.getItem('wonderiva.uiLang')).toBe('"ta"')
+    },
+  )
 
-  it('skips a waiting write that a newer one replaces', async () => {
+  it('saves a later choice when earlier writes are never answered', async () => {
     const fake = await openArea()
-    const answer = heldSaves(fake)
+    const database = heldWrites(fake)
     for (const code of ['ml', 'ta', 'hi']) {
       choose(code)
       await bundles.arrive(code)
     }
+    await database.sent(2)
+    await database.apply(2)
+    expect(await screen.findByTestId('language-saved')).toBeInTheDocument()
+    expect(screen.queryByTestId('language-saving')).not.toBeInTheDocument()
+    expect(fake.__account.language).toBe('hi')
+    expect(window.localStorage.getItem('wonderiva.uiLang')).toBe('"hi"')
+    // the unanswered writes hold nothing back: another choice is saved too
+    choose('es')
+    await bundles.arrive('es')
+    await database.apply(3)
+    expect(fake.__account.language).toBe('es')
+    expect(screen.getByTestId('language-saved')).toBeInTheDocument()
+  })
+
+  it('never sends a write that a newer one has already replaced', async () => {
+    const fake = await openArea()
+    const looking = heldVersions(fake)
+    for (const code of ['ml', 'ta', 'hi']) {
+      choose(code)
+      await bundles.arrive(code)
+    }
+    await looking.answer(3)
+    await waitFor(() => expect(fake.__account.language).toBe('hi'))
+    expect(writes(fake)).toEqual(['hi'])
+  })
+
+  it('records an earlier write that succeeds when the latest is then refused', async () => {
+    const fake = await openArea()
+    const answer = heldSaves(fake)
+    choose('ml')
+    await bundles.arrive('ml')
+    choose('ta')
+    await bundles.arrive('ta')
+    await answer(1, refused)
+    expect(screen.getByTestId('language-error')).toBeInTheDocument()
     await answer(0, saved('ml'))
-    await answer(1, saved('hi'))
-    expect(writes(fake)).toEqual(['ml', 'hi'])
+    await bundles.drain()
+    await waitFor(() => expect(select().value).toBe('ml'))
+    expect(screen.getByTestId('language-error')).toBeInTheDocument()
+    expect(screen.queryByTestId('language-saved')).not.toBeInTheDocument()
+    expect(window.localStorage.getItem('wonderiva.uiLang')).toBe('"ml"')
+  })
+
+  it('ignores an earlier success that is answered after a newer one', async () => {
+    const fake = await openArea()
+    const answer = heldSaves(fake)
+    choose('ml')
+    await bundles.arrive('ml')
+    choose('ta')
+    await bundles.arrive('ta')
+    await answer(1, saved('ta'))
+    await answer(0, saved('ml'))
+    expect(select().value).toBe('ta')
+    expect(document.documentElement.lang).toBe('ta')
+    expect(screen.getByTestId('language-saved')).toBeInTheDocument()
+    expect(window.localStorage.getItem('wonderiva.uiLang')).toBe('"ta"')
   })
 
   it('withdraws "saved" when another language is then shown', async () => {
@@ -215,16 +337,17 @@ describe('leaving, signing out and the child area (A-7, D4)', () => {
     expect(document.documentElement.lang).toBe('ta')
   })
 
-  it('a waiting write is never sent once another session has begun', async () => {
+  it('a write not yet sent is never sent once another session has begun', async () => {
     const fake = await openArea()
-    const answer = heldSaves(fake)
+    const looking = heldVersions(fake)
     choose('ml')
     await bundles.arrive('ml')
     choose('ta')
     await bundles.arrive('ta')
     await act(async () => fake.__emit('SIGNED_OUT', null))
-    await answer(0, saved('ml'))
-    expect(writes(fake)).toEqual(['ml'])
+    await looking.answer(2)
+    expect(writes(fake)).toEqual([])
+    expect(fake.__account.language).toBe('en')
   })
 
   it('the child-area selector never writes the account preference', async () => {

@@ -1,0 +1,154 @@
+import { act, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useStickyHeader } from './useStickyHeader'
+
+// WCAG 1.4.10: the header stays at the top only while it leaves the page room. jsdom lays nothing out, so the
+// heights are given; real layouts are in a11y-reflow.spec.
+let height = 0
+const NOTICE = 100
+const observed = new Set<() => void>()
+
+function Page({ notice = false }: { notice?: boolean }) {
+  const [header, setHeader] = useState<HTMLElement | null>(null)
+  useStickyHeader(header)
+  return (
+    <>
+      <header ref={setHeader} data-testid="header">
+        <a href="#x">a link</a>
+      </header>
+      <button type="button">in the page</button>
+      {notice && <div className="wv-failure">a notice</div>}
+    </>
+  )
+}
+
+function size(windowHeight: number, headerHeight: number) {
+  height = headerHeight
+  window.innerHeight = windowHeight
+}
+const resize = () => act(() => void window.dispatchEvent(new Event('resize')))
+/** The header's own size changes, as its observer reports it. */
+const changeHeight = () => act(() => observed.forEach((report) => report()))
+const header = () => screen.getByTestId('header')
+const padding = () => document.documentElement.style.scrollPaddingTop
+const original = window.innerHeight
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      report: () => void
+      constructor(report: () => void) {
+        this.report = report
+      }
+      observe() {
+        observed.add(this.report)
+      }
+      disconnect() {
+        observed.delete(this.report)
+      }
+    },
+  )
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+    function (this: HTMLElement) {
+      return this.className === 'wv-failure' ? NOTICE : height
+    },
+  )
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  window.innerHeight = original
+})
+
+describe('the page header', () => {
+  it.each([
+    [720, 120, true],
+    [720, 224, true],
+    [750, 250, true],
+    [750, 251, false],
+    [844, 320, false],
+    [568, 272, false],
+    [256, 224, false],
+  ])(
+    'in a window %i high, a header %i high stays at the top: %s',
+    (windowHeight, headerHeight, sticky) => {
+      size(windowHeight, headerHeight)
+      render(<Page />)
+      expect(header().hasAttribute('data-sticky')).toBe(sticky)
+      // room for it, and for a focus ring, is left above whatever the browser scrolls to
+      expect(padding()).toBe(sticky ? `${headerHeight + 8}px` : '')
+      // the same room, for the header's own controls to give back
+      expect(header().style.getPropertyValue('--wv-header-room')).toBe(
+        `${headerHeight + 8}px`,
+      )
+    },
+  )
+
+  it('follows the window as it changes', () => {
+    size(800, 120)
+    render(<Page />)
+    size(256, 270)
+    resize()
+    expect(header()).not.toHaveAttribute('data-sticky')
+    expect(padding()).toBe('')
+    size(800, 120)
+    resize()
+    expect(header()).toHaveAttribute('data-sticky')
+    expect(padding()).toBe('128px')
+  })
+
+  it('goes on staying while its own control makes it taller, until the keyboard leaves', () => {
+    size(720, 224)
+    render(<Page />)
+    act(() => screen.getByRole('link', { name: 'a link' }).focus())
+    height = 300
+    changeHeight()
+    expect(header()).toHaveAttribute('data-sticky')
+    expect(padding()).toBe('308px')
+    act(() => screen.getByRole('button', { name: 'in the page' }).focus())
+    expect(header()).not.toHaveAttribute('data-sticky')
+    expect(padding()).toBe('')
+  })
+
+  it.each([
+    [720, 120, true],
+    [720, 140, true],
+    [720, 141, false],
+    [720, 224, false],
+  ])(
+    'in a window %i high with a failure notice, a header %i high stays: %s',
+    (windowHeight, headerHeight, sticky) => {
+      size(windowHeight, headerHeight)
+      const { rerender } = render(<Page />)
+      expect(header()).toHaveAttribute('data-sticky')
+      rerender(<Page notice />)
+      changeHeight()
+      expect(header().hasAttribute('data-sticky')).toBe(sticky)
+      // gone again, the header has its room back
+      rerender(<Page />)
+      changeHeight()
+      expect(header()).toHaveAttribute('data-sticky')
+    },
+  )
+
+  it('brings its focused control back into view when it stops staying', () => {
+    const scrolled = vi.fn()
+    size(800, 120)
+    render(<Page />)
+    const link = screen.getByRole('link')
+    link.scrollIntoView = scrolled
+    link.focus()
+    size(256, 270)
+    resize()
+    expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' })
+  })
+
+  it('leaves no padding behind on a page without it', () => {
+    size(800, 120)
+    const { unmount } = render(<Page />)
+    unmount()
+    expect(padding()).toBe('')
+  })
+})

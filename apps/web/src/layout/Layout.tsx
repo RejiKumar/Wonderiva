@@ -9,12 +9,13 @@ import {
   useParams,
 } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LANGUAGES, isSupported } from '../i18n/languages'
+import { isSupported } from '../i18n/languages'
 import { requestLanguage } from '../i18n'
-import { selectorValue, useLanguageState } from '../i18n/useLanguageState'
 import { CORRECTION, useStartPageLanguage } from '../i18n/useStartPageLanguage'
 import LanguageNotice from '../components/LanguageNotice'
 import { SECTIONS } from '../lib/sections'
+import InterfaceLanguageSelect from './InterfaceLanguageSelect'
+import { useStickyHeader } from './useStickyHeader'
 
 /** Language shell for /:ui/* — asks for the language in the address and renders the chrome (I18N-9). */
 export default function Layout() {
@@ -23,7 +24,8 @@ export default function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
   const main = useRef<HTMLElement>(null)
-  const language = useLanguageState()
+  const [header, setHeader] = useState<HTMLElement | null>(null)
+  useStickyHeader(header)
 
   useStartPageLanguage(ui)
 
@@ -33,8 +35,9 @@ export default function Layout() {
   }, [ui])
 
   // The start page moving itself to the saved language is not a route change the reader made (L-3).
+  const arrival = useNavigationType()
   const corrected =
-    useNavigationType() === 'REPLACE' &&
+    arrival === 'REPLACE' &&
     !!(location.state as Partial<typeof CORRECTION> | null)?.correction
 
   // `main` is replaced for each new page, and kept through a correction so focus inside it survives.
@@ -50,8 +53,13 @@ export default function Layout() {
   useEffect(() => {
     if (visited.current === location.pathname) return
     visited.current = location.pathname
-    if (!corrected) main.current?.focus({ preventScroll: false })
-  }, [location.pathname, corrected])
+    if (corrected) return
+    main.current?.focus({ preventScroll: false })
+    // A header that does not stay may fill a small window, and engines differ in how far focus alone scrolls:
+    // show the new page from its beginning. Going back or forward keeps the place the browser restores.
+    if (arrival !== 'POP' && !header?.hasAttribute('data-sticky'))
+      main.current?.scrollIntoView?.({ block: 'start' })
+  }, [location.pathname, corrected, arrival, header])
 
   function switchLanguage(next: string) {
     // The address already asks for it (its download failed): ask again.
@@ -76,7 +84,7 @@ export default function Layout() {
       >
         {t('app.skip')}
       </a>
-      <header className="wv-header">
+      <header ref={setHeader} className="wv-header">
         <div className="wv-container wv-header__bar">
           <Link
             to={`/${ui}`}
@@ -97,24 +105,7 @@ export default function Layout() {
             <NavLink to={`/${ui}/search`}>{t('nav.search')}</NavLink>
             <NavLink to={`/${ui}/parents`}>{t('nav.parents')}</NavLink>
           </nav>
-          <div className="wv-langselect">
-            <label htmlFor="ui-lang">{t('nav.interfaceLanguage')}</label>
-            <select
-              id="ui-lang"
-              className="wv-select"
-              value={selectorValue(language)}
-              data-language-control
-              aria-busy={language.status === 'loading'}
-              onChange={(e) => switchLanguage(e.target.value)}
-              data-testid="ui-language"
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} lang={l.code}>
-                  {l.native}
-                </option>
-              ))}
-            </select>
-          </div>
+          <InterfaceLanguageSelect onChoose={switchLanguage} />
         </div>
       </header>
       <main

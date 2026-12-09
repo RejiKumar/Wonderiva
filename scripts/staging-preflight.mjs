@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 /**
- * Read-only preflight before applying migrations to the Supabase STAGING project.
+ * Preflight before applying migrations to the Supabase STAGING project.
  * It NEVER pushes. It checks the target, lists migration history and runs `db push --dry-run`.
+ * It applies nothing, but it does connect to the hosted database. It requires SUPABASE_DB_PASSWORD: without
+ * one the CLI creates a temporary database login role with owner rights, which is a change to the project
+ * (docs/supabase-login-role-report.md).
  *
- *   STAGING_PROJECT_REF=<ref> node scripts/staging-preflight.mjs
+ * Set STAGING_PROJECT_REF=<ref> and SUPABASE_DB_PASSWORD, then: node scripts/staging-preflight.mjs
+ * (both shells: docs/release-runbook.md step 2)
  *
  * Prerequisites (done by the owner, secrets stay on the owner's machine):
  *   npx supabase login
- *   npx supabase link --project-ref <ref>        (prompts for the DB password, or set SUPABASE_DB_PASSWORD)
+ *   npx supabase link --project-ref <ref>
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -23,6 +27,10 @@ const fail = (msg) => {
 
 if (!ref || !/^[a-z]{20}$/.test(ref))
   fail('set STAGING_PROJECT_REF to the 20-letter staging project ref.')
+if (!process.env.SUPABASE_DB_PASSWORD)
+  fail(
+    'set SUPABASE_DB_PASSWORD first. Without it the Supabase CLI creates a temporary database login role.',
+  )
 
 // Guard: never target the legacy project whose URL sits in apps/web/.env.local.
 const envLocal = join(root, 'apps/web/.env.local')
@@ -57,7 +65,7 @@ const run = (args) => {
 
 console.log(`Target project ref: ${ref}  (matches linked project)`)
 run(['--version'])
-run(['migration', 'list', '--linked']) // read-only: local vs remote history
+run(['migration', 'list', '--linked']) // reads local vs remote history
 run(['db', 'push', '--linked', '--dry-run']) // preview only
 console.log(
   '\nPreflight complete. Nothing was applied. Review the dry-run list above; apply only after the owner approves.',

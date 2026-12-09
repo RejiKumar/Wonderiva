@@ -486,6 +486,14 @@
     // },
   },
 
+  // OPS-7: delete-account deletes the caller's own account with the service-role key. The platform must check the
+  // session token before the code runs; this is declared so that it is not left to a default or a deploy flag.
+  "functions": {
+    "delete-account": {
+      "verify_jwt": true
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

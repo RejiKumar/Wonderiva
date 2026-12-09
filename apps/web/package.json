@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:release": "node scripts/release-build.mjs",
+    "verify:bundle": "node scripts/verify-bundle.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "preview": "vite preview",
     "lint": "eslint . && prettier --check .",
@@ -14,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.ts",
+    "test:release": "vitest run --config vitest.release.config.ts",
     "seed:gen": "node ../../scripts/gen-seed.mjs && node ../../scripts/gen-thumbs.mjs",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",

@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { signIn } from './helpers'
+import { accountRow } from './language'
 
 // I18N-3 / MOD-PARENT: the grown-up account (/parent) follows the visitor's language, incl. RTL.
 const outDir = join(process.cwd(), 'screenshots', 'm3-account')
@@ -110,16 +111,20 @@ for (const c of area)
 test('grown-up can switch the interface to Arabic from the account language setting', async ({
   page,
 }) => {
-  await page.route('**/rest/v1/parents**', (r) =>
-    r.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([{ id: 'parent-1', language: 'ar' }]),
-    }),
-  )
+  // The account holds no choice: nothing but the selector can bring Arabic.
+  const account = await accountRow(page, {
+    language: 'en',
+    language_selected_at: null,
+  })
   await signIn(page)
+  await expect.poll(() => account.reads()).toBeGreaterThan(0)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await page.getByTestId('language-select').selectOption('ar')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
   await expect(page.getByText('ملفات الأطفال').first()).toBeVisible()
   await expect(page.getByTestId('language-select')).toHaveValue('ar')
+  await expect(page.getByTestId('language-saved')).toBeVisible()
+  expect(account.writes).toEqual(['ar'])
 })

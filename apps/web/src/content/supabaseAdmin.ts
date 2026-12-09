@@ -19,7 +19,9 @@ export function createSupabaseAdmin(client: SupabaseClient): AdminRepository {
       .eq('slug', slug)
       .maybeSingle()
     fail(error)
-    return (data as any)?.id ?? null
+    // An unknown category must not quietly clear the one the item has.
+    if (!(data as any)?.id) throw new Error('Unknown category')
+    return (data as any).id
   }
   const admin: AdminRepository = {
     async list(f) {
@@ -60,15 +62,22 @@ export function createSupabaseAdmin(client: SupabaseClient): AdminRepository {
     async updateMeta(id, p) {
       const patch: Record<string, unknown> = {}
       if (p.thumbnailUrl !== undefined)
-        patch.thumbnail_url = p.thumbnailUrl || null
+        patch.thumbnail_url = p.thumbnailUrl.trim() || null
       if (p.ageMin !== undefined) patch.age_min = p.ageMin
       if (p.ageMax !== undefined) patch.age_max = p.ageMax
       if (p.countryCode !== undefined) patch.country_code = p.countryCode
       if (p.categorySlug !== undefined)
         patch.category_id = await lookup('categories', p.categorySlug)
-      fail(
-        (await client.from('content_items').update(patch).eq('id', id)).error,
-      )
+      if (!Object.keys(patch).length) return
+      // One request for every changed field. A row that policy hides from the caller is not an error to
+      // PostgREST: it simply matches nothing, so ask for the row back and refuse to report success without it.
+      const { data, error } = await client
+        .from('content_items')
+        .update(patch)
+        .eq('id', id)
+        .select('id')
+      fail(error)
+      if (!data?.length) throw new Error('Nothing was updated')
     },
     async upsertTranslation(id, t) {
       fail(

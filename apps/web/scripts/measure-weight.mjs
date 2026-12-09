@@ -13,7 +13,18 @@ import { gzipSync } from 'node:zlib'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const appRoot = resolve(here, '..')
 const repoRoot = resolve(appRoot, '..', '..')
-const dist = join(appRoot, 'dist')
+// --dist=<directory> lets the release build weigh its own output; the default is the production build.
+const distArg = process.argv.find((a) => a.startsWith('--dist='))?.slice(7)
+const dist = distArg ? resolve(distArg) : join(appRoot, 'dist')
+
+// OPS-8: this gate measures a build, so it needs one first.
+if (!existsSync(join(dist, 'index.html'))) {
+  console.error(
+    `No build to measure: ${join(dist, 'index.html')} does not exist.\n` +
+      'Build first: "npm run build -w apps/web", or "npm run build:release" which builds and then measures.',
+  )
+  process.exit(2)
+}
 
 const budget = JSON.parse(
   readFileSync(join(repoRoot, 'budget.json'), 'utf8'),
@@ -28,7 +39,15 @@ function add(label, file) {
 const html = readFileSync(join(dist, 'index.html'), 'utf8')
 add('index.html', join(dist, 'index.html'))
 for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
-  add(match[1], join(dist, match[1].replace(/^\//, '')))
+  const file = join(dist, match[1].replace(/^\//, ''))
+  // A partial build would otherwise weigh less than it should, and pass.
+  if (!existsSync(file)) {
+    console.error(
+      `Incomplete build: index.html refers to ${match[1]}, which does not exist. Build again.`,
+    )
+    process.exit(2)
+  }
+  add(match[1], file)
 }
 
 const fontsDir = join(dist, 'fonts')

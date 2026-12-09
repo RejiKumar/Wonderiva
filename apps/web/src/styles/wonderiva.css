@@ -31,7 +31,11 @@
 .wv-skip {
   position: absolute;
   inset-inline-start: 0.5rem;
-  top: -4rem;
+  top: 0.5rem;
+  /* out of sight, however many lines it takes, and never wider than the window */
+  transform: translateY(-200%);
+  max-width: calc(100% - 1rem);
+  overflow-wrap: anywhere;
   z-index: 100;
   background: var(--wv-sun);
   color: var(--wv-ink);
@@ -40,21 +44,30 @@
   font-weight: 700;
 }
 .wv-skip:focus {
-  top: 0.5rem;
+  transform: none;
 }
 .wv-container {
   width: min(100% - 2rem, 72rem);
   margin-inline: auto;
 }
 
-/* header + nav */
+/* header + nav. The header scrolls away with the page; it stays at the top only where `useStickyHeader` finds that
+   it leaves the page room (WCAG 1.4.10, 2.4.11). */
 .wv-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
   background: color-mix(in srgb, var(--wv-bg) 88%, transparent);
   backdrop-filter: blur(0.5rem);
   border-block-end: var(--hairline) solid var(--wv-line);
+}
+.wv-header[data-sticky] {
+  position: sticky;
+  top: 0;
+}
+/* What is in a header that stays is already in sight: giving it focus must not scroll the page to clear the room
+   that is reserved for it (the document's `scroll-padding-top`, set with the variable by `useStickyHeader`). */
+.wv-header[data-sticky] :focus {
+  scroll-margin-top: calc(-1 * var(--wv-header-room));
 }
 .wv-header__bar {
   display: flex;
@@ -102,6 +115,7 @@
 }
 .wv-langselect {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
 }
@@ -109,10 +123,26 @@
   font-size: var(--text-sm);
   color: var(--wv-muted);
 }
+/* Narrow windows: less space between the header's controls, which keep their size, so that it is shorter. */
+@media (max-width: 30rem) {
+  .wv-header__bar {
+    gap: 0.25rem 0.5rem;
+    padding-block: 0.4rem;
+  }
+  .wv-nav {
+    gap: 0.125rem;
+    margin-inline-start: 0;
+  }
+  .wv-nav a {
+    padding-inline: 0.5rem;
+  }
+}
 
 /* controls */
 .wv-select,
 .wv-input {
+  min-width: 0;
+  max-width: 100%;
   min-height: var(--hit-min-parent, 2.75rem);
   background: var(--wv-surface);
   color: var(--wv-text);
@@ -128,6 +158,8 @@
   gap: 0.4rem;
   min-height: var(--hit-min-child, 3.5rem);
   min-width: var(--hit-min-child, 3.5rem);
+  max-width: 100%;
+  overflow-wrap: break-word;
   padding-inline: 1.4rem;
   border: 0;
   border-radius: var(--radius-round);
@@ -191,6 +223,8 @@
   line-height: 1.1;
   margin: 0 0 0.75rem;
   text-wrap: balance;
+  /* a word wider than a narrow window breaks, rather than scrolling the page sideways (WCAG 1.4.10) */
+  overflow-wrap: anywhere;
 }
 .wv-hero p {
   font-size: var(--text-lg);
@@ -242,6 +276,7 @@
 }
 .wv-section__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
@@ -251,6 +286,7 @@
 .wv-h2 {
   font-size: var(--text-xl);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .wv-lead {
   color: var(--wv-muted);
@@ -270,7 +306,8 @@
 }
 .wv-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  /* a column is never wider than the window, however large the text */
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
   gap: 1rem;
 }
 .wv-card {
@@ -380,9 +417,14 @@
 .wv-field {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
   gap: 0.25rem;
   font-size: var(--text-sm);
   color: var(--wv-muted);
+}
+.wv-field > * {
+  max-width: 100%;
 }
 .wv-status {
   padding: 1.5rem;
@@ -400,9 +442,22 @@
   font-size: var(--text-sm);
 }
 
+/* The language failure notice lies over the bottom of the window (I18N-9). In a short window it takes less of it,
+   so that a focused control still fits above (WCAG 2.4.11). */
+@media (max-height: 30rem) {
+  .wv-failure {
+    max-height: 45dvh;
+    overflow-y: auto;
+    padding-block: 0.25rem;
+  }
+}
+
 /* detail */
 .wv-detail {
   display: grid;
+  /* the column never grows past the window to fit a long word, which breaks instead (WCAG 1.4.10) */
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
   gap: 1.5rem;
   padding-block: 1.5rem;
 }
@@ -475,6 +530,8 @@
 .wv-steps {
   padding-inline-start: 1.4rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
   gap: 0.5rem;
 }
 
@@ -604,8 +661,10 @@
 .wv-footer a {
   margin-inline-end: 1rem;
 }
+/* `backwards`, not `both`: an animation held on after its end would keep the page content in a layer of its own,
+   under the header, with the language failure notice inside it. */
 .wv-page-enter {
-  animation: wv-fade 0.35s ease both;
+  animation: wv-fade 0.35s ease backwards;
 }
 @keyframes wv-fade {
   from {

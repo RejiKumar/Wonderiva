@@ -16,25 +16,32 @@ const byCode = <T>(found: Record<string, T>): Record<string, T> =>
 
 /**
  * Normally the chunk is imported (precached by the service worker). Some engines remember a failed module
- * import until the page is reloaded, so after a failure the file is fetched instead (I18N-9 A-5).
+ * import until the page is reloaded, and some make a second import of a module still on its way wait for the
+ * first, so after a failure, or beside an import that has not ended, the file is fetched instead (I18N-9 A-5).
  */
 export function createBundleSource(
   chunkByCode: Record<string, () => Promise<unknown>>,
   fileByCode: Record<string, string>,
-  fetchFile: (url: string) => Promise<Response> = (url) => fetch(url),
+  // Not the HTTP cache: a request for a file already on its way may be made to wait for it.
+  fetchFile: (url: string) => Promise<Response> = (url) =>
+    fetch(url, { cache: 'no-store' }),
 ) {
   const failed = new Set<string>()
+  const importing = new Set<string>()
   return {
     async load(code: string): Promise<unknown> {
       const chunk = chunkByCode[code]
       const file = fileByCode[code]
       if (!chunk || !file) throw new Error(`no language bundle: ${code}`)
-      if (!failed.has(code)) {
+      if (!failed.has(code) && !importing.has(code)) {
+        importing.add(code)
         try {
           return await chunk()
         } catch (error) {
           failed.add(code)
           throw error
+        } finally {
+          importing.delete(code)
         }
       }
       const response = await fetchFile(file)

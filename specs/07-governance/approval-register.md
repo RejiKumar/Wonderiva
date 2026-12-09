@@ -15,6 +15,10 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 | 8 | Commit the language-reliability planning records (documents only), and push them | Local commit; a push starts CI | Committed **2026-11-27** (`d688131`); push **not approved** |
 | 9 | Implement the language-reliability milestone with local commits, and push them | Application, tests, one new migration file, records; a push starts CI | Local commits **done 2026-11-27**; push **not approved** |
 | 10 | Correct the pre-push review findings with a local commit, and push it | Application, tests, records; one new interface string; a push starts CI | Local commit **instructed 2026-11-28**; push **not approved** |
+| 11 | Commit the release-review remediation of 2026-12-01 and push it | Application, tests, scripts, records; a push starts CI | **Not approved.** Uncommitted in the working tree **2026-12-08:** still not approved; the tree now also holds the PD-9 change and the decision records. |
+| 12 | Run `supabase/reference/production-reference-data.sql` on a hosted project | Inserts languages, countries and categories | **Not approved.** The lists need approval first (R-37) |
+
+**2026-12-08:** the product owner decided PD-1 to PD-9 (section B) and approved **no** Git commit, push, CI run, deployment, migration or Supabase operation.
 
 `supabase config push` is **not** part of this register. It would apply every local default that differs from staging (OTP length, TOTP MFA, SMS confirmation, pooler, storage and more), not only the settings in operation 3 (`supabase config diff`, 2026-11-27).
 
@@ -22,9 +26,35 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 | Decision | Owner | Notes |
 |---|---|---|
 | Should English saved before choices were recorded be restored? (R-22) | Owner | Default under D5: kept, not applied. Restoring it would treat every old default as a choice. No change without a decision |
-| Confirm the correction's readings of D1 and the new "saving" status (milestone §13.3) | Owner | Needed before the language work is accepted |
+| Confirm the correction's readings of D1 and the new "saving" status (milestone §13.3) | Owner | **Decided 2026-12-08:** accepted (PD-1 to PD-3) |
 | After sign-out the screen keeps the previous language (B-11): keep, or return to the browser language? | Owner | The plan keeps it; the D6 wording covers only the stored copy |
 | Accept R-24, R-25 and R-27, or ask for a change | Owner | Milestone §13.5 |
+| PD-1: after a failed save, return to the saved language at once even while a newer language downloads? | Owner | **Accepted 2026-12-08** (D-054) |
+| PD-2: keep "Saving your language…" until the account confirms? | Owner | **Accepted 2026-12-08** (D-054). R-25 stays a separate open acceptance |
+| PD-3: after a choice fails before the saved language appears, keep the earlier language with a notice until the user leaves? | Owner | **Accepted 2026-12-08** (D-054) |
+| PD-4: send a later save at once, ordered by the choice version, with one extra read per save (replaces one write at a time)? | Owner | **Accepted 2026-12-08** (D-055): migration 9 applied and verified on the target project before the new application is released |
+| PD-5: leave a choice stored elsewhere in place and report "not saved"? | Owner | **Accepted 2026-12-08** (D-056) |
+| PD-6: reword A-8, or change what shows when the saved language cannot be downloaded? | Owner | **Decided 2026-12-08** (D-057): behaviour retained, A-8 reworded |
+| PD-7: keep the held choice and "Change language" button on the header selector (new string, unreviewed)? | Owner | **Accepted provisionally 2026-12-08** (D-058). Open gate: native review of `nav.applyLanguage` |
+| PD-8: header stays only up to one third of the window (alternative: one quarter); navigation reached by scrolling up in small windows? | Owner | **Accepted 2026-12-08** (D-059): one third |
+| PD-9: apply the same hold-and-confirm to the account-screen selector (R-42)? | Owner | **Accepted 2026-12-08** (D-060); implemented, uncommitted |
+| Approve the production reference lists; are cultures and topics needed? | Owner | R-37; `docs/reference-data.md` |
+| **Decided 2026-12-09 (D-063):** parent profile editing is an explicit v1 non-goal | Product owner | Not built, not a defect (ACC-11) |
+| **Decided 2026-12-09 (D-065):** staff set category and country, and edit thumbnail and age range after creation, in v1 | Product owner | Implemented in the working tree, local checks only (CMS-1) |
+| **PD-10: decided 2026-12-09 (D-074):** child profiles remain a list in v1 (option A). The `/parent` sentence is not added, awaiting nine-language review | Product owner | `07-governance/child-profile-decision.md`; R-49 stays open as a documented limitation |
+| **PD-11: decided 2026-12-09 (D-075):** thumbnail file upload is outside v1; the address field stays | Product owner | D-066 |
+| **SD-1: option A approved 2026-12-09 (D-076),** subject to the exact reviewed SQL and rollback (reviewed and tested in memory) | Product owner | `docs/staff-games-security-decision.md`. **No migration file exists and nothing is applied.** Adding migration 10 and the control, and applying it anywhere (GATE B), each need their own approval. Optional hardenings not approved |
+| **D-069 approved 2026-12-09 (D-072); D-070 approved as code (D-073)** | Product owner | Deploying `delete-account` is not approved (controller item 4) |
+| **D-067 approved 2026-12-09 with SVG refused in bucket addresses (D-071)** | Product owner | Reading recorded in D-071: site `/thumbs/*.svg` stays allowed |
+| **GATE A terms 2026-12-09 (D-077):** one consolidated local commit on `wonder/rc1-pre-staging`; read-only fetch and checks; push of that branch only, if every check passes; no merge to `main` | Product owner | `07-governance/pre-push-approval-package.md`; result in the controlled pre-staging release report |
+| Production domains and e-mail sender configuration | Owner | **Pending, not approved** (2026-12-08). `docs/release-runbook.md` §0, §6 |
+| Production backup frequency, retention and restore policy | Owner | **Pending, not approved** (2026-12-08). `docs/rollback-and-recovery.md` |
+| Add an update prompt for installed apps? | Owner | **Pending, not approved** (2026-12-08). Not implemented (R-39) |
+| Whether public sign-up is open in production | Owner | Pending. `docs/release-runbook.md` §0 |
+| Production build policy on uncommitted changes | Owner | **Pending, not approved** (2026-12-08). The release command in the working tree already refuses a production build with uncommitted changes, including files hidden only by a personal ignore list (D-049, an engineering choice) |
+| Keep staging out of search engines? | Owner | **Pending, not approved** (2026-12-08). Nothing in the repository does this |
+| Corrected descriptions of R-24 and R-25 | Owner | The request above for R-24 and R-25 rested on wrong statements (milestone §14.1 R1, R5). Decide on the corrected text |
+| Should `/parent/reset` also report a failed read of the saved language (D7)? | Owner | Added 2026-11-28. At `47a4e77` only `/parent` does |
 | Specify the dedicated, secure administrative workflow (CMS-3, role assignment) | Owner | PARTIAL until then (D-018, D-019) |
 | Temporary database login role | Owner | Evidence in `docs/supabase-login-role-report.md`; no cleanup performed. Decide whether to inspect/remove the role |
 | Staging front-end origin | Owner | None exists; only localhost URLs can be allow-listed today |
@@ -46,6 +76,7 @@ On 2026-11-27 the owner approved local engineering work and these local commits:
 | Item | Result |
 |---|---|
 | Language reliability decisions D1–D8 (2026-11-27) | Decided by the owner and recorded in `specs/05-implementation/milestone-language-reliability.md` §4.1. D5 forbids clearing existing English values |
+| Product decisions PD-1 to PD-9 (2026-12-08) | Decided by the owner: D-054 to D-060, milestone §16. PD-7 is provisional and PD-4 carries a release prerequisite |
 | Grant review (2026-11-27) | Approved and implemented (D-022): migration `20261127120000`. Takes effect on staging only with operation 2 |
 | API writes to taxonomy, topics, languages and roles (2026-11-27) | Stay restricted (owner, D-018); CMS-3 recorded as PARTIAL |
 | Table grants on staging (2026-11-27) | Addressed locally by migration `20261127100000_explicit_grants.sql` (D-017). The revocation matches Supabase's default for new projects. Takes effect on staging only with operation 2 |
