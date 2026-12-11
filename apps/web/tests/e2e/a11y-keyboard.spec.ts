@@ -177,8 +177,18 @@ test('the button applies with the mouse', async ({ page }) => {
 
 test('keys that open the list change nothing by themselves', async ({
   page,
+  browserName,
 }) => {
   for (const key of ['Space', 'Alt+ArrowDown', 'Enter', 'F4']) {
+    // NOT CHECKED on WebKit under Linux: there Alt+ArrowDown moves the selection and opens no list, and the page
+    // cannot tell that from a pick out of an open list (docs/known-limitations.md). Checked on every other engine
+    // and system, and Space, Enter and F4 are checked here too.
+    if (
+      key === 'Alt+ArrowDown' &&
+      browserName === 'webkit' &&
+      process.platform === 'linux'
+    )
+      continue
     await open(page)
     await page.keyboard.press(key)
     await expectUndisturbed(page, key)

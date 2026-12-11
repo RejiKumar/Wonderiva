@@ -116,7 +116,6 @@ export default function Layout() {
         key={page.key}
       >
         <Outlet />
-        <LanguageNotice tone="child" onRetry={requestLanguage} />
       </main>
       <footer className="wv-footer">
         <div className="wv-container">
@@ -126,6 +125,8 @@ export default function Layout() {
           <p>{t('footer.sample')}</p>
         </div>
       </footer>
+      {/* last child of the page box, after the footer: a sticky box only stays within its parent, so inside <main> it left a gap under it */}
+      <LanguageNotice tone="child" onRetry={requestLanguage} />
     </div>
   )
 }

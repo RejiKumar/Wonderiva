@@ -41,6 +41,10 @@ for (const viewport of [STAYING, ZOOMED])
       page,
       browserName,
     }) => {
+      // One long, unchanged walk of four pages, forwards and backwards. WebKit needs about 1.1 minutes for it on a
+      // developer machine and nearly twice that on CI, against 42 to 52 seconds elsewhere: the allowance is
+      // tripled for this engine only, the walk and its assertions are untouched.
+      test.slow(browserName === 'webkit', 'a long walk, slower in WebKit')
       await page.setViewportSize(viewport)
       await visit(page, locale, async () => {
         await walk(page, browserName, { indicator: true })
@@ -57,6 +61,10 @@ for (const viewport of [STAYING, ZOOMED])
       browser,
       browserName,
     }) => {
+      test.slow(
+        browserName === 'webkit',
+        'four walks and a sign-in, slower in WebKit',
+      )
       const context = await browser.newContext({
         viewport,
         locale,
