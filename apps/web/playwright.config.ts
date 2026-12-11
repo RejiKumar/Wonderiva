@@ -8,7 +8,8 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 3,
   timeout: 90_000,
   expect: { timeout: 30_000 },
-  reporter: [['list']],
+  // On CI the failed tests are also named in the run's annotations, which can be read without the job log.
+  reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',
