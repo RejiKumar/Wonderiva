@@ -158,12 +158,6 @@ export default function Home() {
       ))}
       <Countries />
       <Rail
-        id="cultures"
-        title={t('home.cultures')}
-        to={`/${ui}/explore`}
-        query={{ types: ['discovery'], category: 'festivals', limit: 8 }}
-      />
-      <Rail
         id="memories"
         title={t('home.memories')}
         to={`/${ui}/memories`}
@@ -174,16 +168,6 @@ export default function Home() {
         title={t('home.create')}
         to={`/${ui}/create`}
         query={{ types: ['activity'], limit: 8 }}
-      />
-      <Rail
-        id="recommended"
-        title={t('home.recommended')}
-        query={{ sort: 'featured', limit: 8 }}
-      />
-      <Rail
-        id="recent"
-        title={t('home.recent')}
-        query={{ sort: 'newest', limit: 8 }}
       />
       <section className="wv-section" aria-label={t('nav.explore')}>
         <div className="wv-tiles">

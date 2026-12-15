@@ -107,6 +107,28 @@ test('J3 games: memory flips and completes, counting gives feedback', async ({
   await expect(page.getByText('Correct!')).toBeVisible()
 })
 
+test('J3c the colour game begins with one Start and accepts the first round', async ({
+  page,
+}) => {
+  await page.goto('/en/games/colour-sequence-echo')
+  await page.getByTestId('game-start').click()
+  const pads = page.getByTestId('seq-pad')
+  await expect(pads).toHaveCount(4)
+  // watching: the pads cannot be pressed yet, and a second "Start" is not asked for
+  await expect(pads.first()).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Start' })).toHaveCount(0)
+  // the first round is one colour: note which pad lights up, then press it
+  const lit = await page.waitForFunction(() => {
+    const all = [...document.querySelectorAll('[data-testid=seq-pad]')]
+    const i = all.findIndex((p) => p.getAttribute('data-lit') === 'true')
+    return i >= 0 ? i : false
+  })
+  const index = (await lit.jsonValue()) as number
+  await expect(pads.first()).toBeEnabled()
+  await pads.nth(index).click()
+  await expect(page.getByRole('status')).toContainText('Round 2')
+})
+
 test('J3b memory game can be won by an informed player', async ({ page }) => {
   await page.goto('/en/games/fruit-memory-match')
   await page.getByTestId('game-start').click()

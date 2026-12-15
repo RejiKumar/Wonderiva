@@ -37,9 +37,15 @@ export function AsyncBoundary<T>({
       </div>
     )
   if (state.data === null || isEmpty(state.data))
-    return (
+    // A given `empty` is a block of its own (the not-found page has a heading, a paragraph and a link): it may not
+    // sit inside a <p>.
+    return empty ? (
+      <div className="wv-status" data-testid="empty">
+        {empty}
+      </div>
+    ) : (
       <p className="wv-status" data-testid="empty">
-        {empty ?? t('common.empty')}
+        {t('common.empty')}
       </p>
     )
   return <>{children(state.data as NonNullable<T>)}</>

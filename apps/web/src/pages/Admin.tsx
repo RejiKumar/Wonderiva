@@ -396,7 +396,7 @@ function Studio({ admin }: { admin: AdminRepository }) {
 
   useSeo({ title: t('admin.title'), path: '/admin', ui, noindex: true })
   return (
-    <div className="wv-detail" data-testid="admin">
+    <div className="wv-detail wv-admin" data-testid="admin">
       <h1 className="wv-h2" style={{ fontSize: 'var(--text-2xl)' }}>
         {t('admin.title')}
       </h1>

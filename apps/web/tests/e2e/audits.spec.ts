@@ -86,6 +86,51 @@ test('interactive targets in the header are at least 44px tall @360', async ({
   expect(small).toEqual([])
 })
 
+/**
+ * The automated scan cannot judge text over the hero's star layer (it reports "incomplete", not a violation), so
+ * the filled buttons are measured here: their text against their own background. A link styled as a button once
+ * took the paragraph colour instead of the button's, which left "Start exploring" pale on yellow.
+ */
+for (const target of [
+  { name: 'home', path: '/en', wait: 'hero' },
+  { name: 'game', path: '/en/games/animal-memory-match', wait: 'game-view' },
+  {
+    name: 'create',
+    path: '/en/create/colour-the-rangoli',
+    wait: 'colouring-page',
+  },
+])
+  test(`filled buttons are readable: ${target.name}`, async ({ page }) => {
+    await open(page, target.path, target.wait)
+    const weak = await page.locator('.wv-btn').evaluateAll((els) => {
+      const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number)
+      const lum = ([r, g, b]: number[]) => {
+        const f = (v: number) => {
+          const x = v / 255
+          return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+        }
+        return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!)
+      }
+      return els
+        .filter((e) => (e as HTMLElement).offsetParent !== null)
+        .map((e) => {
+          const s = getComputedStyle(e)
+          const bg = rgb(s.backgroundColor)
+          return { e, s, bg }
+        })
+        .filter(({ bg }) => bg.length < 4 || bg[3] === 1) // filled, not see-through
+        .map(({ e, s, bg }) => {
+          const [a, b] = [lum(rgb(s.color)), lum(bg)].sort((x, y) => y - x)
+          return {
+            text: (e.textContent ?? '').trim().slice(0, 24),
+            ratio: Math.round(((a! + 0.05) / (b! + 0.05)) * 10) / 10,
+          }
+        })
+        .filter((x) => x.ratio < 4.5)
+    })
+    expect(weak).toEqual([])
+  })
+
 test('keyboard: skip link works and every tab stop shows a focus ring', async ({
   page,
 }) => {

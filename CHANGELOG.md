@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased — release-review remediation (2026-12-01, not committed)
+- Changed (redesign, 2026-12-16, D-078): one-row header on wide windows; the home page keeps six shelves (stories, songs, games, world, memories, create) and no longer repeats "recommended", "recent" or the one-card "cultures"; shelves show whole cards (three, then five) and the start of the next card on a phone; the "Sample" badge sits on the card picture; a richer hero; numbered how-to steps; list and editor side by side on the staff screen; colours for shadows and the hero glow are tokens.
+- Fixed: a link styled as a button (the hero "Start exploring") took the paragraph colour, pale on yellow; a new test measures the text colour of every filled button.
+- Fixed: a missing item or empty country page put a heading and paragraph inside a `<p>` (invalid HTML, a React hydration warning).
+- Fixed: the colour game (Colour Echo) needed two Start presses; it now begins after one, and a journey test (J3c) plays its first round.
+- Fixed: `npm run dev` could not load the in-browser database's files (the dev server's file allow-list omitted `node_modules`).
+- Tests/CI: accessibility scans wait for page fades to end; WebKit runs alone with one worker in CI; failed CI runs list the failing tests and upload traces.
 - Added: staff can set category and country and edit thumbnail address and age range after creation (CMS-1, D-065); thumbnail addresses are limited to this site or the media bucket and image types (D-067); a media bucket address ending in `.svg` is refused because the bucket refuses SVG (D-071).
 - Added: `npm run build:release` refuses without `RELEASE_MIGRATIONS_VERIFIED` naming a migration at least as new as the commit's newest (OPS-9, D-069).
 - Fixed: the `delete-account` function no longer deletes on a GET with a token, no longer returns internal error text, and its client import is pinned (D-070). Not deployed.

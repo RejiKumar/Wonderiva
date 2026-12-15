@@ -32,6 +32,8 @@ export default defineConfig(({ command, mode }) => {
         allow: [
           fileURLToPath(new URL('../../content', import.meta.url)),
           fileURLToPath(new URL('../../supabase', import.meta.url)),
+          // the in-browser database's engine and data files (PGlite), which `npm run dev` fetches by path
+          fileURLToPath(new URL('../../node_modules', import.meta.url)),
         ],
       },
     },

@@ -97,7 +97,10 @@ export function SequenceGame({ config, onComplete }: GameProps) {
   const { t } = useTranslation()
   const buttons: string[] = config.buttons ?? ['🔴', '🟡', '🟢', '🔵']
   const target: number = config.target ?? 5
-  const [s, setS] = useState<SequenceState | null>(null)
+  // begins when the game is opened: the page's own "Start" has already been pressed (no second one)
+  const [s, setS] = useState<SequenceState | null>(() =>
+    newSequence(buttons.length, target),
+  )
   const [lit, setLit] = useState<number | null>(null)
   const done = useRef(false)
 
@@ -149,13 +152,7 @@ export function SequenceGame({ config, onComplete }: GameProps) {
   }
   return (
     <div data-testid="game-sequence">
-      {!s ? (
-        <p className="wv-controls">
-          <button className="wv-btn" onClick={start}>
-            {t('game.start')}
-          </button>
-        </p>
-      ) : (
+      {s ? (
         <>
           <p role="status" aria-live="polite">
             {s.status === 'watching'
@@ -191,7 +188,7 @@ export function SequenceGame({ config, onComplete }: GameProps) {
             </p>
           ) : null}
         </>
-      )}
+      ) : null}
     </div>
   )
 }
