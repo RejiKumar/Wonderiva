@@ -1,6 +1,6 @@
 # WONDER: Controlled Pre-Staging Release Report (2026-12-09)
 
-Written for: the product owner. **Status (2026-12-11): READY FOR STAGING CODE. Pushed to branch `wonder/rc1-pre-staging` only; Linux CI green on `d9bf459`. NOT HOSTED STAGING VERIFIED. NOT READY FOR PRODUCTION PUBLISHING.**
+Written for: the product owner. **Status (2026-12-15): READY FOR STAGING CODE. Pushed to branch `wonder/rc1-pre-staging` only. Linux CI: green on `d9bf459`, `4d353f1`, `ccfb076` and (with WebKit on one worker) `01f61c7`; two single-test WebKit failures in between, causes not proven (section 5). NOT HOSTED STAGING VERIFIED. NOT READY FOR PRODUCTION PUBLISHING.**
 This file records commit SHAs, so it is committed after the commits it names (as `<this commit>` on top of `d9bf459`); it does not name its own SHA.
 
 ## 1. The six decisions (recorded as D-071 to D-077; approval register, controller, traceability updated)
@@ -21,6 +21,9 @@ This file records commit SHAs, so it is committed after the commits it names (as
 | `5478622` | The consolidated release-candidate commit: 121 files (65 modified, 56 new, none deleted); the six owner decisions, staff controls, migration gate, `delete-account` hardening, records |
 | `e822f5a` | CI fixes: the language notice moved out of `<main>` (21px gap, Arabic, Chromium); `test.slow()` for the long WebKit focus walks; Alt+ArrowDown skipped on WebKit under Linux only (known limitation 31) |
 | `d9bf459` | CI made readable: GitHub reporter on CI, upload of failure traces for 7 days; no test, limit, retry or browser changed |
+| `4d353f1`, `ccfb076`, `824417f` | This report, updated (documents only) |
+| `e8dfa55` | `violations()` (the accessibility scan helper) waits for finishing animations before scanning, as `notice-focus.spec` already does; rules and tags unchanged. Likely, not proven, cause of the one WebKit contrast failure of run 49476519075 |
+| `01f61c7` | CI runs Chromium and Firefox with two workers, then WebKit with one worker and its own output folder (+ `.gitignore`); the same 799 tests (585 + 214), limits, retries and assertions |
 
 ## 3. Local results (clean LF clone, `CI=1`, retries 0)
 | Run | Exit | Result |
@@ -70,8 +73,11 @@ Read-only checks (owner or authorised session):
 | [48762084903](https://github.com/RejiKumar/Wonderiva/actions/runs/48762084903) | `d9bf459` | **success** (2026-12-11, 10:16 to 10:51 UTC): `npm run check`, build, weight, browser install and `npm run test:e2e` all passed; the trace upload was skipped as expected. Test counts not read |
 | [48770955037](https://github.com/RejiKumar/Wonderiva/actions/runs/48770955037) | `4d353f1` (this report's previous version; documents only) | **success** (2026-12-11, 11:12 to 12:00 UTC). Only the overall conclusion was read; steps and test counts not read |
 | [49467469806](https://github.com/RejiKumar/Wonderiva/actions/runs/49467469806) | `ccfb076` (documents only) | **success** (2026-12-15, 05:00 to 05:44 UTC). Only the overall conclusion was read; steps and test counts not read |
+| [49476519075](https://github.com/RejiKumar/Wonderiva/actions/runs/49476519075) | `824417f` (documents only) | **failure** (2026-12-15, 06:07 to 06:43 UTC): 793 passed, 5 skipped, 1 failed: WebKit, `language-switch.spec.ts:386`, "the failure notice passes an automated accessibility scan, in en", `color-contrast: span`. Likely cause: the page was still fading in when the scan ran (not reproduced, trace not read). Changed in `e8dfa55` |
+| [49483307871](https://github.com/RejiKumar/Wonderiva/actions/runs/49483307871) | `e8dfa55` | **failure** (2026-12-15, 06:54 to 07:39 UTC): 793 passed, 5 skipped, 1 failed: WebKit, `a11y-focus.spec.ts:40`, "the keyboard on public, child and grown-up pages: ar @ 320x256", `page.evaluate: Target page, context or browser has been closed`. Not an assertion about the application; cause **not found** (not reproduced in Docker on Linux WebKit; trace not read). Changed in `01f61c7`: WebKit runs alone with one worker, a guess that two WebKit workers on the runner were the problem |
+| [49501860902](https://github.com/RejiKumar/Wonderiva/actions/runs/49501860902) | `01f61c7` | **success** (2026-12-15, 08:53 to 09:31 UTC, 38 min): Chromium and Firefox step about 20 min, WebKit step with one worker about 15 min. Test counts not read |
 
-Three green runs in a row (`d9bf459`, `4d353f1`, `ccfb076`; the last two change documents only) are not proof that the Firefox failure seen in Docker is gone. If it recurs, the annotations and the uploaded `e2e-failure-traces` show the test and its trace.
+Of the last six runs, four passed and two failed on one WebKit test each (different tests, documents or test-helper commits only, so the application did not change between pass and fail). The first Docker run on Linux also had one Firefox failure that could not be reproduced (`ar @ 320x256`, 256 of 256 repeats passed). These are intermittent failures whose causes are **not proven**. One green run with WebKit on one worker (`01f61c7`) is encouraging, not proof; two or three more are wanted. If a failure recurs, the annotations and the uploaded `e2e-failure-traces` (artifact downloads need sign-in) show the test and its trace. No timeout, retry or skip was added for them.
 
 ## 6. What is still not approved, and not done
 - **SD-1 implementation:** migration file 10, the "Kind of game" control, its tests, and the release gate for it. Not added: a migration file on a pushed branch could be applied by an automatic integration, and the gate needs your approval. Until then staff-created games do not play (R-46): do not publish games from staff accounts.
