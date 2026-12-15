@@ -69,8 +69,9 @@ Read-only checks (owner or authorised session):
 | [48718225783](https://github.com/RejiKumar/Wonderiva/actions/runs/48718225783) | `e822f5a` | failure at `npm run test:e2e` (2026-12-11, 05:06 to 05:43 UTC). The failing tests were not readable (log needs sign-in; no annotations, no artifact). Not diagnosed from CI; the same code in Docker on Linux gave the one Firefox failure above |
 | [48762084903](https://github.com/RejiKumar/Wonderiva/actions/runs/48762084903) | `d9bf459` | **success** (2026-12-11, 10:16 to 10:51 UTC): `npm run check`, build, weight, browser install and `npm run test:e2e` all passed; the trace upload was skipped as expected. Test counts not read |
 | [48770955037](https://github.com/RejiKumar/Wonderiva/actions/runs/48770955037) | `4d353f1` (this report's previous version; documents only) | **success** (2026-12-11, 11:12 to 12:00 UTC). Only the overall conclusion was read; steps and test counts not read |
+| [49467469806](https://github.com/RejiKumar/Wonderiva/actions/runs/49467469806) | `ccfb076` (documents only) | **success** (2026-12-15, 05:00 to 05:44 UTC). Only the overall conclusion was read; steps and test counts not read |
 
-Two green runs in a row (`d9bf459`, `4d353f1`) are not proof that the Firefox failure seen in Docker is gone. If it recurs, the annotations and the uploaded `e2e-failure-traces` show the test and its trace.
+Three green runs in a row (`d9bf459`, `4d353f1`, `ccfb076`; the last two change documents only) are not proof that the Firefox failure seen in Docker is gone. If it recurs, the annotations and the uploaded `e2e-failure-traces` show the test and its trace.
 
 ## 6. What is still not approved, and not done
 - **SD-1 implementation:** migration file 10, the "Kind of game" control, its tests, and the release gate for it. Not added: a migration file on a pushed branch could be applied by an automatic integration, and the gate needs your approval. Until then staff-created games do not play (R-46): do not publish games from staff accounts.
