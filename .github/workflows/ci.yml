@@ -18,12 +18,20 @@ jobs:
       - run: npm run build -w apps/web
       - run: npm run weight -w apps/web
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      # WebKit runs alone, one test at a time: two WebKit workers on the shared runner closed a page in the middle
+      # of a long keyboard walk (run 49483307871). Same tests, same limits; only the parallelism differs.
+      - run: npx playwright test --project=chromium --project=firefox
+        working-directory: apps/web
+      - run: npx playwright test --project=webkit --workers=1 --output=test-results-webkit
+        working-directory: apps/web
+        if: success() || failure()
       # the traces of the failed tests, kept for a week (a pass leaves nothing)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: e2e-failure-traces
-          path: apps/web/test-results
+          path: |
+            apps/web/test-results
+            apps/web/test-results-webkit
           retention-days: 7
           if-no-files-found: ignore
