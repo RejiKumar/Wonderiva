@@ -237,6 +237,16 @@ export async function accountRow(
 
 /** axe-core WCAG 2.2 A/AA violations of the page as it is now. */
 export async function violations(page: Page) {
+  // A page that is still fading in has colours in between, and the contrast rule reads them: wait until the
+  // animations that end have ended (the same wait notice-focus.spec uses). The rules and tags are unchanged.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  )
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
