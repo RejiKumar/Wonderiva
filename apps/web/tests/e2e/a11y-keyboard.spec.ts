@@ -130,15 +130,15 @@ test('Tab and Shift+Tab leave the selector without changing anything', async ({
 }) => {
   await open(page)
   // The selector sits between the logo and the header links. Where Tab skips links, it goes on to the page.
-  const input = page.getByTestId('parent-gate').locator('input')
-  const after = tabReachesLinks(browserName)
+  // WebKit skips them in the Windows build and reaches them in the Linux one, which CI runs.
+  const toLinks = tabReachesLinks(browserName) || process.platform === 'linux'
+  const after = toLinks
     ? page.locator('.wv-nav a').first()
-    : input
+    : page.getByTestId('parent-gate').locator('input')
   /** Shift+Tab off the selector: to the logo, where Tab reaches links. */
   const expectLeftBackwards = async () => {
     await expect(select(page)).not.toBeFocused()
-    if (tabReachesLinks(browserName))
-      await expect(page.locator('.wv-logo')).toBeFocused()
+    if (toLinks) await expect(page.locator('.wv-logo')).toBeFocused()
   }
   // with nothing moved, the keys pass through as they would on any select
   await page.keyboard.press('Tab')
