@@ -396,7 +396,10 @@
   background: var(--wv-surface-2);
   display: block;
 }
+/* a word longer than the card breaks rather than being cut off */
 .wv-card__body {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0.75rem 0.9rem 1rem;
   display: flex;
   flex-direction: column;
@@ -743,6 +746,27 @@
 }
 .wv-colour-svg [data-region]:focus-visible {
   outline: var(--wv-focus);
+}
+
+/* space between blocks that otherwise sit on each other */
+.wv-lead + .wv-grid,
+.wv-h2 + .wv-grid {
+  margin-block-start: 0.9rem;
+}
+.wv-chips + .wv-field {
+  margin-block-start: 0.9rem;
+}
+.wv-crumb + .wv-h2 {
+  margin-block-start: 0.5rem;
+}
+[data-testid='not-found'] > * + * {
+  margin-block-start: 0.9rem;
+}
+.wv-colour-svg + .wv-controls {
+  margin-block-start: 0.9rem;
+}
+input[type='range'] {
+  min-height: var(--hit-min-parent, 2.75rem);
 }
 
 /* dialog */

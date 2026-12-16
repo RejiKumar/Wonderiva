@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased — release-review remediation (2026-12-01, not committed)
+- Fixed: "Stop" during "Play all", or leaving the page, started the next song in the playlist instead of ending it.
+- Fixed: tapping a right answer twice in a counting game counted it twice and skipped a round.
+- Fixed: blocks with no space between them on list, search, country, not-found and colouring screens; the brush size slider was too small to tap; long words were cut off in cards.
 - Changed (redesign, second pass, 2026-12-16): the language selector sits beside the logo and its "Apply" button is a tick in a reserved place, so the header does not change size while a choice is held; quieter "Sample" badges; more space in the hero and on item pages; chips that only state a fact are compact. Two keyboard tests were updated for the new header order.
 - Changed (redesign, 2026-12-16, D-078): the home page keeps six shelves (stories, songs, games, world, memories, create) and no longer repeats "recommended", "recent" or the one-card "cultures"; shelves show whole cards (three, then five) and the start of the next card on a phone; the "Sample" badge sits on the card picture; a richer hero; numbered how-to steps; list and editor side by side on the staff screen; colours for shadows and the hero glow are tokens.
 - Fixed: a link styled as a button (the hero "Start exploring") took the paragraph colour, pale on yellow; a new test measures the text colour of every filled button.

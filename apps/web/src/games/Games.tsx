@@ -206,6 +206,8 @@ export function CountingGame({ config, onComplete }: GameProps) {
 
   const answer = useCallback(
     (v: number) => {
+      // the next round is already on its way: a second tap must not count, nor skip a round
+      if (feedback === 'ok') return
       if (v === round.answer) {
         setFeedback('ok')
         setScore((x) => x + 1)
@@ -217,7 +219,7 @@ export function CountingGame({ config, onComplete }: GameProps) {
         }, 700)
       } else setFeedback('no')
     },
-    [round, n, rounds, max, onComplete],
+    [feedback, round, n, rounds, max, onComplete],
   )
   function restart() {
     setN(1)

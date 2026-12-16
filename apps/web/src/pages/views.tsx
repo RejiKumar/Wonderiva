@@ -207,7 +207,13 @@ export function SongView({ item, loc }: ViewProps) {
     setLine(-1)
     setNow(null)
   }, [])
-  useEffect(() => stop, [stop])
+  // Each "Play all" has a number. A newer one, "Stop" or leaving the page moves it on, which ends that queue.
+  const queue = useRef(0)
+  const halt = useCallback(() => {
+    queue.current++
+    stop()
+  }, [stop])
+  useEffect(() => halt, [halt])
 
   const play = useCallback(
     async (m: Melody, ls: string[], label: string) => {
@@ -237,7 +243,9 @@ export function SongView({ item, loc }: ViewProps) {
   )
 
   async function playAll() {
+    const mine = ++queue.current
     for (const s of list.data ?? []) {
+      if (queue.current !== mine) return
       const tr =
         s.translations.find((x) => x.language === loc.language) ??
         s.translations.find((x) => x.language === 'en') ??
@@ -268,7 +276,7 @@ export function SongView({ item, loc }: ViewProps) {
       <div className="wv-controls">
         {melody && canSynth() ? (
           playing ? (
-            <button className="wv-btn" onClick={stop} data-testid="song-stop">
+            <button className="wv-btn" onClick={halt} data-testid="song-stop">
               {t('song.stop')}
             </button>
           ) : (
