@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased — release-review remediation (2026-12-01, not committed)
-- Changed (redesign, 2026-12-16, D-078): one-row header on wide windows; the home page keeps six shelves (stories, songs, games, world, memories, create) and no longer repeats "recommended", "recent" or the one-card "cultures"; shelves show whole cards (three, then five) and the start of the next card on a phone; the "Sample" badge sits on the card picture; a richer hero; numbered how-to steps; list and editor side by side on the staff screen; colours for shadows and the hero glow are tokens.
+- Changed (redesign, 2026-12-16, D-078): the home page keeps six shelves (stories, songs, games, world, memories, create) and no longer repeats "recommended", "recent" or the one-card "cultures"; shelves show whole cards (three, then five) and the start of the next card on a phone; the "Sample" badge sits on the card picture; a richer hero; numbered how-to steps; list and editor side by side on the staff screen; colours for shadows and the hero glow are tokens.
 - Fixed: a link styled as a button (the hero "Start exploring") took the paragraph colour, pale on yellow; a new test measures the text colour of every filled button.
 - Fixed: a missing item or empty country page put a heading and paragraph inside a `<p>` (invalid HTML, a React hydration warning).
 - Fixed: the colour game (Colour Echo) needed two Start presses; it now begins after one, and a journey test (J3c) plays its first round.

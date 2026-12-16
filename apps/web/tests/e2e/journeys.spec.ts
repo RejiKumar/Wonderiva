@@ -111,19 +111,37 @@ test('J3c the colour game begins with one Start and accepts the first round', as
   page,
 }) => {
   await page.goto('/en/games/colour-sequence-echo')
+  await expect(page.getByTestId('game-start')).toBeVisible()
+  // A pad lights for only 600ms, which a slow engine can miss by looking afterwards: every pad that lights is
+  // noted from before the game starts.
+  await page.evaluate(() => {
+    const seen: number[] = []
+    Object.assign(window, { litPads: seen })
+    new MutationObserver(() => {
+      document.querySelectorAll('[data-testid=seq-pad]').forEach((pad, i) => {
+        if (pad.getAttribute('data-lit') === 'true' && seen.at(-1) !== i)
+          seen.push(i)
+      })
+    }).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['data-lit'],
+    })
+  })
   await page.getByTestId('game-start').click()
   const pads = page.getByTestId('seq-pad')
   await expect(pads).toHaveCount(4)
   // watching: the pads cannot be pressed yet, and a second "Start" is not asked for
   await expect(pads.first()).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Start' })).toHaveCount(0)
-  // the first round is one colour: note which pad lights up, then press it
-  const lit = await page.waitForFunction(() => {
-    const all = [...document.querySelectorAll('[data-testid=seq-pad]')]
-    const i = all.findIndex((p) => p.getAttribute('data-lit') === 'true')
-    return i >= 0 ? i : false
-  })
-  const index = (await lit.jsonValue()) as number
+  // the first round is one colour: note which pad lit up, then press it
+  const lit = await page.waitForFunction(
+    () => (window as unknown as { litPads: number[] }).litPads.length > 0,
+  )
+  await lit.dispose()
+  const index = await page.evaluate(
+    () => (window as unknown as { litPads: number[] }).litPads[0]!,
+  )
   await expect(pads.first()).toBeEnabled()
   await pads.nth(index).click()
   await expect(page.getByRole('status')).toContainText('Round 2')

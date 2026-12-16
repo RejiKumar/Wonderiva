@@ -218,10 +218,19 @@ test('the header stops and starts staying as the window changes', async ({
 test('focus entering a header that stays leaves the reader where they were', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 720 })
+  // The reader is 600px down the page, so the page has to be taller than the window by more than that: the
+  // stories list is about 1,240px tall since the 2026-12-16 redesign, which a 720px window left only 520px to scroll.
+  await page.setViewportSize({ width: 1280, height: 600 })
   await page.goto('/en/stories')
   await ready(page, 'en', page.getByTestId('content-card').first())
   const place = () => page.evaluate(() => Math.round(scrollY))
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight - innerHeight,
+      undefined,
+    ),
+    'the page can be scrolled the 600px that the test needs',
+  ).toBeGreaterThanOrEqual(600)
   const readOn = async () => {
     await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }))
     await frames(page)
