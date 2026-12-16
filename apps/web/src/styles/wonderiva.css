@@ -71,9 +71,8 @@
 .wv-header[data-sticky] :focus {
   scroll-margin-top: calc(-1 * var(--wv-header-room));
 }
-/* The bar wraps onto a second row where the language selector (with its "Apply" button, which appears while a choice
-   is held) does not fit beside the links. A tighter one-row bar grew by a row when "Apply" appeared and moved the
-   reader, so it was not kept (redesign, 2026-12-16). */
+/* "Apply", which appears while a language choice is held, has a place kept for it beside the selector: the header
+   never changes size under the reader. */
 .wv-header__bar {
   display: flex;
   flex-wrap: wrap;
@@ -104,7 +103,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--hit-min-parent, 2.75rem);
-  padding-inline: 0.8rem;
+  padding-inline: 0.65rem;
   border-radius: var(--radius-round);
   text-decoration: none;
   color: var(--wv-muted);
@@ -124,9 +123,36 @@
   align-items: center;
   gap: 0.4rem;
 }
+.wv-header .wv-langselect {
+  position: relative;
+  flex-wrap: nowrap;
+  padding-inline-end: calc(var(--hit-min-parent, 2.75rem) + 0.4rem);
+}
+/* a tick to the eye; its words stay for assistive technology */
+.wv-header .wv-langselect .wv-btn {
+  position: absolute;
+  inset-inline-end: 0;
+  width: var(--hit-min-parent, 2.75rem);
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+.wv-header .wv-langselect .wv-btn::after {
+  content: '\2713' / '';
+  font-size: var(--text-lg);
+}
+/* the globe stands for the label, which stays for assistive technology */
+.wv-langselect::before {
+  content: '\1F310' / '';
+}
 .wv-langselect label {
-  font-size: var(--text-sm);
-  color: var(--wv-muted);
+  position: absolute;
+  width: 0.1rem;
+  height: 0.1rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* Narrow windows: less space between the header's controls, which keep their size, so that it is shorter. */
 @media (max-width: 30rem) {
@@ -140,6 +166,7 @@
   }
   .wv-nav a {
     padding-inline: 0.5rem;
+    font-size: var(--text-sm);
   }
 }
 
@@ -247,7 +274,12 @@
   font-size: var(--text-lg);
   color: var(--wv-muted);
   max-width: 40rem;
+  margin-block: 0 1.25rem;
   margin-inline: auto;
+  text-wrap: balance;
+}
+.wv-hero p:last-child {
+  margin-block-end: 0;
 }
 .wv-hero__orbit {
   display: flex;
@@ -386,7 +418,8 @@
 .wv-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  align-items: center;
+  gap: 0.35rem;
 }
 .wv-chip {
   display: inline-block;
@@ -398,17 +431,17 @@
   color: var(--wv-text);
 }
 .wv-chip--sample {
-  background: var(--wv-coral);
-  color: var(--wv-ink);
-  border-color: transparent;
+  border-color: var(--wv-coral);
   font-weight: 700;
 }
-/* on a card the badge sits on the picture, not in the row of facts */
+/* On a card the badge sits on the picture, not in the row of facts. On the left in every language: the pictures are
+   not mirrored, and each has a circle drawn at its top right. */
 .wv-card .wv-chip--sample {
   position: absolute;
-  inset-block-start: 0.6rem;
-  inset-inline-end: 0.6rem;
-  box-shadow: var(--wv-shadow-badge);
+  top: 0.5rem;
+  left: 0.5rem;
+  background: color-mix(in srgb, var(--wv-bg) 80%, transparent);
+  border-color: transparent;
 }
 .wv-chip--lang {
   background: transparent;
@@ -498,6 +531,18 @@
   overflow-wrap: break-word;
   gap: 1.5rem;
   padding-block: 1.5rem;
+}
+.wv-panel > h2:not(:first-child) {
+  margin-block-start: 1.5rem;
+}
+.wv-detail__head > * + * {
+  margin-block: 0.75rem 0;
+}
+.wv-detail > section > h2 {
+  margin-block-end: 0.9rem;
+}
+.wv-panel > * + * {
+  margin-block-start: 0.9rem;
 }
 .wv-detail__head h1 {
   font-size: var(--text-2xl);
@@ -763,11 +808,14 @@
   justify-content: center;
 }
 .wv-chip {
-  min-height: var(--hit-min-parent);
-  min-width: var(--hit-min-parent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+/* a chip that can be pressed is a touch target; a chip that only states a fact stays small */
+:where(a, button).wv-chip {
+  min-height: var(--hit-min-parent);
+  min-width: var(--hit-min-parent);
 }
 
 /* staff screen: on a wide window the list and the editor sit side by side, so that opening an item does not mean

@@ -245,10 +245,20 @@ test('focus entering a header that stays leaves the reader where they were', asy
   // Scrolling before that frame has run would be undone by it: it is not the reader's scrolling that is under test.
   await frames(page)
   await readOn()
+  // the last header link, or the selector before them where Tab skips links
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.locator('.wv-header :focus')).toHaveCount(1)
+  await frames(page)
+  expect(await place(), 'Shift+Tab into the header').toBe(600)
+  // on within the header, to the selector
+  await page
+    .locator('.wv-nav a')
+    .first()
+    .evaluate((el) => el.focus())
   await page.keyboard.press('Shift+Tab')
   await expect(select).toBeFocused()
   await frames(page)
-  expect(await place(), 'Shift+Tab into the header').toBe(600)
+  expect(await place(), 'Shift+Tab to the selector').toBe(600)
   // by script, as when the failure notice hands focus back to the selector
   await select.evaluate((el) => el.blur())
   await readOn()

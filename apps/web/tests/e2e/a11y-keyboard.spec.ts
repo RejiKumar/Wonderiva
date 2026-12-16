@@ -129,15 +129,20 @@ test('Tab and Shift+Tab leave the selector without changing anything', async ({
   browserName,
 }) => {
   await open(page)
-  /** Shift+Tab off the selector: to the last header link, where Tab reaches links. */
+  // The selector sits between the logo and the header links. Where Tab skips links, it goes on to the page.
+  const input = page.getByTestId('parent-gate').locator('input')
+  const after = tabReachesLinks(browserName)
+    ? page.locator('.wv-nav a').first()
+    : input
+  /** Shift+Tab off the selector: to the logo, where Tab reaches links. */
   const expectLeftBackwards = async () => {
     await expect(select(page)).not.toBeFocused()
     if (tabReachesLinks(browserName))
-      await expect(page.locator('.wv-nav a').last()).toBeFocused()
+      await expect(page.locator('.wv-logo')).toBeFocused()
   }
   // with nothing moved, the keys pass through as they would on any select
   await page.keyboard.press('Tab')
-  await expect(page.getByTestId('parent-gate').locator('input')).toBeFocused()
+  await expect(after).toBeFocused()
   await page.keyboard.press('Shift+Tab')
   await expect(select(page)).toBeFocused()
   await page.keyboard.press('Shift+Tab')
@@ -162,7 +167,7 @@ test('Tab and Shift+Tab leave the selector without changing anything', async ({
   await expect(select(page)).toHaveValue('ta')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  await expect(page.getByTestId('parent-gate').locator('input')).toBeFocused()
+  await expect(after).toBeFocused()
   await expect(apply(page)).toHaveCount(0)
   await expect(select(page)).toHaveValue('en')
   await expectStill(page)

@@ -93,6 +93,7 @@ export default function Layout() {
           >
             {t('app.title')}
           </Link>
+          <InterfaceLanguageSelect onChoose={switchLanguage} />
           <nav className="wv-nav" aria-label={t('nav.main')}>
             <NavLink to={`/${ui}`} end>
               {t('nav.home')}
@@ -105,7 +106,6 @@ export default function Layout() {
             <NavLink to={`/${ui}/search`}>{t('nav.search')}</NavLink>
             <NavLink to={`/${ui}/parents`}>{t('nav.parents')}</NavLink>
           </nav>
-          <InterfaceLanguageSelect onChoose={switchLanguage} />
         </div>
       </header>
       <main
