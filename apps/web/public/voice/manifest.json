@@ -6,104 +6,108 @@
         "woman": {
           "song": {
             "src": "voice/ammaa-thaalattu/ml/woman/song.mp3",
-            "hash": "ac66d85685e51981",
-            "seconds": 15.31,
+            "hash": "5149a689ee3fc30e",
+            "seconds": 19.14,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.97
+                "start": 0.5,
+                "end": 3.71
               },
               {
-                "start": 2.97,
-                "end": 7.26
+                "start": 3.71,
+                "end": 9.07
               },
               {
-                "start": 7.26,
-                "end": 10.69
+                "start": 9.07,
+                "end": 13.36
               },
               {
-                "start": 10.69,
-                "end": 14.11
+                "start": 13.36,
+                "end": 17.64
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/ammaa-thaalattu/ml/man/song.mp3",
-            "hash": "29386b600cacb9ba",
-            "seconds": 15.31,
+            "hash": "25cfcfc1d50da797",
+            "seconds": 19.14,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.97
+                "start": 0.5,
+                "end": 3.71
               },
               {
-                "start": 2.97,
-                "end": 7.26
+                "start": 3.71,
+                "end": 9.07
               },
               {
-                "start": 7.26,
-                "end": 10.69
+                "start": 9.07,
+                "end": 13.36
               },
               {
-                "start": 10.69,
-                "end": 14.11
+                "start": 13.36,
+                "end": 17.64
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "en": {
         "woman": {
           "song": {
             "src": "voice/ammaa-thaalattu/en/woman/song.mp3",
-            "hash": "2969d2c58f957046",
-            "seconds": 15.31,
+            "hash": "a5022c2e7f718946",
+            "seconds": 19.14,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.97
+                "start": 0.5,
+                "end": 3.71
               },
               {
-                "start": 2.97,
-                "end": 7.26
+                "start": 3.71,
+                "end": 9.07
               },
               {
-                "start": 7.26,
-                "end": 10.69
+                "start": 9.07,
+                "end": 13.36
               },
               {
-                "start": 10.69,
-                "end": 14.11
+                "start": 13.36,
+                "end": 17.64
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/ammaa-thaalattu/en/man/song.mp3",
-            "hash": "6850c480089a3370",
-            "seconds": 15.31,
+            "hash": "204a704ab3b1b5c3",
+            "seconds": 19.14,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.97
+                "start": 0.5,
+                "end": 3.71
               },
               {
-                "start": 2.97,
-                "end": 7.26
+                "start": 3.71,
+                "end": 9.07
               },
               {
-                "start": 7.26,
-                "end": 10.69
+                "start": 9.07,
+                "end": 13.36
               },
               {
-                "start": 10.69,
-                "end": 14.11
+                "start": 13.36,
+                "end": 17.64
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       }
     },
@@ -112,104 +116,108 @@
         "woman": {
           "song": {
             "src": "voice/banana-boat-morning/es/woman/song.mp3",
-            "hash": "300e7b65fe7f3040",
-            "seconds": 7.6,
+            "hash": "08e823325aef9738",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/banana-boat-morning/es/man/song.mp3",
-            "hash": "997bb56668432b06",
-            "seconds": 7.6,
+            "hash": "cd7298eb4a0af0a7",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "en": {
         "woman": {
           "song": {
             "src": "voice/banana-boat-morning/en/woman/song.mp3",
-            "hash": "a2fbb222944e9232",
-            "seconds": 7.6,
+            "hash": "c3be99e8bcdaa454",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/banana-boat-morning/en/man/song.mp3",
-            "hash": "6fa6c21891b98c68",
-            "seconds": 7.6,
+            "hash": "cd371192b2a261c3",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       }
     },
@@ -218,104 +226,108 @@
         "woman": {
           "song": {
             "src": "voice/little-star-lullaby/en/woman/song.mp3",
-            "hash": "15a24313cee579e2",
-            "seconds": 13.6,
+            "hash": "86313df66758b2ff",
+            "seconds": 17,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0.5,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 4.25,
+                "end": 8
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 8,
+                "end": 11.75
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 11.75,
+                "end": 15.5
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/little-star-lullaby/en/man/song.mp3",
-            "hash": "bff5b32a17955d0f",
-            "seconds": 13.6,
+            "hash": "e57065a144b039d8",
+            "seconds": 17,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0.5,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 4.25,
+                "end": 8
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 8,
+                "end": 11.75
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 11.75,
+                "end": 15.5
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "fr": {
         "woman": {
           "song": {
             "src": "voice/little-star-lullaby/fr/woman/song.mp3",
-            "hash": "2384c02c1e900c23",
-            "seconds": 13.6,
+            "hash": "254d418bf3e0a35c",
+            "seconds": 17,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0.5,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 4.25,
+                "end": 8
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 8,
+                "end": 11.75
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 11.75,
+                "end": 15.5
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/little-star-lullaby/fr/man/song.mp3",
-            "hash": "eda09c9e4f6376a0",
-            "seconds": 13.6,
+            "hash": "90496e6a02486b44",
+            "seconds": 17,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0.5,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 4.25,
+                "end": 8
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 8,
+                "end": 11.75
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 11.75,
+                "end": 15.5
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       }
     },
@@ -324,156 +336,162 @@
         "woman": {
           "song": {
             "src": "voice/nila-nila-odi-va/ta/woman/song.mp3",
-            "hash": "1271488d1aa282f5",
-            "seconds": 8.27,
+            "hash": "1f8e176f53bdad41",
+            "seconds": 10.33,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.73
+                "start": 0.5,
+                "end": 2.16
               },
               {
-                "start": 1.73,
-                "end": 3.73
+                "start": 2.16,
+                "end": 4.66
               },
               {
-                "start": 3.73,
-                "end": 5.07
+                "start": 4.66,
+                "end": 6.34
               },
               {
-                "start": 5.07,
-                "end": 7.07
+                "start": 6.34,
+                "end": 8.84
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/nila-nila-odi-va/ta/man/song.mp3",
-            "hash": "b20d82dd71f6066c",
-            "seconds": 8.27,
+            "hash": "1c57fe5c1012d8c6",
+            "seconds": 10.33,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.73
+                "start": 0.5,
+                "end": 2.16
               },
               {
-                "start": 1.73,
-                "end": 3.73
+                "start": 2.16,
+                "end": 4.66
               },
               {
-                "start": 3.73,
-                "end": 5.07
+                "start": 4.66,
+                "end": 6.34
               },
               {
-                "start": 5.07,
-                "end": 7.07
+                "start": 6.34,
+                "end": 8.84
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "en": {
         "woman": {
           "song": {
             "src": "voice/nila-nila-odi-va/en/woman/song.mp3",
-            "hash": "e5d0e736081b585c",
-            "seconds": 8.27,
+            "hash": "d28c8f420243f5c5",
+            "seconds": 10.33,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.73
+                "start": 0.5,
+                "end": 2.16
               },
               {
-                "start": 1.73,
-                "end": 3.73
+                "start": 2.16,
+                "end": 4.66
               },
               {
-                "start": 3.73,
-                "end": 5.07
+                "start": 4.66,
+                "end": 6.34
               },
               {
-                "start": 5.07,
-                "end": 7.07
+                "start": 6.34,
+                "end": 8.84
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/nila-nila-odi-va/en/man/song.mp3",
-            "hash": "ef147ce1aa08a7db",
-            "seconds": 8.27,
+            "hash": "21a47f4832999e6a",
+            "seconds": 10.33,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.73
+                "start": 0.5,
+                "end": 2.16
               },
               {
-                "start": 1.73,
-                "end": 3.73
+                "start": 2.16,
+                "end": 4.66
               },
               {
-                "start": 3.73,
-                "end": 5.07
+                "start": 4.66,
+                "end": 6.34
               },
               {
-                "start": 5.07,
-                "end": 7.07
+                "start": 6.34,
+                "end": 8.84
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "ml": {
         "woman": {
           "song": {
             "src": "voice/nila-nila-odi-va/ml/woman/song.mp3",
-            "hash": "2ce0ef280cc2dd4e",
-            "seconds": 8.27,
+            "hash": "b45b2653d3415d60",
+            "seconds": 10.33,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.73
+                "start": 0.5,
+                "end": 2.16
               },
               {
-                "start": 1.73,
-                "end": 3.73
+                "start": 2.16,
+                "end": 4.66
               },
               {
-                "start": 3.73,
-                "end": 5.07
+                "start": 4.66,
+                "end": 6.34
               },
               {
-                "start": 5.07,
-                "end": 7.07
+                "start": 6.34,
+                "end": 8.84
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/nila-nila-odi-va/ml/man/song.mp3",
-            "hash": "56c86c4803ce8f26",
-            "seconds": 8.27,
+            "hash": "9894990d98c0ef24",
+            "seconds": 10.33,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.73
+                "start": 0.5,
+                "end": 2.16
               },
               {
-                "start": 1.73,
-                "end": 3.73
+                "start": 2.16,
+                "end": 4.66
               },
               {
-                "start": 3.73,
-                "end": 5.07
+                "start": 4.66,
+                "end": 6.34
               },
               {
-                "start": 5.07,
-                "end": 7.07
+                "start": 6.34,
+                "end": 8.84
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       }
     },
@@ -482,104 +500,108 @@
         "woman": {
           "song": {
             "src": "voice/sakura-breeze/ja/woman/song.mp3",
-            "hash": "e75d08801c5bdce8",
-            "seconds": 9.49,
+            "hash": "06b5683e1d684dee",
+            "seconds": 11.87,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.98
+                "start": 0.5,
+                "end": 2.47
               },
               {
-                "start": 1.98,
-                "end": 4.35
+                "start": 2.47,
+                "end": 5.44
               },
               {
-                "start": 4.35,
-                "end": 5.93
+                "start": 5.44,
+                "end": 7.41
               },
               {
-                "start": 5.93,
-                "end": 8.29
+                "start": 7.41,
+                "end": 10.36
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/sakura-breeze/ja/man/song.mp3",
-            "hash": "c09c31830e4ac211",
-            "seconds": 9.49,
+            "hash": "b2e7b4ecb336e753",
+            "seconds": 11.87,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.98
+                "start": 0.5,
+                "end": 2.47
               },
               {
-                "start": 1.98,
-                "end": 4.35
+                "start": 2.47,
+                "end": 5.44
               },
               {
-                "start": 4.35,
-                "end": 5.93
+                "start": 5.44,
+                "end": 7.41
               },
               {
-                "start": 5.93,
-                "end": 8.29
+                "start": 7.41,
+                "end": 10.36
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "en": {
         "woman": {
           "song": {
             "src": "voice/sakura-breeze/en/woman/song.mp3",
-            "hash": "ab42b6e9421d9289",
-            "seconds": 9.49,
+            "hash": "b5f93466168e50da",
+            "seconds": 11.87,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.98
+                "start": 0.5,
+                "end": 2.47
               },
               {
-                "start": 1.98,
-                "end": 4.35
+                "start": 2.47,
+                "end": 5.44
               },
               {
-                "start": 4.35,
-                "end": 5.93
+                "start": 5.44,
+                "end": 7.41
               },
               {
-                "start": 5.93,
-                "end": 8.29
+                "start": 7.41,
+                "end": 10.36
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/sakura-breeze/en/man/song.mp3",
-            "hash": "c5f4f3d0f78576ce",
-            "seconds": 9.49,
+            "hash": "70f3d6e9d6a0f336",
+            "seconds": 11.87,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.98
+                "start": 0.5,
+                "end": 2.47
               },
               {
-                "start": 1.98,
-                "end": 4.35
+                "start": 2.47,
+                "end": 5.44
               },
               {
-                "start": 4.35,
-                "end": 5.93
+                "start": 5.44,
+                "end": 7.41
               },
               {
-                "start": 5.93,
-                "end": 8.29
+                "start": 7.41,
+                "end": 10.36
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       }
     },
@@ -588,104 +610,108 @@
         "woman": {
           "song": {
             "src": "voice/six-little-ducks-count/en/woman/song.mp3",
-            "hash": "21726deda8cacd09",
-            "seconds": 7.6,
+            "hash": "3d72d286b9ba5fe0",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/six-little-ducks-count/en/man/song.mp3",
-            "hash": "828c88a1ca9ef3c4",
-            "seconds": 7.6,
+            "hash": "17b7c207f291097d",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "hi": {
         "woman": {
           "song": {
             "src": "voice/six-little-ducks-count/hi/woman/song.mp3",
-            "hash": "a51e9fcab75fb822",
-            "seconds": 7.6,
+            "hash": "3d0ad10c89e25bad",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/six-little-ducks-count/hi/man/song.mp3",
-            "hash": "5525650f61ac85ba",
-            "seconds": 7.6,
+            "hash": "86fac655c97c49b1",
+            "seconds": 9.5,
             "lines": [
               {
-                "start": 0.4,
-                "end": 1.9
+                "start": 0.5,
+                "end": 2.37
               },
               {
-                "start": 1.9,
-                "end": 3.4
+                "start": 2.37,
+                "end": 4.25
               },
               {
-                "start": 3.4,
-                "end": 4.9
+                "start": 4.25,
+                "end": 6.13
               },
               {
-                "start": 4.9,
-                "end": 6.4
+                "start": 6.13,
+                "end": 8
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       }
     },
@@ -695,49 +721,51 @@
           "pages": [
             {
               "src": "voice/sun-and-wind/hi/woman/0.mp3",
-              "hash": "bc0136f3de8631ef",
-              "seconds": 6.12
+              "hash": "6b7f10100df854ba",
+              "seconds": 6.2
             },
             {
               "src": "voice/sun-and-wind/hi/woman/1.mp3",
-              "hash": "88a9e8117fc0a06e",
-              "seconds": 8.47
+              "hash": "984e6b42f45beefb",
+              "seconds": 7.1
             },
             {
               "src": "voice/sun-and-wind/hi/woman/2.mp3",
-              "hash": "981becc187aea837",
-              "seconds": 5.81
+              "hash": "f57ca437fb132c33",
+              "seconds": 5.1
             },
             {
               "src": "voice/sun-and-wind/hi/woman/3.mp3",
-              "hash": "723ce187d1a33573",
-              "seconds": 9.6
+              "hash": "a708f307d59b938c",
+              "seconds": 8.1
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/sun-and-wind/hi/man/0.mp3",
-              "hash": "a262e33e02cdd242",
-              "seconds": 6.58
+              "hash": "c8b849756e1fae77",
+              "seconds": 4.7
             },
             {
               "src": "voice/sun-and-wind/hi/man/1.mp3",
-              "hash": "b2dcd0225f71c2bf",
-              "seconds": 7.94
+              "hash": "50ed019c8fdd752a",
+              "seconds": 7.1
             },
             {
               "src": "voice/sun-and-wind/hi/man/2.mp3",
-              "hash": "1db151755fcb0b8c",
-              "seconds": 5.83
+              "hash": "9e9369ed2eb31ba4",
+              "seconds": 5
             },
             {
               "src": "voice/sun-and-wind/hi/man/3.mp3",
-              "hash": "1b9784816c2da567",
-              "seconds": 9.22
+              "hash": "20bf18d5472dcace",
+              "seconds": 7.8
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "en": {
@@ -745,49 +773,51 @@
           "pages": [
             {
               "src": "voice/sun-and-wind/en/woman/0.mp3",
-              "hash": "57bafd9b4ebd437d",
-              "seconds": 3.98
+              "hash": "40709ce0a050b8d9",
+              "seconds": 4.5
             },
             {
               "src": "voice/sun-and-wind/en/woman/1.mp3",
-              "hash": "9c75e12f2ba516a3",
-              "seconds": 6.12
+              "hash": "c5318169c519efed",
+              "seconds": 6.7
             },
             {
               "src": "voice/sun-and-wind/en/woman/2.mp3",
-              "hash": "9774f377f25a4e3a",
-              "seconds": 4.61
+              "hash": "56c9dca9cb833055",
+              "seconds": 4.4
             },
             {
               "src": "voice/sun-and-wind/en/woman/3.mp3",
-              "hash": "da8289e1eaec90f5",
-              "seconds": 7.49
+              "hash": "d23949514ab6c07e",
+              "seconds": 8.7
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/sun-and-wind/en/man/0.mp3",
-              "hash": "5f1f7b9c41aae8f8",
-              "seconds": 3.74
+              "hash": "8c7a79ad83ab6df0",
+              "seconds": 4.2
             },
             {
               "src": "voice/sun-and-wind/en/man/1.mp3",
-              "hash": "0f9c75f41f1a41ca",
-              "seconds": 5.42
+              "hash": "d9e88f65fadc1c0e",
+              "seconds": 7.11
             },
             {
               "src": "voice/sun-and-wind/en/man/2.mp3",
-              "hash": "41f0d6bfd7bae94c",
-              "seconds": 3.98
+              "hash": "2c068ac8466dc00c",
+              "seconds": 4.9
             },
             {
               "src": "voice/sun-and-wind/en/man/3.mp3",
-              "hash": "3b0ddcad46b308a2",
-              "seconds": 6.41
+              "hash": "d38d3926b0e1240c",
+              "seconds": 9.2
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "ja": {
@@ -795,49 +825,51 @@
           "pages": [
             {
               "src": "voice/sun-and-wind/ja/woman/0.mp3",
-              "hash": "b37b3b53fdbee051",
-              "seconds": 5.95
+              "hash": "29d7259aa2366210",
+              "seconds": 6.6
             },
             {
               "src": "voice/sun-and-wind/ja/woman/1.mp3",
-              "hash": "8c28515b9ac31487",
-              "seconds": 7.58
+              "hash": "15542cb9c4e7bee3",
+              "seconds": 7.9
             },
             {
               "src": "voice/sun-and-wind/ja/woman/2.mp3",
-              "hash": "0ebd414a5887befc",
-              "seconds": 5.76
+              "hash": "bcf4cb570cf3d723",
+              "seconds": 5.7
             },
             {
               "src": "voice/sun-and-wind/ja/woman/3.mp3",
-              "hash": "a06b8163a99dfbf5",
-              "seconds": 5.93
+              "hash": "20b63dde0317088e",
+              "seconds": 5.7
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/sun-and-wind/ja/man/0.mp3",
-              "hash": "77bf8566c084b0dd",
-              "seconds": 5.59
+              "hash": "5f1ab1dc7f7c4420",
+              "seconds": 5.51
             },
             {
               "src": "voice/sun-and-wind/ja/man/1.mp3",
-              "hash": "4df32613ae5bda69",
-              "seconds": 6.79
+              "hash": "31c3cede6a0bd69e",
+              "seconds": 8.4
             },
             {
               "src": "voice/sun-and-wind/ja/man/2.mp3",
-              "hash": "f1ffcabbe04a9f68",
-              "seconds": 4.99
+              "hash": "167025f47d927305",
+              "seconds": 5.5
             },
             {
               "src": "voice/sun-and-wind/ja/man/3.mp3",
-              "hash": "9f1afae84a44a429",
-              "seconds": 5.3
+              "hash": "51513eb51af2a4b3",
+              "seconds": 5.4
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -847,49 +879,51 @@
           "pages": [
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/woman/0.mp3",
-              "hash": "52fe9d9ab273395d",
-              "seconds": 7.46
+              "hash": "092005dd210244cc",
+              "seconds": 8.3
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/woman/1.mp3",
-              "hash": "c90937c47fb82a30",
-              "seconds": 6.67
+              "hash": "c6b6cf2b8d0fdeac",
+              "seconds": 7
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/woman/2.mp3",
-              "hash": "f9aa74a9df47a3b4",
-              "seconds": 6.36
+              "hash": "e5203c4f088057f0",
+              "seconds": 7.4
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/woman/3.mp3",
-              "hash": "74d776b65bf3eaa9",
-              "seconds": 5.18
+              "hash": "3e92737fee10cd46",
+              "seconds": 7.3
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/man/0.mp3",
-              "hash": "48eacd8eb68744f6",
-              "seconds": 7.1
+              "hash": "1df667fe11563f72",
+              "seconds": 7.8
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/man/1.mp3",
-              "hash": "320ace19597493ef",
-              "seconds": 6.29
+              "hash": "f812b97f94b0a497",
+              "seconds": 7.5
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/man/2.mp3",
-              "hash": "ebe37593e1cbe955",
-              "seconds": 6.1
+              "hash": "66ae81e82423aeb5",
+              "seconds": 6.2
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ml/man/3.mp3",
-              "hash": "29acab69b531c754",
-              "seconds": 4.85
+              "hash": "60d88170f6dc7111",
+              "seconds": 7.11
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "en": {
@@ -897,49 +931,51 @@
           "pages": [
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/woman/0.mp3",
-              "hash": "eaabff2b128a00bf",
-              "seconds": 5.28
+              "hash": "0a6792ab0f5cb05f",
+              "seconds": 5.5
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/woman/1.mp3",
-              "hash": "ec152c61574d9e8e",
-              "seconds": 5.93
+              "hash": "1312dc53758ca788",
+              "seconds": 8.9
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/woman/2.mp3",
-              "hash": "f21d44c3e58460a6",
-              "seconds": 5.14
+              "hash": "b8a43e7fd586ab73",
+              "seconds": 5.51
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/woman/3.mp3",
-              "hash": "343a60fe70bee38b",
-              "seconds": 4.61
+              "hash": "a280ce8f92e11efa",
+              "seconds": 6.3
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/man/0.mp3",
-              "hash": "984f0b17fdc60a71",
-              "seconds": 4.94
+              "hash": "9a4d0e97752a0291",
+              "seconds": 5.5
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/man/1.mp3",
-              "hash": "1e6e139d2e743595",
-              "seconds": 5.52
+              "hash": "19b7075b48627a73",
+              "seconds": 8.5
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/man/2.mp3",
-              "hash": "a237c0d98d859dcb",
-              "seconds": 4.63
+              "hash": "7cb722fb4b7db905",
+              "seconds": 5.9
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/en/man/3.mp3",
-              "hash": "1df112da8cf1edac",
-              "seconds": 4.3
+              "hash": "1274fc5b3444d41e",
+              "seconds": 5.51
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "ar": {
@@ -947,49 +983,51 @@
           "pages": [
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/woman/0.mp3",
-              "hash": "07564cc983f2cdc2",
-              "seconds": 7.01
+              "hash": "4b1f046ccce08de9",
+              "seconds": 7.11
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/woman/1.mp3",
-              "hash": "a98711d09b7e3e68",
-              "seconds": 8.54
+              "hash": "2bac12b46f68732a",
+              "seconds": 10.5
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/woman/2.mp3",
-              "hash": "1d424a3d87a99166",
-              "seconds": 7.1
+              "hash": "8edd10ddd57d89eb",
+              "seconds": 7.9
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/woman/3.mp3",
-              "hash": "cbcc43660e83670d",
-              "seconds": 5.71
+              "hash": "91eda2ca5b099088",
+              "seconds": 7
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/man/0.mp3",
-              "hash": "1a9d65f9a904795c",
-              "seconds": 6.98
+              "hash": "b5a67787f7f99a16",
+              "seconds": 7.5
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/man/1.mp3",
-              "hash": "c44b03acebbb34eb",
-              "seconds": 8.59
+              "hash": "c7c38a44d0a7590b",
+              "seconds": 10.7
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/man/2.mp3",
-              "hash": "60a392ea89cdd2ae",
-              "seconds": 6.96
+              "hash": "b677554e786ba508",
+              "seconds": 8.1
             },
             {
               "src": "voice/the-boat-that-wanted-to-fly/ar/man/3.mp3",
-              "hash": "c6ea6cf21b1ccc5e",
-              "seconds": 5.69
+              "hash": "69b3d9082a618dcf",
+              "seconds": 7
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -999,49 +1037,51 @@
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/woman/0.mp3",
-              "hash": "5fede3798d424de5",
-              "seconds": 7.51
+              "hash": "7d18407c0d01abe2",
+              "seconds": 7.5
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/woman/1.mp3",
-              "hash": "86ef9ad653169331",
-              "seconds": 9.6
+              "hash": "4310ebb315d831c9",
+              "seconds": 8.7
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/woman/2.mp3",
-              "hash": "b8b3f51ad0346d67",
-              "seconds": 6.22
+              "hash": "94ad1e6e4c62193b",
+              "seconds": 6.3
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/woman/3.mp3",
-              "hash": "ce38bace3d26508b",
-              "seconds": 7.94
+              "hash": "e95b77fbb6a96c1d",
+              "seconds": 7.5
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/man/0.mp3",
-              "hash": "ff9ae6be5441403b",
-              "seconds": 7.73
+              "hash": "3d39d8de74a51150",
+              "seconds": 8.5
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/man/1.mp3",
-              "hash": "94df4bad6f51ff7a",
-              "seconds": 9.46
+              "hash": "1715eb1370812939",
+              "seconds": 8.5
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/man/2.mp3",
-              "hash": "72d5ca751b0e59a3",
-              "seconds": 6.31
+              "hash": "08d883d95934caa2",
+              "seconds": 7.6
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ta/man/3.mp3",
-              "hash": "d89fae648da023ba",
-              "seconds": 7.85
+              "hash": "33060d642873e6d4",
+              "seconds": 7.9
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "en": {
@@ -1049,49 +1089,51 @@
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/en/woman/0.mp3",
-              "hash": "ed3dead1a4b3e888",
-              "seconds": 6.55
+              "hash": "1c92d2cb46d96792",
+              "seconds": 7.7
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/en/woman/1.mp3",
-              "hash": "a0f5c495cc8604fe",
-              "seconds": 5.74
+              "hash": "fd5789930512b40d",
+              "seconds": 6.7
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/en/woman/2.mp3",
-              "hash": "45a1b38e924e3c59",
-              "seconds": 5.74
+              "hash": "cf7ed2f6f346bd3f",
+              "seconds": 7.3
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/en/woman/3.mp3",
-              "hash": "63926c6e95ec2e2f",
-              "seconds": 6.79
+              "hash": "63b96a3d10cbd4ef",
+              "seconds": 8.5
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/en/man/0.mp3",
-              "hash": "743b34fc7e3a38c7",
-              "seconds": 5.86
+              "hash": "8d4fcc3f9ec3258e",
+              "seconds": 7.3
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/en/man/1.mp3",
-              "hash": "63ffd3e46d14721d",
-              "seconds": 5.38
+              "hash": "844943bedb099ba4",
+              "seconds": 7.5
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/en/man/2.mp3",
-              "hash": "feebd8ae3eb251fc",
-              "seconds": 5.42
+              "hash": "fb362054b221afde",
+              "seconds": 7.1
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/en/man/3.mp3",
-              "hash": "8257513f4546426c",
-              "seconds": 6.19
+              "hash": "72566389471f745b",
+              "seconds": 8.4
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "ml": {
@@ -1099,49 +1141,51 @@
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/woman/0.mp3",
-              "hash": "be2627f551d50fc1",
-              "seconds": 6.24
+              "hash": "e85e7aef01c63a59",
+              "seconds": 6.7
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/woman/1.mp3",
-              "hash": "d5245750b0fa4b9c",
-              "seconds": 6.89
+              "hash": "cc6751b186368ede",
+              "seconds": 8.4
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/woman/2.mp3",
-              "hash": "33707e482e368652",
-              "seconds": 5.62
+              "hash": "84f9991a3b813d58",
+              "seconds": 5.2
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/woman/3.mp3",
-              "hash": "4144747e28414667",
-              "seconds": 5.3
+              "hash": "ccf6df78e507cebd",
+              "seconds": 5.1
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/man/0.mp3",
-              "hash": "b6867f19519b6709",
-              "seconds": 6.26
+              "hash": "8f7ff1d9cb180953",
+              "seconds": 7.11
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/man/1.mp3",
-              "hash": "118b7b6398723968",
-              "seconds": 6.82
+              "hash": "17deadbc2d3c343a",
+              "seconds": 8.1
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/man/2.mp3",
-              "hash": "523be75b2d6c724e",
-              "seconds": 5.47
+              "hash": "88635ae0ada3fc31",
+              "seconds": 5.51
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/ml/man/3.mp3",
-              "hash": "35be819ae95cec9a",
-              "seconds": 5.18
+              "hash": "6c0075153a468132",
+              "seconds": 5.1
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "hi": {
@@ -1149,49 +1193,51 @@
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/woman/0.mp3",
-              "hash": "6990582a26698389",
-              "seconds": 8.47
+              "hash": "ba159f87598cbab5",
+              "seconds": 7.3
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/woman/1.mp3",
-              "hash": "4509f10e180ba170",
-              "seconds": 9.07
+              "hash": "0fdb95c5d99dd1e1",
+              "seconds": 7.5
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/woman/2.mp3",
-              "hash": "c597839aa3294dc8",
-              "seconds": 5.66
+              "hash": "8d5a5d0e2aa1bac9",
+              "seconds": 6
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/woman/3.mp3",
-              "hash": "8ec53dbb40d6b194",
-              "seconds": 4.73
+              "hash": "362b45e2dd97f7ab",
+              "seconds": 4.2
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/man/0.mp3",
-              "hash": "2df3637824378552",
-              "seconds": 8.28
+              "hash": "7f03260b7878b656",
+              "seconds": 6.3
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/man/1.mp3",
-              "hash": "fa505b163e62e1a9",
-              "seconds": 8.95
+              "hash": "d964d459ccd824a2",
+              "seconds": 8.2
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/man/2.mp3",
-              "hash": "d3fc359a4c86b9bf",
-              "seconds": 5.83
+              "hash": "842f9c4dd175b29c",
+              "seconds": 5
             },
             {
               "src": "voice/the-crow-and-the-clever-pot/hi/man/3.mp3",
-              "hash": "0c042a625705d518",
-              "seconds": 4.92
+              "hash": "757f40bd849146ed",
+              "seconds": 3.9
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -1201,49 +1247,51 @@
           "pages": [
             {
               "src": "voice/the-desert-and-the-little-star/ar/woman/0.mp3",
-              "hash": "56d322295393233e",
-              "seconds": 8.16
+              "hash": "11e1878c74da195b",
+              "seconds": 9.1
             },
             {
               "src": "voice/the-desert-and-the-little-star/ar/woman/1.mp3",
-              "hash": "2585d7b026a185f1",
-              "seconds": 6.77
+              "hash": "bfc1a603260d460a",
+              "seconds": 6.9
             },
             {
               "src": "voice/the-desert-and-the-little-star/ar/woman/2.mp3",
-              "hash": "70f2db484939c6de",
-              "seconds": 6.89
+              "hash": "4204efcdf055cead",
+              "seconds": 6.9
             },
             {
               "src": "voice/the-desert-and-the-little-star/ar/woman/3.mp3",
-              "hash": "97ae04b5be91921a",
-              "seconds": 8.76
+              "hash": "0e38b1e58d9719fb",
+              "seconds": 10.3
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-desert-and-the-little-star/ar/man/0.mp3",
-              "hash": "02b7c9a1a67c9d41",
-              "seconds": 7.8
+              "hash": "a116027d155a5a8e",
+              "seconds": 9.2
             },
             {
               "src": "voice/the-desert-and-the-little-star/ar/man/1.mp3",
-              "hash": "f1df4b0dc372fa60",
-              "seconds": 6.89
+              "hash": "a05b5848e818a9dd",
+              "seconds": 7.4
             },
             {
               "src": "voice/the-desert-and-the-little-star/ar/man/2.mp3",
-              "hash": "ba1a8d50bfd6e38c",
-              "seconds": 6.41
+              "hash": "3121ccdb27c2336c",
+              "seconds": 6.5
             },
             {
               "src": "voice/the-desert-and-the-little-star/ar/man/3.mp3",
-              "hash": "516ae9443bf84a09",
-              "seconds": 8.45
+              "hash": "4baa58f30b00c0c2",
+              "seconds": 9.9
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "en": {
@@ -1251,49 +1299,51 @@
           "pages": [
             {
               "src": "voice/the-desert-and-the-little-star/en/woman/0.mp3",
-              "hash": "23a6a37e4e6593de",
-              "seconds": 6.26
+              "hash": "26fca4b4211e0cc6",
+              "seconds": 6.5
             },
             {
               "src": "voice/the-desert-and-the-little-star/en/woman/1.mp3",
-              "hash": "c15a6054a1b054c5",
-              "seconds": 4.63
+              "hash": "f46af136c5075c4d",
+              "seconds": 5.3
             },
             {
               "src": "voice/the-desert-and-the-little-star/en/woman/2.mp3",
-              "hash": "d93b32c936b394a0",
-              "seconds": 5.5
+              "hash": "03e06f228d3eccfa",
+              "seconds": 6
             },
             {
               "src": "voice/the-desert-and-the-little-star/en/woman/3.mp3",
-              "hash": "85ff275b9003074e",
-              "seconds": 4.99
+              "hash": "ab0624f379a5807b",
+              "seconds": 4.71
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-desert-and-the-little-star/en/man/0.mp3",
-              "hash": "a0e108916e46d92b",
-              "seconds": 5.21
+              "hash": "49958a3019e34604",
+              "seconds": 6.5
             },
             {
               "src": "voice/the-desert-and-the-little-star/en/man/1.mp3",
-              "hash": "e5a4ae0ca4451205",
-              "seconds": 4.08
+              "hash": "e012816ae4d76c4c",
+              "seconds": 7.4
             },
             {
               "src": "voice/the-desert-and-the-little-star/en/man/2.mp3",
-              "hash": "92eda4369925c509",
-              "seconds": 4.73
+              "hash": "60dbe56845331640",
+              "seconds": 5.5
             },
             {
               "src": "voice/the-desert-and-the-little-star/en/man/3.mp3",
-              "hash": "534493bd4ccab06f",
-              "seconds": 4.3
+              "hash": "feaa5bdf1f22595b",
+              "seconds": 5.2
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -1303,49 +1353,51 @@
           "pages": [
             {
               "src": "voice/the-hummingbird-and-the-fire/es/woman/0.mp3",
-              "hash": "6e2b24e7d739a44f",
-              "seconds": 6.48
-            },
-            {
-              "src": "voice/the-hummingbird-and-the-fire/es/woman/1.mp3",
-              "hash": "b0dca2c05f6dc4b0",
+              "hash": "a736c33253d0d4f7",
               "seconds": 6.1
             },
             {
+              "src": "voice/the-hummingbird-and-the-fire/es/woman/1.mp3",
+              "hash": "216c33ce924d4f73",
+              "seconds": 7.1
+            },
+            {
               "src": "voice/the-hummingbird-and-the-fire/es/woman/2.mp3",
-              "hash": "408b47a4ff3fd419",
-              "seconds": 7.39
+              "hash": "43e9382a9dea1513",
+              "seconds": 8.3
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/es/woman/3.mp3",
-              "hash": "0ca4c04948889405",
-              "seconds": 7.03
+              "hash": "4f3d4fcfeda0f993",
+              "seconds": 6.9
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-hummingbird-and-the-fire/es/man/0.mp3",
-              "hash": "ac66a34adf854747",
-              "seconds": 6.19
+              "hash": "d36bb5146716c22d",
+              "seconds": 6.3
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/es/man/1.mp3",
-              "hash": "f57909810a54cf86",
-              "seconds": 6.05
+              "hash": "4c090de82f6f068a",
+              "seconds": 8.7
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/es/man/2.mp3",
-              "hash": "9f0a2f1fa50eb11c",
-              "seconds": 7.61
+              "hash": "00c01b21d4523a87",
+              "seconds": 9.2
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/es/man/3.mp3",
-              "hash": "4328bc9aad6e683b",
-              "seconds": 7.03
+              "hash": "1392837400ebd5de",
+              "seconds": 8.4
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "en": {
@@ -1353,49 +1405,51 @@
           "pages": [
             {
               "src": "voice/the-hummingbird-and-the-fire/en/woman/0.mp3",
-              "hash": "885a8ab95a210077",
-              "seconds": 5.42
+              "hash": "a5a154a8cb633e38",
+              "seconds": 6.3
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/en/woman/1.mp3",
-              "hash": "118153eee27fc2dc",
-              "seconds": 6.26
+              "hash": "aed20eada121ca93",
+              "seconds": 6.8
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/en/woman/2.mp3",
-              "hash": "4a19ce1ec17d0f29",
-              "seconds": 6.58
+              "hash": "d23ecfacd4707bc8",
+              "seconds": 8.1
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/en/woman/3.mp3",
-              "hash": "66727aeeffd2690d",
-              "seconds": 7.18
+              "hash": "5b6e49ce50784874",
+              "seconds": 7.7
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-hummingbird-and-the-fire/en/man/0.mp3",
-              "hash": "e9080ace0b5ea78a",
-              "seconds": 5.14
+              "hash": "dbc6e43ed96d99dd",
+              "seconds": 6.1
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/en/man/1.mp3",
-              "hash": "ad87ab4407623635",
-              "seconds": 6
+              "hash": "c34112c060f6761b",
+              "seconds": 8.1
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/en/man/2.mp3",
-              "hash": "a0fb0c38df1faffa",
-              "seconds": 6.17
+              "hash": "ea1b26075c4082f4",
+              "seconds": 7.9
             },
             {
               "src": "voice/the-hummingbird-and-the-fire/en/man/3.mp3",
-              "hash": "0e5129d181d12fc6",
-              "seconds": 5.76
+              "hash": "d53a59a97864cfab",
+              "seconds": 6.6
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -1405,59 +1459,61 @@
           "pages": [
             {
               "src": "voice/the-moon-and-the-little-fox/en/woman/0.mp3",
-              "hash": "061e67be5ed6f3ba",
-              "seconds": 7.03
+              "hash": "c24ee978351e67b9",
+              "seconds": 8.6
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/woman/1.mp3",
-              "hash": "02edfa713534c02e",
-              "seconds": 7.01
+              "hash": "5dcbbb2547866098",
+              "seconds": 9.3
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/woman/2.mp3",
-              "hash": "db6d5855bf4f079c",
-              "seconds": 9.05
+              "hash": "58ee9ed4da503b4f",
+              "seconds": 12.1
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/woman/3.mp3",
-              "hash": "d9c7dc6713da2598",
-              "seconds": 6.34
+              "hash": "db9710a8b7f54a65",
+              "seconds": 7.9
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/woman/4.mp3",
-              "hash": "65ee92ca4ca55b42",
-              "seconds": 7.3
+              "hash": "ca4485117bec3d93",
+              "seconds": 8.7
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-moon-and-the-little-fox/en/man/0.mp3",
-              "hash": "53415aec70f0e7d2",
-              "seconds": 6.19
+              "hash": "8a406dc69d70c2b0",
+              "seconds": 9.5
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/man/1.mp3",
-              "hash": "8a926bc63d13cfde",
-              "seconds": 6.17
+              "hash": "9901bd221aa952b6",
+              "seconds": 9.2
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/man/2.mp3",
-              "hash": "39c3d7560cdffaee",
-              "seconds": 8.33
+              "hash": "128e20ee66d8ac20",
+              "seconds": 12.3
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/man/3.mp3",
-              "hash": "d5f52de851755891",
-              "seconds": 5.47
+              "hash": "a9af801de712e968",
+              "seconds": 8.6
             },
             {
               "src": "voice/the-moon-and-the-little-fox/en/man/4.mp3",
-              "hash": "9c5b83c5ce2258c6",
-              "seconds": 6.26
+              "hash": "d53da346fe339a43",
+              "seconds": 9.2
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "es": {
@@ -1465,59 +1521,61 @@
           "pages": [
             {
               "src": "voice/the-moon-and-the-little-fox/es/woman/0.mp3",
-              "hash": "e2dd323ae8c28b66",
-              "seconds": 7.39
+              "hash": "4ee6c607bc58117c",
+              "seconds": 7.6
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/woman/1.mp3",
-              "hash": "e44050c1283d92e5",
-              "seconds": 7.2
+              "hash": "560dbeaffda0d9ee",
+              "seconds": 7.8
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/woman/2.mp3",
-              "hash": "51a33e93ae650f8d",
-              "seconds": 9.6
+              "hash": "902414f150950e94",
+              "seconds": 9.9
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/woman/3.mp3",
-              "hash": "7bc65e41d83ea20b",
-              "seconds": 8.35
+              "hash": "a4b3cb59fa2d6863",
+              "seconds": 7.9
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/woman/4.mp3",
-              "hash": "9a8183de6846efe7",
-              "seconds": 4.99
+              "hash": "bbe1727bd52ae910",
+              "seconds": 5.3
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-moon-and-the-little-fox/es/man/0.mp3",
-              "hash": "e4c58cf1aaecbac5",
-              "seconds": 7.27
+              "hash": "4d162d91bb4d3deb",
+              "seconds": 8.1
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/man/1.mp3",
-              "hash": "9de05e8b22ee1d63",
-              "seconds": 7.56
+              "hash": "07d49578ba0c2e4b",
+              "seconds": 7.9
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/man/2.mp3",
-              "hash": "ab4e32001b8fa99c",
-              "seconds": 9.14
+              "hash": "11d1353059a70698",
+              "seconds": 10.6
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/man/3.mp3",
-              "hash": "72ab4b1199eae1c3",
-              "seconds": 8.14
+              "hash": "669ff568594b6b9f",
+              "seconds": 8.7
             },
             {
               "src": "voice/the-moon-and-the-little-fox/es/man/4.mp3",
-              "hash": "d9be6cde0e92623e",
-              "seconds": 4.92
+              "hash": "935de6208edaba5f",
+              "seconds": 5.51
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "ja": {
@@ -1525,59 +1583,61 @@
           "pages": [
             {
               "src": "voice/the-moon-and-the-little-fox/ja/woman/0.mp3",
-              "hash": "a6af06478dede6a5",
-              "seconds": 9.14
+              "hash": "f5da2da002582cd4",
+              "seconds": 9.8
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/woman/1.mp3",
-              "hash": "a4eaaf98e9ae9acc",
-              "seconds": 8.45
+              "hash": "d28130e5a6dd41a9",
+              "seconds": 9.1
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/woman/2.mp3",
-              "hash": "84df100ac9f51fd5",
-              "seconds": 10.99
+              "hash": "244ca5ca945ef700",
+              "seconds": 11
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/woman/3.mp3",
-              "hash": "7a9b0403b15f4681",
-              "seconds": 8.16
+              "hash": "5947e690f3199242",
+              "seconds": 7.9
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/woman/4.mp3",
-              "hash": "4b7debc6b49835fa",
-              "seconds": 5.81
+              "hash": "232779fbea6897e8",
+              "seconds": 5.3
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-moon-and-the-little-fox/ja/man/0.mp3",
-              "hash": "ea7a0ce37ced2513",
-              "seconds": 8.54
+              "hash": "04c30075ed2c4320",
+              "seconds": 9.5
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/man/1.mp3",
-              "hash": "5ac315bd5e0949a3",
-              "seconds": 7.92
+              "hash": "67e22d74dc21a442",
+              "seconds": 8.7
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/man/2.mp3",
-              "hash": "2029bb60d2cd205b",
-              "seconds": 10.2
+              "hash": "7ca7c32f3ad2bfb7",
+              "seconds": 11.7
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/man/3.mp3",
-              "hash": "5570482a90a033ba",
-              "seconds": 7.34
+              "hash": "7dac99337a91377a",
+              "seconds": 7.11
             },
             {
               "src": "voice/the-moon-and-the-little-fox/ja/man/4.mp3",
-              "hash": "f29d7615e4bfb9ca",
-              "seconds": 5.18
+              "hash": "69e7fe5bd481c220",
+              "seconds": 4.9
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -1587,49 +1647,51 @@
           "pages": [
             {
               "src": "voice/the-paper-lantern-festival/zh/woman/0.mp3",
-              "hash": "d23ffcf6398b3b2b",
-              "seconds": 4.56
+              "hash": "66120e541fb072d5",
+              "seconds": 5.7
             },
             {
               "src": "voice/the-paper-lantern-festival/zh/woman/1.mp3",
-              "hash": "37b2758c610e618f",
-              "seconds": 7.44
+              "hash": "8005a048eb3d0bfc",
+              "seconds": 9
             },
             {
               "src": "voice/the-paper-lantern-festival/zh/woman/2.mp3",
-              "hash": "8edebc5aa79df973",
-              "seconds": 6.91
+              "hash": "f025c31133a60f67",
+              "seconds": 7.4
             },
             {
               "src": "voice/the-paper-lantern-festival/zh/woman/3.mp3",
-              "hash": "2fd3c9823f0c3c25",
-              "seconds": 4.22
+              "hash": "e55da34eb77ec160",
+              "seconds": 4.5
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-paper-lantern-festival/zh/man/0.mp3",
-              "hash": "db6ce0574d6fd69a",
-              "seconds": 4.75
+              "hash": "d87b16ff13f1a75c",
+              "seconds": 5.9
             },
             {
               "src": "voice/the-paper-lantern-festival/zh/man/1.mp3",
-              "hash": "296504a02048b808",
-              "seconds": 7.37
+              "hash": "d81a4d2c6c01e54f",
+              "seconds": 10.3
             },
             {
               "src": "voice/the-paper-lantern-festival/zh/man/2.mp3",
-              "hash": "a7d29140e536c68c",
-              "seconds": 7.01
+              "hash": "5d775733e4f814a9",
+              "seconds": 8.4
             },
             {
               "src": "voice/the-paper-lantern-festival/zh/man/3.mp3",
-              "hash": "4b8f9a243180f422",
-              "seconds": 4.51
+              "hash": "359aad2d1db89d36",
+              "seconds": 5.3
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "en": {
@@ -1637,49 +1699,51 @@
           "pages": [
             {
               "src": "voice/the-paper-lantern-festival/en/woman/0.mp3",
-              "hash": "ed81150809394bc2",
-              "seconds": 5.21
+              "hash": "a018d83c6fda1eef",
+              "seconds": 6
             },
             {
               "src": "voice/the-paper-lantern-festival/en/woman/1.mp3",
-              "hash": "99b6583eac71cba5",
-              "seconds": 8.02
+              "hash": "d1d49005fe4f1d1e",
+              "seconds": 8.3
             },
             {
               "src": "voice/the-paper-lantern-festival/en/woman/2.mp3",
-              "hash": "87cc1df37b08e93b",
-              "seconds": 5.86
+              "hash": "73e4ad0498d60769",
+              "seconds": 6.6
             },
             {
               "src": "voice/the-paper-lantern-festival/en/woman/3.mp3",
-              "hash": "ed720a07398ab2f1",
-              "seconds": 5.23
+              "hash": "1e4cf85a57f802ff",
+              "seconds": 6
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-paper-lantern-festival/en/man/0.mp3",
-              "hash": "22f405b4bdc44fdf",
-              "seconds": 4.8
+              "hash": "ef7df33c12758541",
+              "seconds": 5.5
             },
             {
               "src": "voice/the-paper-lantern-festival/en/man/1.mp3",
-              "hash": "0e291929450b89e4",
-              "seconds": 7.3
+              "hash": "aa8789f51a4844b7",
+              "seconds": 9.3
             },
             {
               "src": "voice/the-paper-lantern-festival/en/man/2.mp3",
-              "hash": "202c0b173eeb5b60",
-              "seconds": 4.97
+              "hash": "f68b193b1823a8a5",
+              "seconds": 7.1
             },
             {
               "src": "voice/the-paper-lantern-festival/en/man/3.mp3",
-              "hash": "11bfa166d829c1f9",
-              "seconds": 4.75
+              "hash": "8f37cfcd3f348928",
+              "seconds": 5.7
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -1689,49 +1753,51 @@
           "pages": [
             {
               "src": "voice/the-rabbit-who-counted-stars/en/woman/0.mp3",
-              "hash": "03507bc65a18444e",
-              "seconds": 5.28
+              "hash": "cde6eda72debd8bc",
+              "seconds": 5.51
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/en/woman/1.mp3",
-              "hash": "63a63b5301c3b947",
-              "seconds": 6.67
+              "hash": "804c64f3fac84e74",
+              "seconds": 9.8
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/en/woman/2.mp3",
-              "hash": "d29e636a20b2a3dc",
-              "seconds": 5.64
+              "hash": "7560852a5e920af4",
+              "seconds": 10
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/en/woman/3.mp3",
-              "hash": "38ad23dc1a9a2efa",
-              "seconds": 6.65
+              "hash": "6f213e7872dd2440",
+              "seconds": 7.1
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-rabbit-who-counted-stars/en/man/0.mp3",
-              "hash": "25e05a16280ce636",
-              "seconds": 4.8
+              "hash": "412da96ccce8614c",
+              "seconds": 5.7
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/en/man/1.mp3",
-              "hash": "711d408cde647f7e",
-              "seconds": 6.36
+              "hash": "6bc7d1f6b87da7ad",
+              "seconds": 9.5
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/en/man/2.mp3",
-              "hash": "fe9ae1298bf68b7e",
-              "seconds": 5.47
+              "hash": "8bf6e4b0eb3cacfa",
+              "seconds": 10
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/en/man/3.mp3",
-              "hash": "3c213974aeaa1fed",
-              "seconds": 5.66
+              "hash": "14a174654927236a",
+              "seconds": 6.6
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "fr": {
@@ -1739,49 +1805,51 @@
           "pages": [
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/woman/0.mp3",
-              "hash": "87b1d2904a6576a8",
-              "seconds": 5.11
+              "hash": "56c953016f4cc23e",
+              "seconds": 5.1
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/woman/1.mp3",
-              "hash": "ab93258aced322d9",
-              "seconds": 8.26
+              "hash": "8d1dc66dd25c81fa",
+              "seconds": 8.1
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/woman/2.mp3",
-              "hash": "977094b2918efca8",
-              "seconds": 6.48
+              "hash": "566bb3719ebd6a3d",
+              "seconds": 7.3
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/woman/3.mp3",
-              "hash": "beeb0a0fdf65304c",
-              "seconds": 5.3
+              "hash": "2d8177d9aa878bf7",
+              "seconds": 5.7
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/man/0.mp3",
-              "hash": "2f4cd71821093d9e",
-              "seconds": 5.02
+              "hash": "965e4f067c0af021",
+              "seconds": 4.9
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/man/1.mp3",
-              "hash": "ed00fe194da2d409",
-              "seconds": 7.92
+              "hash": "790023c9736af460",
+              "seconds": 9.4
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/man/2.mp3",
-              "hash": "3f7e7a7d12f10639",
-              "seconds": 6.5
+              "hash": "17997bc2abe61562",
+              "seconds": 7.3
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/fr/man/3.mp3",
-              "hash": "4e7013c77bee773d",
-              "seconds": 5.02
+              "hash": "c7e7a531682ed49d",
+              "seconds": 6.1
             }
-          ]
+          ],
+          "pace": 0.8
         }
       },
       "zh": {
@@ -1789,49 +1857,51 @@
           "pages": [
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/woman/0.mp3",
-              "hash": "a449809d0b7f8eb1",
-              "seconds": 4.73
+              "hash": "72e35ec10fb3f037",
+              "seconds": 5
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/woman/1.mp3",
-              "hash": "9d154f720cf718f5",
-              "seconds": 7.22
+              "hash": "b7229843d090f977",
+              "seconds": 9.7
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/woman/2.mp3",
-              "hash": "2ba0b70b2d8ed42d",
-              "seconds": 7.3
+              "hash": "96a2c0d9ddf3dafb",
+              "seconds": 9.5
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/woman/3.mp3",
-              "hash": "8922676f51689291",
-              "seconds": 5.64
+              "hash": "bd2138c7a72d6839",
+              "seconds": 7
             }
-          ]
+          ],
+          "pace": 0.8
         },
         "man": {
           "pages": [
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/man/0.mp3",
-              "hash": "62b02d3ce4f9ae37",
-              "seconds": 4.68
+              "hash": "db82936c345d619b",
+              "seconds": 5
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/man/1.mp3",
-              "hash": "135ca9fb77056f26",
-              "seconds": 7.37
+              "hash": "52071f92aca4dd9a",
+              "seconds": 9.9
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/man/2.mp3",
-              "hash": "b7fa12615718b1f6",
-              "seconds": 7.27
+              "hash": "76af4d4178ddc8e5",
+              "seconds": 9.3
             },
             {
               "src": "voice/the-rabbit-who-counted-stars/zh/man/3.mp3",
-              "hash": "5066823c3d07e153",
-              "seconds": 5.64
+              "hash": "149d95e28b1887ca",
+              "seconds": 7.9
             }
-          ]
+          ],
+          "pace": 0.8
         }
       }
     },
@@ -1840,104 +1910,108 @@
         "woman": {
           "song": {
             "src": "voice/the-rain-is-dancing/en/woman/song.mp3",
-            "hash": "ace780a3a480505b",
-            "seconds": 8.15,
+            "hash": "cb301a2840711fa4",
+            "seconds": 10.18,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.04
+                "start": 0.5,
+                "end": 2.55
               },
               {
-                "start": 2.04,
-                "end": 3.67
+                "start": 2.55,
+                "end": 4.59
               },
               {
-                "start": 3.67,
-                "end": 5.31
+                "start": 4.59,
+                "end": 6.64
               },
               {
-                "start": 5.31,
-                "end": 6.95
+                "start": 6.64,
+                "end": 8.69
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/the-rain-is-dancing/en/man/song.mp3",
-            "hash": "0dc3bf25a0c8a398",
-            "seconds": 8.15,
+            "hash": "77a996e2ab63325a",
+            "seconds": 10.18,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.04
+                "start": 0.5,
+                "end": 2.55
               },
               {
-                "start": 2.04,
-                "end": 3.67
+                "start": 2.55,
+                "end": 4.59
               },
               {
-                "start": 3.67,
-                "end": 5.31
+                "start": 4.59,
+                "end": 6.64
               },
               {
-                "start": 5.31,
-                "end": 6.95
+                "start": 6.64,
+                "end": 8.69
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       },
       "es": {
         "woman": {
           "song": {
             "src": "voice/the-rain-is-dancing/es/woman/song.mp3",
-            "hash": "e19b86be6387bf15",
-            "seconds": 8.15,
+            "hash": "74afcbbd35ae0a5f",
+            "seconds": 10.18,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.04
+                "start": 0.5,
+                "end": 2.55
               },
               {
-                "start": 2.04,
-                "end": 3.67
+                "start": 2.55,
+                "end": 4.59
               },
               {
-                "start": 3.67,
-                "end": 5.31
+                "start": 4.59,
+                "end": 6.64
               },
               {
-                "start": 5.31,
-                "end": 6.95
+                "start": 6.64,
+                "end": 8.69
               }
             ]
-          }
+          },
+          "pace": 0.8
         },
         "man": {
           "song": {
             "src": "voice/the-rain-is-dancing/es/man/song.mp3",
-            "hash": "5ae8baa814de8785",
-            "seconds": 8.15,
+            "hash": "bfd19d191377419e",
+            "seconds": 10.18,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.04
+                "start": 0.5,
+                "end": 2.55
               },
               {
-                "start": 2.04,
-                "end": 3.67
+                "start": 2.55,
+                "end": 4.59
               },
               {
-                "start": 3.67,
-                "end": 5.31
+                "start": 4.59,
+                "end": 6.64
               },
               {
-                "start": 5.31,
-                "end": 6.95
+                "start": 6.64,
+                "end": 8.69
               }
             ]
-          }
+          },
+          "pace": 0.8
         }
       }
     }
