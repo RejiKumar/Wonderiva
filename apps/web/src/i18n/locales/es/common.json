@@ -150,7 +150,8 @@
     "playlist": "Mi lista",
     "playlistEmpty": "Tu lista está vacía. Añade canciones que te gusten.",
     "playAll": "Reproducir todo",
-    "nowPlaying": "Sonando"
+    "nowPlaying": "Sonando",
+    "noVoice": "Cantar la letra no está disponible en este dispositivo, así que solo suena la melodía."
   },
   "game": {
     "instructions": "Cómo jugar",
@@ -316,5 +317,10 @@
     "typeDelete": "Escribe DELETE",
     "deleteButton": "Eliminar mi cuenta",
     "error": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+  },
+  "voice": {
+    "label": "Voz",
+    "woman": "Mujer",
+    "man": "Hombre"
   }
 }

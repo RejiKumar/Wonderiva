@@ -150,7 +150,8 @@
     "playlist": "マイリスト",
     "playlistEmpty": "マイリストは空です。すきな歌を入れよう。",
     "playAll": "すべて再生",
-    "nowPlaying": "再生中"
+    "nowPlaying": "再生中",
+    "noVoice": "この端末では歌声が使えないので、メロディだけが流れます。"
   },
   "game": {
     "instructions": "あそびかた",
@@ -316,5 +317,10 @@
     "typeDelete": "DELETE と入力",
     "deleteButton": "アカウントを削除",
     "error": "アカウントを削除できませんでした。もう一度お試しください。"
+  },
+  "voice": {
+    "label": "こえ",
+    "woman": "女の人",
+    "man": "男の人"
   }
 }

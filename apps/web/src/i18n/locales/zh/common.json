@@ -150,7 +150,8 @@
     "playlist": "我的歌单",
     "playlistEmpty": "歌单是空的。添加你喜欢的歌曲吧。",
     "playAll": "全部播放",
-    "nowPlaying": "正在播放"
+    "nowPlaying": "正在播放",
+    "noVoice": "此设备无法跟唱，所以只播放旋律。"
   },
   "game": {
     "instructions": "玩法",
@@ -316,5 +317,10 @@
     "typeDelete": "输入 DELETE",
     "deleteButton": "删除我的账户",
     "error": "无法删除账户，请重试。"
+  },
+  "voice": {
+    "label": "声音",
+    "woman": "女声",
+    "man": "男声"
   }
 }

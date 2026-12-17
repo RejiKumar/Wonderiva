@@ -171,7 +171,7 @@ function Editor({
             {t('admin.moveTo', { status: t(`admin.status.${s}`) })}
           </button>
         ))}
-        <label>
+        <label className="wv-check">
           <input
             type="checkbox"
             checked={item.featured}

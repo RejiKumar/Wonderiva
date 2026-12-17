@@ -150,7 +150,8 @@
     "playlist": "Ma liste",
     "playlistEmpty": "Ta liste est vide. Ajoute des chansons que tu aimes.",
     "playAll": "Tout lire",
-    "nowPlaying": "En lecture"
+    "nowPlaying": "En lecture",
+    "noVoice": "Le chant n’est pas disponible sur cet appareil : seule la mélodie est jouée."
   },
   "game": {
     "instructions": "Comment jouer",
@@ -316,5 +317,10 @@
     "typeDelete": "Saisissez DELETE",
     "deleteButton": "Supprimer mon compte",
     "error": "Impossible de supprimer le compte. Veuillez réessayer."
+  },
+  "voice": {
+    "label": "Voix",
+    "woman": "Femme",
+    "man": "Homme"
   }
 }

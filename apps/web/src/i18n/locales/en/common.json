@@ -150,7 +150,8 @@
     "playlist": "My playlist",
     "playlistEmpty": "Your playlist is empty. Add songs you love.",
     "playAll": "Play all",
-    "nowPlaying": "Playing"
+    "nowPlaying": "Playing",
+    "noVoice": "Singing along is not available on this device, so only the tune plays."
   },
   "game": {
     "instructions": "How to play",
@@ -382,5 +383,10 @@
       "thumbnail": "Use an image from this site (an address starting with /; png, jpg, webp or svg) or from the media bucket (png, jpg or webp).",
       "thumbnailRequired": "A published item needs a thumbnail."
     }
+  },
+  "voice": {
+    "label": "Voice",
+    "woman": "Woman",
+    "man": "Man"
   }
 }

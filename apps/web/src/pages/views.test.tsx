@@ -62,7 +62,7 @@ async function playAll() {
   )
   await screen.findByText('two')
   fireEvent.click(screen.getByRole('button', { name: 'Play all' }))
-  expect(played).toHaveLength(1)
+  await vi.waitFor(() => expect(played).toHaveLength(1))
   return view
 }
 const settle = () => act(async () => {})
@@ -71,8 +71,7 @@ describe('playing the whole playlist', () => {
   it('goes on to the next song when one ends', async () => {
     await playAll()
     act(() => played[0]!.end())
-    await settle()
-    expect(played).toHaveLength(2)
+    await vi.waitFor(() => expect(played).toHaveLength(2))
   })
 
   it('ends at Stop instead of starting the next song', async () => {

@@ -765,6 +765,13 @@
 .wv-colour-svg + .wv-controls {
   margin-block-start: 0.9rem;
 }
+/* a checkbox with its words: the whole line is what is pressed */
+.wv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--hit-min-parent, 2.75rem);
+}
 input[type='range'] {
   min-height: var(--hit-min-parent, 2.75rem);
 }

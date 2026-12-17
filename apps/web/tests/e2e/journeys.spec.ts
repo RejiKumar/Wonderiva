@@ -26,10 +26,11 @@ test('J1 interface language and content language are independent', async ({
   await page.getByTestId('content-card').first().click()
   await expect(page.getByTestId('story-reader')).toBeVisible()
   await expect(page.getByTestId('story-text')).toContainText('கோடைக்காலத்தில்')
-  // Read-aloud is capability-gated on speechSynthesis (absent in some engines): degrade, don't fail.
-  if (await page.evaluate(() => 'speechSynthesis' in window))
-    await expect(page.getByTestId('read-aloud')).toBeVisible()
-  else await expect(page.getByTestId('read-aloud')).toHaveCount(0)
+  // Reading aloud needs a voice for the language: offered where the device has one, and otherwise the page says
+  // that it cannot (a test browser has none; the voice tests give it one). Never a button that does nothing.
+  await expect(
+    page.getByTestId('read-aloud').or(page.getByTestId('no-voice')),
+  ).toBeVisible()
   await page.getByTestId('story-next').click()
   await page.goBack()
 
