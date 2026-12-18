@@ -36,7 +36,6 @@ import { fileURLToPath } from "node:url";
 import { items } from "../supabase/seed/catalogue.mjs";
 import {
   EDGE_RATE,
-  PACE,
   EDGE_VOICES,
   ELEVEN_MODEL,
   GENDERS,
@@ -178,16 +177,13 @@ function meanDb(file) {
   return m ? Number(m[1]) : -99;
 }
 
-/** The share of its own speed at which the chosen service's recordings are played. */
-const pace = PACE[provider];
-
 function level(input, output) {
   run("ffmpeg", [
     "-y",
     "-i",
     input,
     "-af",
-    `${pace === 1 ? "" : `rubberband=tempo=${pace},`}loudnorm=I=-18:TP=-2:LRA=11`,
+    "loudnorm=I=-18:TP=-2:LRA=11",
     "-ac",
     "1",
     "-ar",
@@ -274,38 +270,33 @@ function renderTune(melody, total, file) {
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 async function recordSong(gender, lang, tr, file) {
-  const { lines, end } = plan(tr.melody, tr.lyrics);
+  // every line is spoken once at the pace the voice speaks at, with its own rhythm and tune of speech: it is neither
+  // sped up to fit its notes nor changed in pitch, which is what makes a voice sound rushed or robotic
+  const spoken = [];
+  for (const [k, text] of tr.lyrics.entries()) {
+    const raw = join(work, `line${k}.mp3`);
+    await speak(gender, lang, text, raw);
+    spoken.push(seconds(raw));
+  }
+  // so the tune is the one that gives way: slowed, where need be, until each line fits its notes with a breath after it
+  const first = plan(tr.melody, tr.lyrics);
+  const slowBy = Math.max(
+    1,
+    ...first.lines.map((l, k) => (spoken[k] + 0.35) / (l.end - l.start)),
+  );
+  const melody = { ...tr.melody, tempo: tr.melody.tempo / slowBy };
+  const { lines, end } = plan(melody, tr.lyrics);
   const tune = join(work, "tune.wav");
-  renderTune(tr.melody, end + 1.2, tune);
+  renderTune(melody, end + 1.2, tune);
   const inputs = ["-i", tune];
   const filters = ["[0]volume=0.3[tune]"];
   const labels = ["[tune]"];
   for (const [k, line] of lines.entries()) {
-    const raw = join(work, `line${k}.mp3`);
-    await speak(gender, lang, line.text, raw);
-    const natural = seconds(raw);
-    const slot = line.end - line.start;
-    // faster where the words are longer than their notes, a little slower where they are shorter, never much
-    const tempo = clamp(natural / (0.92 * slot), 0.85, 1.6);
-    // a man's voice follows the tune an octave lower in feel: the same steps, around his own range
-    const semitones = clamp((line.middle - 67) * 0.6, -3, 5);
-    const pitch = Math.pow(2, semitones / 12);
-    const fitted = join(work, `fit${k}.wav`);
-    run("ffmpeg", [
-      "-y",
-      "-i",
-      raw,
-      "-af",
-      `rubberband=tempo=${tempo.toFixed(4)}:pitch=${pitch.toFixed(4)}`,
-      "-ar",
-      String(SAMPLE_RATE),
-      "-ac",
-      "1",
-      fitted,
-    ]);
-    inputs.push("-i", fitted);
+    inputs.push("-i", join(work, `line${k}.mp3`));
     const ms = Math.round(line.start * 1000);
-    filters.push(`[${k + 1}]adelay=${ms}|${ms}[v${k}]`);
+    filters.push(
+      `[${k + 1}]aresample=${SAMPLE_RATE},aformat=channel_layouts=mono,adelay=${ms}|${ms}[v${k}]`,
+    );
     labels.push(`[v${k}]`);
   }
   filters.push(
@@ -367,8 +358,6 @@ for (const item of items) {
       const entry = (((manifest.clips[item.slug] ??= {})[lang] ??= {})[
         gender
       ] ??= {});
-      // what is kept was made at this pace too: another service's recordings are never mixed in the same entry
-      entry.pace = pace;
       if (isStory) {
         const pages = [];
         for (const [i, text] of tr.pages.entries()) {
@@ -417,27 +406,7 @@ for (const item of items) {
         characters += tr.lyrics.join("").length;
         if (listOnly) continue;
         mkdirSync(dir, { recursive: true });
-        let lines = await recordSong(gender, lang, tr, file);
-        if (pace !== 1) {
-          const slow = join(work, "slow.mp3");
-          run("ffmpeg", [
-            "-y",
-            "-i",
-            file,
-            "-af",
-            `rubberband=tempo=${pace}`,
-            "-ac",
-            "1",
-            "-b:a",
-            "64k",
-            slow,
-          ]);
-          copyFileSync(slow, file);
-          lines = lines.map((l) => ({
-            start: Number((l.start / pace).toFixed(2)),
-            end: Number((l.end / pace).toFixed(2)),
-          }));
-        }
+        const lines = await recordSong(gender, lang, tr, file);
         const clip = {
           src: rel,
           hash,

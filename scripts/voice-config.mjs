@@ -51,7 +51,7 @@ export const PROVIDERS = ["edge", "elevenlabs"];
 /** The voice that is meant, as a short text that goes into the hash. */
 export const voiceOf = (provider, gender, lang) =>
   provider === "elevenlabs"
-    ? `elevenlabs:${ELEVEN_MODEL}:${elevenVoice(gender)}`
+    ? `elevenlabs:${ELEVEN_MODEL}:${elevenVoice(gender)}:as-spoken`
     : `edge:${EDGE_VOICES[gender][lang]}:${EDGE_RATE}`;
 
 const sha = (...parts) =>
@@ -61,9 +61,3 @@ export const storyHash = (provider, gender, lang, text) =>
   sha(voiceOf(provider, gender, lang), text);
 export const songHash = (provider, gender, lang, melody, lyrics) =>
   sha(voiceOf(provider, gender, lang), JSON.stringify(melody), ...lyrics);
-
-/**
- * How fast each service's recordings are played, as a share of the speed it speaks at. ElevenLabs speaks too fast
- * for small children, so its recordings are slowed to 80% with the pitch kept (`rubberband`).
- */
-export const PACE = { edge: 1, elevenlabs: 0.8 };
