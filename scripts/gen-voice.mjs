@@ -41,8 +41,12 @@ import {
   GENDERS,
   PROVIDERS,
   elevenVoice,
+  SONG_CONFIG,
   songHash,
+  songMood,
+  STORY_PROFILES,
   storyHash,
+  storyProfile,
 } from "./voice-config.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -100,7 +104,7 @@ function run(cmd, argv) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Speaks a text with a voice into an mp3 file; the service is asked again if it does not answer. */
-async function speak(gender, lang, text, file) {
+async function speak(gender, lang, text, file, profile = "standard") {
   let last;
   for (let attempt = 1; attempt <= 5; attempt++) {
     try {
@@ -127,7 +131,7 @@ async function speak(gender, lang, text, file) {
             body: JSON.stringify({
               text,
               model_id: ELEVEN_MODEL,
-              voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+              voice_settings: STORY_PROFILES[profile],
             }),
           },
         );
@@ -295,7 +299,11 @@ const LANGUAGE_NAMES = {
 const songSlots = (tr) =>
   tr.lyrics.map((text) => ({
     text,
-    ms: clamp(Math.round(([...text].length * 0.12 + 2.5) * 1000), 4000, 8000),
+    ms: clamp(
+      Math.round(([...text].length * SONG_CONFIG.line.perChar + SONG_CONFIG.line.base) * 1000),
+      SONG_CONFIG.line.minMs,
+      SONG_CONFIG.line.maxMs,
+    ),
   }));
 
 /**
@@ -320,32 +328,20 @@ function placeLines(slots, real) {
 
 async function sing(gender, lang, item, tr, file) {
   const lines = songSlots(tr);
-  const mood =
-    item.cat === "lullabies"
-      ? ["lullaby", "slow", "soft", "gentle"]
-      : item.cat === "folk-songs"
-        ? ["folk song", "warm", "moderate tempo"]
-        : ["playful nursery rhyme", "light", "cheerful", "moderate tempo"];
+  const mood = songMood(item.cat);
   const body = JSON.stringify({
-    model_id: "music_v1",
+    model_id: SONG_CONFIG.model,
     composition_plan: {
       positive_global_styles: [
         `children's song sung in ${LANGUAGE_NAMES[lang]}`,
         gender === "woman" ? "warm female singer" : "warm male singer",
-        "clear voice",
-        "soft piano",
+        ...SONG_CONFIG.globalStyles,
         ...mood,
       ],
-      negative_global_styles: [
-        "drums",
-        "electric guitar",
-        "loud",
-        "screaming",
-        "rap",
-      ],
+      negative_global_styles: SONG_CONFIG.avoidStyles,
       sections: lines.map((l, i) => ({
         section_name: `Line ${i + 1}`,
-        positive_local_styles: ["sung clearly"],
+        positive_local_styles: SONG_CONFIG.localStyles,
         negative_local_styles: [],
         duration_ms: l.ms,
         lines: [l.text],
@@ -507,7 +503,8 @@ for (const item of items) {
         for (const [i, text] of tr.pages.entries()) {
           const rel = `voice/${item.slug}/${lang}/${gender}/${i}.mp3`;
           const file = join(dir, `${i}.mp3`);
-          const hash = storyHash(provider, gender, lang, text);
+          const profile = storyProfile(item.cat);
+          const hash = storyHash(provider, gender, lang, text, profile);
           const old = before[i];
           if (current(old, hash, file)) {
             pages.push(old);
@@ -530,7 +527,7 @@ for (const item of items) {
           }
           mkdirSync(dir, { recursive: true });
           const raw = join(work, "page.mp3");
-          await speak(gender, lang, text, raw);
+          await speak(gender, lang, text, raw, profile);
           level(raw, file);
           const clip = {
             src: rel,

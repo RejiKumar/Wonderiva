@@ -322,5 +322,32 @@
     "label": "声音",
     "woman": "女声",
     "man": "男声"
+  },
+  "plus": {
+    "badge": "Plus",
+    "badgeLabel": "属于 Wonder Plus",
+    "lockedTitle": "这是 Wonder Plus 的一部分",
+    "lockedAsk": "请让大人帮你打开。",
+    "lockedLink": "给大人",
+    "parentsLead": "Wonder Plus 会打开所有故事和歌曲。由大人在账户区管理。",
+    "manage": "管理 Wonder Plus",
+    "testBanner": "测试模式。不会扣任何真实款项，这里的一切都不是真实购买。",
+    "feature1": "所有故事和歌曲，包括 Plus 内容",
+    "feature2": "没有广告、没有追踪、没有聊天，和免费部分一样",
+    "feature3": "随时可取消。已付费的期限结束前 Plus 一直开放",
+    "planMonthly": "按月",
+    "planYearly": "按年",
+    "perMonth": "每月 {{price}}",
+    "perYear": "每年 {{price}}",
+    "start": "开始测试订阅",
+    "statusNone": "你没有 Wonder Plus。",
+    "statusActive": "Wonder Plus 有效期至 {{date}}。",
+    "statusCanceling": "Wonder Plus 将于 {{date}} 结束。在此之前一切保持开放。",
+    "statusExpired": "Wonder Plus 已于 {{date}} 结束。Plus 的故事和歌曲再次关闭。",
+    "cancel": "在期限结束时取消",
+    "resume": "继续使用 Wonder Plus",
+    "childNote": "孩子看不到价格，也不会买任何东西。会请他们去找大人。",
+    "plans": "套餐",
+    "name": "Wonder Plus"
   }
 }

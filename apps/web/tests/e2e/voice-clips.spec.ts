@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { subscribed } from './helpers'
 
 /**
  * The recorded voices (public/voice, made by scripts/gen-voice.mjs) are played by the real browser engines: every
@@ -8,6 +9,9 @@ import { expect, test, type Page } from '@playwright/test'
  * long as the recording says. Playback is sped up so that it takes minutes; a test browser has no speakers, so
  * what a recording sounds like is for people to judge.
  */
+
+// every item is played here, the premium ones too (SUB-2): this device has a subscription
+test.beforeEach(({ page }) => subscribed(page))
 
 interface Clip {
   src: string

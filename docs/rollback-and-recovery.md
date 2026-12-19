@@ -59,6 +59,7 @@ Migrations are applied forward only. **An applied file is never edited.** Undoin
 | `20261127110000_backfill_parents.sql` | inserts missing `parents` rows | yes (data) | no change | do not delete them: that deletes their child profiles | `parents` |
 | `20261127120000_grant_cleanup_and_translation_time.sql` | translation time trigger; **removes** three privileges | **no** | no change | a new migration granting the one privilege needed | privilege listing |
 | `20261127130000_language_choice.sql` | nullable column, function, trigger; brief exclusive lock on `parents` | yes | no change (recorded choices kept) | app first; dropping the column **loses every recorded choice** (`docs/deployment.md`) | `parents` |
+| `20261219100000_subscriptions.sql` | column `content_items.access` (default `free`), table `subscriptions` with RLS, one select grant, a service-role grant | yes | no change | app first; dropping the table **loses every subscription record** (the provider's own records remain); dropping the column makes premium items free again | `subscriptions` |
 
 Before any migration on a project with data: a backup as below, the privilege listing of "Grants migration", and a written decision on how to go back.
 
@@ -114,11 +115,12 @@ create trigger on_auth_user_created after insert on auth.users
 ```
 pg_restore --host <db host> --port 5432 --username <db user> --dbname postgres --password --data-only --table=buckets --exit-on-error wonder-storage-<date>.dump
 ```
-6. Privileges: run migrations 6, 8 and 9 again, in that order, so grants and default privileges are the intended ones whatever the new project added (9 takes away the permission to execute its trigger function; recorded choices are kept). Each file:
+6. Privileges: run migrations 6, 8, 9 and 10 again, in that order, so grants and default privileges are the intended ones whatever the new project added (9 takes away the permission to execute its trigger function; recorded choices are kept; 6 clears the privileges on every table, so 10 must follow it to give `subscriptions` its two grants back). Each file:
 ```
 psql -X --host <db host> --port 5432 --username <db user> --dbname postgres --password --set ON_ERROR_STOP=1 --single-transaction --file supabase/migrations/20261127100000_explicit_grants.sql
 psql -X --host <db host> --port 5432 --username <db user> --dbname postgres --password --set ON_ERROR_STOP=1 --single-transaction --file supabase/migrations/20261127120000_grant_cleanup_and_translation_time.sql
 psql -X --host <db host> --port 5432 --username <db user> --dbname postgres --password --set ON_ERROR_STOP=1 --single-transaction --file supabase/migrations/20261127130000_language_choice.sql
+psql -X --host <db host> --port 5432 --username <db user> --dbname postgres --password --set ON_ERROR_STOP=1 --single-transaction --file supabase/migrations/20261219100000_subscriptions.sql
 ```
 7. Set Auth settings, SMTP, templates and the function again (runbook steps 5 to 7). A new project has new keys and a new address: build a new release for it; everyone signs in again.
 8. Check, and compare counts with the source:

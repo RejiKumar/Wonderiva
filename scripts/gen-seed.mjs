@@ -14,8 +14,8 @@ for (const t of topics) out.push(`insert into public.topics (slug,names) values 
 
 for (const it of items) {
   const thumb = `/thumbs/${it.slug}.svg`
-  out.push(`insert into public.content_items (slug,content_type,category_id,original_language,country_code,culture_id,age_min,age_max,duration_sec,thumbnail_url,game_kind,featured,is_sample)
- values (${q(it.slug)},${q(it.type)},(select id from public.categories where slug=${q(it.cat)}),${q(it.lang)},${q(it.country)},${it.culture ? `(select id from public.cultures where slug=${q(it.culture)})` : 'null'},${it.age[0]},${it.age[1]},${it.dur},${q(thumb)},${q(it.game_kind ?? null)},${!!it.featured},true) on conflict (slug) do nothing;`)
+  out.push(`insert into public.content_items (slug,content_type,category_id,original_language,country_code,culture_id,age_min,age_max,duration_sec,thumbnail_url,game_kind,featured,is_sample,access)
+ values (${q(it.slug)},${q(it.type)},(select id from public.categories where slug=${q(it.cat)}),${q(it.lang)},${q(it.country)},${it.culture ? `(select id from public.cultures where slug=${q(it.culture)})` : 'null'},${it.age[0]},${it.age[1]},${it.dur},${q(thumb)},${q(it.game_kind ?? null)},${!!it.featured},true,${q(it.access ?? 'free')}) on conflict (slug) do nothing;`)
   for (const [lang, tr] of Object.entries(it.tr)) {
     const { t, d, ...rest } = tr
     const body = rest.pages ? { pages: rest.pages.map((text) => ({ text })) } : rest

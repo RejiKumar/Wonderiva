@@ -9,7 +9,7 @@ import type {
 } from './types'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export const ITEM_SELECT = `id,slug,content_type,original_language,country_code,age_min,age_max,duration_sec,thumbnail_url,game_kind,status,featured,is_sample,published_at,
+export const ITEM_SELECT = `id,slug,content_type,original_language,country_code,age_min,age_max,duration_sec,thumbnail_url,game_kind,status,featured,is_sample,access,published_at,
   categories(slug), cultures(slug),
   content_translations(language,title,description,body,status),
   media_assets(id,kind,language,url,mime,label), content_topics(topics(slug))`
@@ -31,6 +31,7 @@ export function mapItem(r: any): ContentItem {
     status: r.status,
     featured: r.featured,
     isSample: r.is_sample,
+    access: r.access === 'premium' ? 'premium' : 'free',
     publishedAt: r.published_at,
     translations: (r.content_translations ?? []).map((t: any) => ({
       language: t.language,

@@ -388,5 +388,32 @@
     "label": "Voice",
     "woman": "Woman",
     "man": "Man"
+  },
+  "plus": {
+    "badge": "Plus",
+    "badgeLabel": "Part of Wonder Plus",
+    "lockedTitle": "This is part of Wonder Plus",
+    "lockedAsk": "Ask a grown-up to unlock it.",
+    "lockedLink": "For grown-ups",
+    "parentsLead": "Wonder Plus opens every story and song. A grown-up manages it in the account area.",
+    "manage": "Manage Wonder Plus",
+    "testBanner": "Test mode. No real payment is taken, and nothing here is a real purchase.",
+    "feature1": "Every story and song, including the Plus ones",
+    "feature2": "No ads, no tracking and no chat, just like the free part",
+    "feature3": "Cancel any time. Plus stays open until the end of the period that was paid for",
+    "planMonthly": "Monthly",
+    "planYearly": "Yearly",
+    "perMonth": "{{price}} a month",
+    "perYear": "{{price}} a year",
+    "start": "Start a test subscription",
+    "statusNone": "You do not have Wonder Plus.",
+    "statusActive": "Wonder Plus is active until {{date}}.",
+    "statusCanceling": "Wonder Plus ends on {{date}}. Everything stays open until then.",
+    "statusExpired": "Wonder Plus ended on {{date}}. The Plus stories and songs are closed again.",
+    "cancel": "Cancel at the end of the period",
+    "resume": "Keep Wonder Plus",
+    "childNote": "Children never see prices and never buy anything. They are asked to find a grown-up.",
+    "plans": "Plans",
+    "name": "Wonder Plus"
   }
 }

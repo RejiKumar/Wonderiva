@@ -103,8 +103,9 @@ After the first staff member signs up (Supabase Auth), in the dashboard SQL edit
 | 7 | `20261127110000_backfill_parents.sql` | adds the missing `parents` row for existing accounts (data only) |
 | 8 | `20261127120000_grant_cleanup_and_translation_time.sql` | translation edit-time trigger; removes three privileges. No row, policy or RLS change |
 | 9 | `20261127130000_language_choice.sql` | `parents.language_selected_at` and its trigger. No existing value, grant or policy changes |
+| 10 | `20261219100000_subscriptions.sql` | `content_items.access` (`free` default, or `premium`; staff may set it) and `subscriptions` (a grown-up reads only their own row; no API role writes it; only the service role, used by the payment provider's server side once chosen, may insert and update). No existing value, grant or policy changes |
 
-None of the nine is recorded as applied to a hosted project (staging history empty at the last check, 2026-11-27). Published migration files are never edited.
+None of the ten is recorded as applied to a hosted project (staging history empty at the last check, 2026-11-27). Published migration files are never edited.
 
 ## Account rows (ACC-8)
 A `parents` row is created by the `on_auth_user_created` trigger (migration 1) when an account is inserted. The trigger does not run for accounts that already exist, so migration 1 alone leaves them without a row: adding a child profile then fails on `children_parent_id_fkey`, and saving the language updates nothing. It is a missing row, not a privilege or policy refusal (the table owner is refused too). Migration 7 inserts the missing rows with the trigger's defaults (`language = 'en'`, `created_at` = time of the migration, not of sign-up), skips soft-deleted accounts, and is safe to run again.

@@ -107,6 +107,21 @@ select tgname from pg_trigger where tgrelid = 'public.content_translations'::reg
 - The trigger misbehaves: `drop trigger content_translations_touch on public.content_translations;` Edit times then stop moving. Do not grant `updated_at` back to clients.
 - Edit times written before this migration are not corrected: they may show the creation time.
 
+### Subscriptions migration `20261219100000_subscriptions.sql`
+Adds one column (`content_items.access`, every existing item stays `free`) and one table (`subscriptions`). It changes no existing value, grant or policy and can be run twice. **It is not applied to any hosted project.** Applying it is owner-gated, like every migration.
+
+- **Order:** migration first, then the app. The app reads `access` for every item, so an app without the column cannot list content. `RELEASE_MIGRATIONS_VERIFIED` must now name `20261219100000` or newer.
+- **Billing stays off in a release.** `VITE_BILLING` is a development and test switch: a release build refuses it (as it refuses every other `VITE_` variable except those it lists), so a released app has no paywall, shows no price and locks nothing. Switching real billing on needs a payment provider, its server side (Edge Functions and a webhook) and owner decisions (D-081); none of that exists.
+- **Nothing in the app can write `subscriptions`.** Signed-in grown-ups may read their own row; no API role may insert, update or delete. Only the service role may insert and update.
+- **Check after applying** (read-only):
+```sql
+select count(*) from public.content_items where access = 'premium';
+select has_table_privilege('authenticated', 'public.subscriptions', 'insert');
+select relrowsecurity from pg_class where oid = 'public.subscriptions'::regclass;
+```
+  The second returns `false`, the third `true`. The first returns the number of premium items the seed or the editors marked (the demonstration seed marks six).
+- **Undo:** `alter table public.content_items drop column access;` makes every item free again; `drop table public.subscriptions;` loses every record (the provider keeps its own). Both are safe for the earlier app only if it does not read `access`.
+
 ### Language choice migration `20261127130000_language_choice.sql`
 Adds one nullable column, one function and one trigger. No existing value, grant or policy changes.
 

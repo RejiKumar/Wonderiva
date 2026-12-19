@@ -25,6 +25,7 @@ export function item(
     status: 'published',
     featured: false,
     isSample: true,
+    access: 'free',
     publishedAt: '2026-01-01',
     translations: [
       {

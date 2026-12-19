@@ -21,7 +21,12 @@ async function visit(
   const card = page.getByTestId('content-card').first()
   await ready(page, locale, card)
   await each('stories')
-  await card.click()
+  // the walk is about a story that opens: skip a premium card that is shut for this device (SUB-2)
+  await page
+    .getByTestId('content-card')
+    .filter({ hasNot: page.locator('[data-locked="true"]') })
+    .first()
+    .click()
   await ready(page, locale, page.getByTestId('story-reader'))
   await each('story')
   await page.locator(`.wv-nav a[href="/${locale}/games"]`).click()

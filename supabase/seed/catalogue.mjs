@@ -1,6 +1,6 @@
 // WONDERIVA sample catalogue (CAT-5). The content here is original, written for this project, or a new retelling
 // of a work in the public domain (Aesop's fables, traditional nursery rhymes of before 1930), and all of it is
-// flagged is_sample=true. Non-English translations are machine-quality drafts and need native-speaker
+// flagged is_sample=true. `access: 'premium'` marks what is part of the subscription (default: free). Non-English translations are machine-quality drafts and need native-speaker
 // review before launch (see specs/07-governance/risk-register.md R-04).
 
 export const languages = [
@@ -228,7 +228,7 @@ export const items = [
         'छोटे चूहे ने उसकी आवाज़ सुनी और दौड़ा आया। उसने रस्सियाँ कुतर दीं और जाल टूट गया।',
         'शेर आज़ाद हो गया। "धन्यवाद, छोटे दोस्त," उसने कहा। दया कभी छोटी नहीं होती।'] },
     } },
-  { slug: 'the-ant-and-the-grasshopper', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 200, topics: ['animals', 'seasons', 'friendship'], emoji: '🐜', hue: 90,
+  { slug: 'the-ant-and-the-grasshopper', access: 'premium', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 200, topics: ['animals', 'seasons', 'friendship'], emoji: '🐜', hue: 90,
     tr: {
       en: { t: 'The Ant and the Grasshopper', d: 'Aesop’s fable: a little work today helps us tomorrow.', pages: [
         'All summer long, the ants worked hard, carrying seeds and grain to their home.',
@@ -243,7 +243,7 @@ export const items = [
         'L’hiver arriva, froid et blanc. La cigale n’avait rien à manger et avait très faim.',
         'Les gentilles fourmis partagèrent leur grain avec elle. L’été suivant, la cigale travailla avec elles en chantant.'] },
     } },
-  { slug: 'the-fox-and-the-grapes', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 160, topics: ['animals', 'food', 'courage'], emoji: '🍇', hue: 290,
+  { slug: 'the-fox-and-the-grapes', access: 'premium', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 160, topics: ['animals', 'food', 'courage'], emoji: '🍇', hue: 290,
     tr: {
       en: { t: 'The Fox and the Grapes', d: 'Aesop’s fable: it is easy to say “who needs it?” when we cannot reach it.', pages: [
         'One hot day, a fox saw a bunch of ripe, purple grapes hanging high on a vine.',
@@ -258,7 +258,7 @@ export const items = [
         'とうとうきつねは歩き出しました。「あのぶどうは、きっとすっぱいさ」と言いました。',
         'でも、心のなかでは知っていました。ほしくなかったふりをするより、もう一度やってみるほうがいいと。'] },
     } },
-  { slug: 'the-boy-who-cried-wolf', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [5, 9], dur: 220, topics: ['animals', 'courage', 'family'], emoji: '🐺', hue: 200,
+  { slug: 'the-boy-who-cried-wolf', access: 'premium', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [5, 9], dur: 220, topics: ['animals', 'courage', 'family'], emoji: '🐺', hue: 200,
     tr: {
       en: { t: 'The Boy Who Cried Wolf', d: 'Aesop’s fable: telling the truth keeps people’s trust.', pages: [
         'A shepherd boy watched the village sheep on a hill. He was bored and thought of a trick.',
@@ -301,13 +301,13 @@ export const items = [
   { slug: 'twinkle-twinkle-little-star', type: 'song', cat: 'lullabies', lang: 'en', country: null, culture: null, age: [0, 6], dur: 45, featured: true, topics: ['sky', 'music'], emoji: '⭐', hue: 245,
     tr: { en: { t: 'Twinkle, Twinkle, Little Star', d: 'The classic lullaby, from a poem of 1806.', lyrics: ['Twinkle, twinkle, little star,', 'How I wonder what you are!', 'Up above the world so high,', 'Like a diamond in the sky.', 'Twinkle, twinkle, little star,', 'How I wonder what you are!'], melody: { tempo: 80, notes: twinkle } },
           es: { t: 'Brilla, brilla, estrellita', d: 'La nana clásica, en español.', lyrics: ['Brilla, brilla, estrellita,', '¿Qué serás? Me lo pregunto.', 'Sobre el mundo, tan arriba,', 'Como un diamante en el cielo.', 'Brilla, brilla, estrellita,', '¿Qué serás? Me lo pregunto.'], melody: { tempo: 80, notes: twinkle } } } },
-  { slug: 'mary-had-a-little-lamb', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 40, topics: ['animals', 'friendship', 'music'], emoji: '🐑', hue: 150,
+  { slug: 'mary-had-a-little-lamb', access: 'premium', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 40, topics: ['animals', 'friendship', 'music'], emoji: '🐑', hue: 150,
     tr: { en: { t: 'Mary Had a Little Lamb', d: 'A rhyme from 1830 about a lamb that followed Mary everywhere.', lyrics: ['Mary had a little lamb,', 'Little lamb, little lamb,', 'Mary had a little lamb,', 'Its fleece was white as snow.', 'And everywhere that Mary went,', 'Mary went, Mary went,', 'Everywhere that Mary went,', 'The lamb was sure to go.'], melody: { tempo: 96, notes: [[64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,2],[62,1],[62,1],[62,2],[64,1],[67,1],[67,2]] } },
           fr: { t: 'Marie avait un petit agneau', d: 'Une comptine sur un agneau qui suivait Marie partout.', lyrics: ['Marie avait un petit agneau,', 'Petit agneau, petit agneau,', 'Marie avait un petit agneau,', 'Blanc comme la neige.', 'Partout où Marie allait,', 'Marie allait, Marie allait,', 'Partout où Marie allait,', 'L’agneau la suivait.'], melody: { tempo: 96, notes: [[64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,2],[62,1],[62,1],[62,2],[64,1],[67,1],[67,2]] } } } },
-  { slug: 'row-row-row-your-boat', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 35, topics: ['sea', 'music', 'friendship'], emoji: '🚣', hue: 195,
+  { slug: 'row-row-row-your-boat', access: 'premium', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 35, topics: ['sea', 'music', 'friendship'], emoji: '🚣', hue: 195,
     tr: { en: { t: 'Row, Row, Row Your Boat', d: 'A gentle rowing song from 1852.', lyrics: ['Row, row, row your boat,', 'Gently down the stream.', 'Merrily, merrily, merrily, merrily,', 'Life is but a dream.'], melody: { tempo: 90, notes: [[60,1.5],[60,1.5],[60,1],[62,.5],[64,2],[64,1],[62,.5],[64,1],[65,.5],[67,3]] } },
           hi: { t: 'नाव चलाओ, नाव चलाओ', d: 'धारा में धीरे-धीरे नाव चलाने वाला पुराना गीत।', lyrics: ['नाव चलाओ, नाव चलाओ,', 'धीरे-धीरे धारा में।', 'हँसते-गाते, हँसते-गाते,', 'जीवन है एक सपना।'], melody: { tempo: 90, notes: [[60,1.5],[60,1.5],[60,1],[62,.5],[64,2],[64,1],[62,.5],[64,1],[65,.5],[67,3]] } } } },
-  { slug: 'baa-baa-black-sheep', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 40, topics: ['animals', 'kindness', 'music'], emoji: '🐏', hue: 30,
+  { slug: 'baa-baa-black-sheep', access: 'premium', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 40, topics: ['animals', 'kindness', 'music'], emoji: '🐏', hue: 30,
     tr: { en: { t: 'Baa, Baa, Black Sheep', d: 'A rhyme of sharing, over two hundred years old.', lyrics: ['Baa, baa, black sheep, have you any wool?', 'Yes sir, yes sir, three bags full.', 'One for the master, and one for the dame,', 'And one for the little boy who lives down the lane.'], melody: { tempo: 80, notes: twinkle } },
           fr: { t: 'Bê, bê, mouton noir', d: 'Une comptine de partage, vieille de plus de deux cents ans.', lyrics: ['Bê, bê, mouton noir, as-tu de la laine ?', 'Oui monsieur, oui monsieur, trois sacs pleins.', 'Un pour le maître, un pour la dame,', 'Et un pour le petit garçon qui habite au bout du chemin.'], melody: { tempo: 80, notes: twinkle } } } },
 

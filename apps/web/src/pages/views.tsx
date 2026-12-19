@@ -26,6 +26,7 @@ import {
 } from '../lib/voiceClips'
 import { VoiceChoice } from '../ui/VoiceChoice'
 import { useAppState } from '../state/AppState'
+import { useAccess } from '../state/subscription'
 import { useData } from '../state/DataContext'
 import { useAsync } from '../state/useAsync'
 
@@ -294,6 +295,7 @@ export function SongView({ item, loc }: ViewProps) {
   }, [])
   // Each "Play all" has a number. A newer one, "Stop" or leaving the page moves it on, which ends that queue.
   const queue = useRef(0)
+  const { locked } = useAccess()
   const halt = useCallback(() => {
     queue.current++
     stop()
@@ -355,6 +357,8 @@ export function SongView({ item, loc }: ViewProps) {
     const mine = ++queue.current
     for (const s of list.data ?? []) {
       if (queue.current !== mine) return
+      // a song that has closed since it was added (the subscription ended) is left out
+      if (locked(s)) continue
       const tr =
         s.translations.find((x) => x.language === loc.language) ??
         s.translations.find((x) => x.language === 'en') ??

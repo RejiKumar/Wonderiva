@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { subscribed } from './helpers'
 
 /**
  * Stories are read aloud and songs are sung. A test browser has no voices and no speakers, so these tests give the
@@ -8,6 +9,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 // the page's service worker must not answer for the recordings that these tests hide
 test.use({ serviceWorkers: 'block' })
+// every item is read here, the premium ones too (SUB-2): this device has a subscription
+test.beforeEach(({ page }) => subscribed(page))
 
 interface Said {
   text: string

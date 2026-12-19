@@ -79,3 +79,22 @@ export async function signIn(page: Page): Promise<void> {
   await page.getByTestId('auth-submit').click()
   await expect(page.getByTestId('parent-area')).toBeVisible()
 }
+
+/**
+ * A device that has a current (test) subscription, from its first page on. For specs about something else that walk
+ * every item: the premium items are shut without one (SUB-2).
+ */
+export async function subscribed(page: Page): Promise<void> {
+  await page.addInitScript(() =>
+    window.localStorage.setItem(
+      'wonderiva.subscription',
+      JSON.stringify({
+        plan: 'plus_yearly',
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 300 * 864e5).toISOString(),
+        cancelAtPeriodEnd: false,
+        provider: 'test',
+      }),
+    ),
+  )
+}

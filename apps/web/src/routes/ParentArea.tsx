@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import ParentPanel from '../components/ParentPanel'
+import SubscriptionPanel from '../components/SubscriptionPanel'
 import TextField from '../components/TextField'
 import { useHeldChoice } from '../components/useHeldChoice'
 import ChangePassword from './ChangePassword'
@@ -242,6 +243,8 @@ export default function ParentArea() {
             </Button>
           </form>
         </ParentPanel>
+
+        <SubscriptionPanel />
 
         <ParentPanel title={t('parentArea.language')}>
           <div {...languageChoice.group}>

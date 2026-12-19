@@ -322,5 +322,32 @@
     "label": "Voz",
     "woman": "Mujer",
     "man": "Hombre"
+  },
+  "plus": {
+    "badge": "Plus",
+    "badgeLabel": "Parte de Wonder Plus",
+    "lockedTitle": "Esto es parte de Wonder Plus",
+    "lockedAsk": "Pide a un adulto que lo abra.",
+    "lockedLink": "Para adultos",
+    "parentsLead": "Wonder Plus abre todos los cuentos y canciones. Un adulto lo gestiona en el área de la cuenta.",
+    "manage": "Gestionar Wonder Plus",
+    "testBanner": "Modo de prueba. No se cobra dinero real y nada aquí es una compra real.",
+    "feature1": "Todos los cuentos y canciones, también los de Plus",
+    "feature2": "Sin anuncios, sin seguimiento y sin chat, igual que la parte gratuita",
+    "feature3": "Cancela cuando quieras. Plus sigue abierto hasta el final del periodo pagado",
+    "planMonthly": "Mensual",
+    "planYearly": "Anual",
+    "perMonth": "{{price}} al mes",
+    "perYear": "{{price}} al año",
+    "start": "Empezar una suscripción de prueba",
+    "statusNone": "No tienes Wonder Plus.",
+    "statusActive": "Wonder Plus está activo hasta el {{date}}.",
+    "statusCanceling": "Wonder Plus termina el {{date}}. Todo sigue abierto hasta entonces.",
+    "statusExpired": "Wonder Plus terminó el {{date}}. Los cuentos y canciones de Plus están cerrados otra vez.",
+    "cancel": "Cancelar al final del periodo",
+    "resume": "Mantener Wonder Plus",
+    "childNote": "Los niños nunca ven precios ni compran nada. Se les pide que busquen a un adulto.",
+    "plans": "Planes",
+    "name": "Wonder Plus"
   }
 }

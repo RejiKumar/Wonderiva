@@ -5,8 +5,13 @@ import { describe, expect, it } from 'vitest'
 import { items } from '../../../supabase/seed/catalogue.mjs'
 import {
   PROVIDERS,
+  SONG_CONFIG,
+  STORY_PROFILES,
+  STORY_PROFILE_BY_CATEGORY,
   songHash,
+  songMood,
   storyHash,
+  storyProfile,
   // @ts-expect-error plain script, no declarations
 } from '../../../scripts/voice-config.mjs'
 import type { Narrator, VoiceManifest } from './lib/voiceClips'
@@ -115,5 +120,62 @@ describe('recordings of stories and songs', () => {
       for (const lang of Object.keys(langs))
         expect(it!.tr[lang], `${slug} has ${lang}`).toBeDefined()
     }
+  })
+})
+
+// Stories (spoken) and songs (sung) have separate configurations, and no speed setting touches either.
+describe('separate story and song configurations', () => {
+  it('keeps the standard story profile as the recordings were made, with no speed setting', () => {
+    expect(STORY_PROFILES.standard).toEqual({
+      stability: 0.5,
+      similarity_boost: 0.75,
+    })
+    for (const profile of Object.values(STORY_PROFILES))
+      expect(Object.keys(profile as object)).not.toContain('speed')
+  })
+
+  it('maps no category yet, so every current recording stays current', () => {
+    expect(STORY_PROFILE_BY_CATEGORY).toEqual({})
+    expect(storyProfile('bedtime-stories')).toBe('standard')
+  })
+
+  it('maps a category only to a profile that exists, and falls back to standard', () => {
+    expect(storyProfile('a', { a: 'calm' })).toBe('calm')
+    expect(storyProfile('a', { a: 'unheard-of' })).toBe('standard')
+    expect(storyProfile('b', { a: 'calm' })).toBe('standard')
+  })
+
+  it('does not change the hash for standard, and does for another profile (so only that story is recorded again)', () => {
+    const plain = storyHash('elevenlabs', 'woman', 'en', 'Once upon a time')
+    expect(
+      storyHash('elevenlabs', 'woman', 'en', 'Once upon a time', 'standard'),
+    ).toBe(plain)
+    expect(
+      storyHash('elevenlabs', 'woman', 'en', 'Once upon a time', 'calm'),
+    ).not.toBe(plain)
+    expect(
+      storyHash('elevenlabs', 'woman', 'en', 'Once upon a time', 'calm'),
+    ).not.toBe(
+      storyHash('elevenlabs', 'woman', 'en', 'Once upon a time', 'lively'),
+    )
+    // the free voices have no profiles
+    expect(storyHash('edge', 'woman', 'en', 'x', 'calm')).toBe(
+      storyHash('edge', 'woman', 'en', 'x'),
+    )
+  })
+
+  it('does not let a story profile change a song, or the reverse', () => {
+    const sung = songHash('elevenlabs', 'woman', 'en', null, ['la'], true)
+    expect(sung).toBe(songHash('elevenlabs', 'woman', 'en', null, ['la'], true))
+    expect(JSON.stringify(SONG_CONFIG)).not.toMatch(
+      /stability|similarity|speed/,
+    )
+  })
+
+  it('gives each kind of song its own mood', () => {
+    expect(songMood('lullabies')).toContain('slow')
+    expect(songMood('folk-songs')).toContain('folk song')
+    expect(songMood('rhymes')).toContain('playful nursery rhyme')
+    expect(SONG_CONFIG.model).toBe('music_v1')
   })
 })

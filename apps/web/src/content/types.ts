@@ -45,6 +45,8 @@ export interface ContentItem {
   status: PublishStatus
   featured: boolean
   isSample: boolean
+  /** `premium` items are part of the subscription; with billing off they open like the rest */
+  access: 'free' | 'premium'
   publishedAt: string | null
   translations: Translation[]
   media: MediaAsset[]

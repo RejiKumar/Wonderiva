@@ -48,6 +48,47 @@ export const elevenVoice = (gender, env = process.env) =>
 
 export const PROVIDERS = ["edge", "elevenlabs"];
 
+/**
+ * STORIES and SONGS have separate configurations, and they must stay separate: a story is SPOKEN (text to speech,
+ * where pace comes from the voice and the punctuation) and a song is SUNG (the music model, where pace is the
+ * tune's). No speed setting is ever applied to either afterwards.
+ *
+ * STORIES. A profile is the voice settings sent with a story page. `standard` is what every recording made so far
+ * used (and it adds nothing to the hash, so those recordings stay current). `calm` and `lively` are CANDIDATES,
+ * not yet listened to: `eleven_v3` takes stability as creative (0) / natural (0.5) / robust (1), and what each
+ * does to a child's story in each language is for ears to judge. Nothing uses them until a category is mapped
+ * below, and mapping one makes that category's recordings stale on purpose: the next run records them again.
+ */
+export const STORY_PROFILES = {
+  standard: { stability: 0.5, similarity_boost: 0.75 },
+  calm: { stability: 1, similarity_boost: 0.75 }, // bedtime: steadier, even
+  lively: { stability: 0, similarity_boost: 0.75 }, // adventure and learning: more expressive
+};
+/** category slug -> profile name. Empty on purpose until the candidates have been auditioned (see docs/voice-tuning.md). */
+export const STORY_PROFILE_BY_CATEGORY = {};
+export const storyProfile = (category, map = STORY_PROFILE_BY_CATEGORY) =>
+  map[category] && STORY_PROFILES[map[category]] ? map[category] : "standard";
+
+/**
+ * SONGS. Made by the music model, one section for each line of the words. The length asked for each line, the
+ * styles and the model live here so that they can be tuned without touching the speech settings above.
+ */
+export const SONG_CONFIG = {
+  model: "music_v1",
+  /** each line is asked to last this long: characters x perChar + base seconds, kept between min and max */
+  line: { perChar: 0.12, base: 2.5, minMs: 4000, maxMs: 8000 },
+  localStyles: ["sung clearly"],
+  globalStyles: ["clear voice", "soft piano"],
+  avoidStyles: ["drums", "electric guitar", "loud", "screaming", "rap"],
+  moods: {
+    lullabies: ["lullaby", "slow", "soft", "gentle"],
+    "folk-songs": ["folk song", "warm", "moderate tempo"],
+    default: ["playful nursery rhyme", "light", "cheerful", "moderate tempo"],
+  },
+};
+export const songMood = (category) =>
+  SONG_CONFIG.moods[category] ?? SONG_CONFIG.moods.default;
+
 /** The voice that is meant, as a short text that goes into the hash. */
 export const voiceOf = (provider, gender, lang) =>
   provider === "elevenlabs"
@@ -57,8 +98,15 @@ export const voiceOf = (provider, gender, lang) =>
 const sha = (...parts) =>
   createHash("sha256").update(parts.join("\u0000")).digest("hex").slice(0, 16);
 
-export const storyHash = (provider, gender, lang, text) =>
-  sha(voiceOf(provider, gender, lang), text);
+// the standard profile adds nothing, so the recordings made before profiles existed stay current
+export const storyHash = (provider, gender, lang, text, profile = "standard") =>
+  sha(
+    voiceOf(provider, gender, lang),
+    text,
+    ...(provider === "elevenlabs" && profile !== "standard"
+      ? [`profile:${profile}:${JSON.stringify(STORY_PROFILES[profile])}`]
+      : []),
+  );
 // a song of ElevenLabs is sung by its music model, and where it cannot be, spoken over its tune: two hashes, so that
 // what is made is told apart; the tune counts only where it is used
 export const songHash = (provider, gender, lang, melody, lyrics, sung = false) =>

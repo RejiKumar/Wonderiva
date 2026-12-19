@@ -140,6 +140,11 @@ describe('release variables', () => {
       /VITE_DATA_SOURCE must not be set/,
     ],
     [
+      'test billing (a release never has a paywall, D-081)',
+      { VITE_BILLING: 'test' },
+      /Unexpected variable VITE_BILLING/,
+    ],
+    [
       'an unexpected VITE_ variable',
       { VITE_SERVICE_KEY: SECRET },
       /Unexpected variable VITE_SERVICE_KEY/,

@@ -5,6 +5,7 @@ import { LANGUAGES, languageInfo } from '../i18n/languages'
 import { useSeo } from '../lib/seo'
 import { countryName, flagEmoji, sectionForPath } from '../lib/sections'
 import { useAppState } from '../state/AppState'
+import { useAccess } from '../state/subscription'
 import { useData } from '../state/DataContext'
 import { useAsync } from '../state/useAsync'
 import { useLocalize, useUiLang } from '../state/useCatalogue'
@@ -20,6 +21,7 @@ export default function Detail() {
   const { repo } = useData()
   const { setPrefs } = useAppState()
   const localize = useLocalize()
+  const { locked } = useAccess()
   const state = useAsync(
     async () => (repo ? repo.get(slug) : null),
     `item|${slug}|${repo ? 1 : 0}`,
@@ -155,15 +157,39 @@ export default function Detail() {
                 })}
               </div>
             </div>
-            {it.contentType === 'story' ? (
+            {locked(it) ? (
+              <section
+                className="wv-panel wv-locked"
+                data-testid="locked"
+                aria-labelledby="locked-h"
+              >
+                <h2 id="locked-h">
+                  <span aria-hidden="true">🔒</span> {t('plus.lockedTitle')}
+                </h2>
+                <p>{t('plus.lockedAsk')}</p>
+                <Link
+                  className="wv-btn wv-btn--ghost"
+                  to={`/${ui}/parents`}
+                  data-testid="locked-grownups"
+                >
+                  {t('plus.lockedLink')}
+                </Link>
+              </section>
+            ) : null}
+            {!locked(it) && it.contentType === 'story' ? (
               <StoryView item={it} loc={l} />
             ) : null}
-            {it.contentType === 'song' ? <SongView item={it} loc={l} /> : null}
-            {it.contentType === 'game' ? <GameView item={it} loc={l} /> : null}
-            {it.contentType === 'discovery' || it.contentType === 'memory' ? (
+            {!locked(it) && it.contentType === 'song' ? (
+              <SongView item={it} loc={l} />
+            ) : null}
+            {!locked(it) && it.contentType === 'game' ? (
+              <GameView item={it} loc={l} />
+            ) : null}
+            {!locked(it) &&
+            (it.contentType === 'discovery' || it.contentType === 'memory') ? (
               <FactsView item={it} loc={l} />
             ) : null}
-            {it.contentType === 'activity' ? (
+            {!locked(it) && it.contentType === 'activity' ? (
               <ActivityView item={it} loc={l} />
             ) : null}
             {related.data?.length ? (

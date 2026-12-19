@@ -12,6 +12,7 @@ import {
 // SEC-8: the privileges after every migration (explicit grants 20261127100000, narrowed by 20261127120000).
 // Grants decide whether a role may attempt an operation; RLS decides which rows. Positive and negative cases.
 const GRANTS = '20261127100000_explicit_grants.sql'
+const SUBSCRIPTIONS = '20261219100000_subscriptions.sql'
 const A = '00000000-0000-0000-0000-00000000000a'
 const B = '00000000-0000-0000-0000-00000000000b'
 const EDITOR = '00000000-0000-0000-0000-0000000000e1'
@@ -28,7 +29,7 @@ const PUBLIC_TABLES = [
   'media_assets',
   'topics',
 ]
-const PRIVATE_TABLES = ['children', 'parents', 'user_roles']
+const PRIVATE_TABLES = ['children', 'parents', 'subscriptions', 'user_roles']
 const ALL_TABLES = [...PUBLIC_TABLES, ...PRIVATE_TABLES].sort()
 const API_ROLES = ['public', 'anon', 'authenticated', 'service_role'] as const
 
@@ -42,7 +43,7 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     content_items: [
       'INSERT(age_max,age_min,category_id,content_type,country_code,original_language,slug,thumbnail_url)',
       'SELECT',
-      'UPDATE(age_max,age_min,category_id,country_code,featured,search_text,status,thumbnail_url)',
+      'UPDATE(access,age_max,age_min,category_id,country_code,featured,search_text,status,thumbnail_url)',
     ],
     content_topics: ['SELECT'],
     content_translations: [
@@ -58,10 +59,23 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
       'SELECT',
     ],
     parents: ['SELECT', 'UPDATE(language)'],
+    subscriptions: ['SELECT'],
     topics: ['SELECT'],
     user_roles: ['SELECT'],
   },
-  service_role: {},
+  // only the payment provider's server side writes subscriptions (SUB-6); it holds no other table
+  service_role: { subscriptions: ['INSERT', 'SELECT', 'UPDATE'] },
+}
+
+/** The privileges before the subscriptions migration (a separate, later change). */
+function withoutSubscriptions(held: Record<string, string[]>) {
+  const rest = { ...held }
+  delete rest.subscriptions
+  if (rest.content_items)
+    rest.content_items = rest.content_items.map((p) =>
+      p.replace('UPDATE(access,', 'UPDATE('),
+    )
+  return rest
 }
 const EXPECTED_FUNCTIONS: Record<string, string[]> = {
   public: [],
@@ -570,9 +584,12 @@ describe.each<DefaultPrivileges>(['open', 'revoked'])(
     })
 
     describe('server roles', () => {
-      it.each(ALL_TABLES)('service_role has no access to %s', async (table) => {
-        await denied('service_role', null, `select * from public.${table}`)
-      })
+      it.each(ALL_TABLES.filter((t) => t !== 'subscriptions'))(
+        'service_role has no access to %s',
+        async (table) => {
+          await denied('service_role', null, `select * from public.${table}`)
+        },
+      )
       it('sign-up and account deletion still work for the auth service', async () => {
         await db.exec(`do $$ begin
             if not exists (select 1 from pg_roles where rolname = 'supabase_auth_admin') then create role supabase_auth_admin nologin; end if;
@@ -622,7 +639,10 @@ describe('applying SEC-8 to a database that already has data', () => {
     const before = { policies: await policies(db), counts: await counts() }
     expect((await tablePrivileges(db, 'anon')).children).toContain('TRUNCATE')
 
-    const pending = migrationFiles().filter((f) => f >= GRANTS)
+    // the grant files only: the subscriptions migration (a later, separate change) adds a policy by design
+    const pending = migrationFiles().filter(
+      (f) => f >= GRANTS && f < SUBSCRIPTIONS,
+    )
     for (const file of pending) await applyMigration(db, file)
     // running the grant files again, in order, lands in the same place
     for (const file of pending) await applyMigration(db, file)
@@ -630,7 +650,9 @@ describe('applying SEC-8 to a database that already has data', () => {
     expect(await policies(db)).toEqual(before.policies)
     expect(await counts()).toEqual(before.counts)
     for (const role of API_ROLES)
-      expect(await tablePrivileges(db, role)).toEqual(EXPECTED[role])
+      expect(await tablePrivileges(db, role)).toEqual(
+        withoutSubscriptions(EXPECTED[role]!),
+      )
     await db.close()
   })
 })

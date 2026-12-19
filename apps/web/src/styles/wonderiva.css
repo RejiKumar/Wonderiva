@@ -871,3 +871,29 @@ input[type='range'] {
     overflow-y: auto;
   }
 }
+
+/* ───── Wonder Plus (SUB-1..SUB-6) ───── */
+/* Text for screen readers only */
+.wv-sr-only {
+  position: absolute;
+  width: 0.1rem;
+  height: 0.1rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wv-chip--plus {
+  border-color: var(--wv-gold, var(--wv-coral));
+  font-weight: 700;
+}
+/* A closed item stays visible and can be opened to see why it is closed; its picture is only quieter */
+.wv-card--locked .wv-card__img {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+.wv-locked {
+  text-align: center;
+}
+.wv-locked .wv-btn {
+  margin-block-start: 0.4rem;
+}

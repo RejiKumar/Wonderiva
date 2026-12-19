@@ -46,8 +46,15 @@ export async function createDb(
     if (opts.stopBefore && f >= opts.stopBefore) break
     await applyMigration(db, f)
   }
-  if (opts.seed !== false)
+  if (opts.seed !== false) {
+    // The seed is generated for the newest schema. A database stopped before the subscriptions migration gets its one
+    // column first, so the seed can be loaded; that migration (`add column if not exists`) is unchanged by it.
+    if (opts.stopBefore && opts.stopBefore <= '20261219100000')
+      await db.exec(
+        "alter table public.content_items add column if not exists access text not null default 'free'",
+      )
     await db.exec(readFileSync(resolve(root, 'supabase/seed.sql'), 'utf8'))
+  }
   return db
 }
 

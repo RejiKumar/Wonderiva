@@ -5,6 +5,7 @@ import { LANGUAGES } from '../i18n/languages'
 import { AGE_BANDS } from '../lib/ageBands'
 import { useSeo } from '../lib/seo'
 import { useAppState } from '../state/AppState'
+import { useAccess } from '../state/subscription'
 import { useUiLang } from '../state/useCatalogue'
 import { ParentGate } from '../ui/ParentGate'
 
@@ -26,6 +27,7 @@ export default function Parents() {
   const ui = useUiLang()
   const { prefs, setPrefs } = useAppState()
   const [open, setOpen] = useState(false)
+  const { mode } = useAccess()
   useSeo({
     title: t('parents.title'),
     description: t('parents.intro'),
@@ -103,6 +105,15 @@ export default function Parents() {
               </select>
             </label>
           </div>
+          {mode === 'test' ? (
+            <>
+              <h2>{t('plus.name')}</h2>
+              <p>{t('plus.parentsLead')}</p>
+              <Link className="wv-btn" to="/parent" data-testid="manage-plus">
+                {t('plus.manage')}
+              </Link>
+            </>
+          ) : null}
           <h2>{t('nav.parentArea')}</h2>
           <p>{t('parents.accountLead')}</p>
           <Link className="wv-btn" to="/parent">

@@ -24,7 +24,7 @@ export default defineConfig({
       expect: { timeout: 90_000 },
       use: { ...devices['Desktop Firefox'] },
       testMatch:
-        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language|language-recovery|notice-focus|a11y-reflow|a11y-focus|a11y-keyboard|voice|voice-clips)\.spec\.ts/,
+        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language|language-recovery|notice-focus|a11y-reflow|a11y-focus|a11y-keyboard|voice|voice-clips|subscription)\.spec\.ts/,
     },
     {
       name: 'webkit',
@@ -33,7 +33,7 @@ export default defineConfig({
       expect: { timeout: 90_000 },
       use: { ...devices['Desktop Safari'] },
       testMatch:
-        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language|language-recovery|notice-focus|a11y-reflow|a11y-focus|a11y-keyboard|voice|voice-clips)\.spec\.ts/,
+        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language|language-recovery|notice-focus|a11y-reflow|a11y-focus|a11y-keyboard|voice|voice-clips|subscription)\.spec\.ts/,
     },
   ],
   webServer: {

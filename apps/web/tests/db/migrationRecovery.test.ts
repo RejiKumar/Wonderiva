@@ -34,6 +34,7 @@ const EXPECTED: Record<string, 'fails' | 'no change' | 'changes privileges'> = {
   '20261127110000_backfill_parents.sql': 'no change',
   '20261127120000_grant_cleanup_and_translation_time.sql': 'no change',
   '20261127130000_language_choice.sql': 'no change',
+  '20261219100000_subscriptions.sql': 'no change',
 }
 
 describe('running a migration again', () => {
@@ -52,11 +53,12 @@ describe('running a migration again', () => {
       if (outcome === 'no change') expect(await state(db)).toEqual(before)
       else {
         expect(await state(db)).not.toEqual(before)
-        // 8 narrows them again
+        // 8 narrows them again, and 10 gives the subscriptions table its two grants back (6 clears every table)
         await applyMigration(
           db,
           '20261127120000_grant_cleanup_and_translation_time.sql',
         )
+        await applyMigration(db, '20261219100000_subscriptions.sql')
         expect(await state(db)).toEqual(before)
       }
     }

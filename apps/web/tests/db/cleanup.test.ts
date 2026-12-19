@@ -370,7 +370,7 @@ describe.each<DefaultPrivileges>(['open', 'revoked'])(
 describe('a fresh project through every migration', () => {
   it('ends in the cleaned-up state with the trigger in place', async () => {
     const db = await createDb({ defaultPrivileges: 'revoked' })
-    expect(migrationFiles()).toHaveLength(9)
+    expect(migrationFiles()).toHaveLength(10)
     const held = await privileges(db)
     for (const p of REMOVED) expect(held).not.toContain(p)
     expect(held).toContain('anon SELECT public.languages')
