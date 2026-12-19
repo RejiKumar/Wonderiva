@@ -276,7 +276,10 @@ export async function walk(
   const expected = await expectedStops(page, links)
   const stops: Stop[] = []
   const wrong: string[] = []
-  const limit = expected.length + 20
+  // How many presses to allow before saying that focus never left: every control the engine MIGHT reach, links
+  // included. (Linux WebKit does Tab to links, the macOS engine does not; the expected stops above are the ones that
+  // are required, not the most there can be.)
+  const limit = (await expectedStops(page, true)).length + 20
   let ended = false
   for (let press = 0; press < limit && !ended; press++) {
     await page.keyboard.press(key)

@@ -59,8 +59,12 @@ test('keyboard-only journey: open a story, read to the end, return', async ({
   page,
 }) => {
   await page.goto('/en/stories')
-  const card = page.getByTestId('content-card').first()
-  await expect(card).toBeVisible()
+  await expect(page.getByTestId('content-card').first()).toBeVisible()
+  // a story that opens: a premium card is shut for a device with no subscription (SUB-2)
+  const card = page
+    .getByTestId('content-card')
+    .filter({ hasNot: page.locator('[data-locked="true"]') })
+    .first()
   await card.focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('h1')).toBeVisible()
