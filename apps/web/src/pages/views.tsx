@@ -21,6 +21,7 @@ import {
   playSongClip,
   setNarrator,
   useClips,
+  whenFailed,
   type SongClip,
 } from '../lib/voiceClips'
 import { VoiceChoice } from '../ui/VoiceChoice'
@@ -109,7 +110,7 @@ export function StoryView({ item, loc }: ViewProps) {
         const audio = new Audio(clipUrl(recorded[n]!.src))
         player.current = audio
         audio.onended = () => readPage(n + 1)
-        audio.onerror = fallback
+        whenFailed(audio, fallback)
         audio.play().catch(fallback)
       } else fallback()
     }

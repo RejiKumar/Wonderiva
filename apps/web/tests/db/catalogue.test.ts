@@ -228,7 +228,8 @@ describe('search (I18N-8, MOD-SEARCH)', () => {
       await search("p_country => 'JP', p_types => array['discovery']"),
     ).toEqual(['discover-japan'])
     expect(await search("p_age => 1, p_types => array['story']")).toEqual([])
-    expect(await search("p_category => 'lullabies'")).toHaveLength(2)
+    // the original little-star and mother's lullabies, and the traditional Twinkle, Twinkle
+    expect(await search("p_category => 'lullabies'")).toHaveLength(3)
   })
   it('does not treat wildcards specially and returns empty for no match', async () => {
     expect(await search("q => '%'")).toHaveLength(24)

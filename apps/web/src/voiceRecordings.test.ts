@@ -50,7 +50,9 @@ const isSongHash = (
   hash: string,
 ) =>
   (PROVIDERS as string[]).some(
-    (p) => songHash(p, gender, lang, tr.melody, tr.lyrics) === hash,
+    (p) =>
+      songHash(p, gender, lang, tr.melody, tr.lyrics, p === 'elevenlabs') ===
+      hash,
   )
 
 describe('recordings of stories and songs', () => {

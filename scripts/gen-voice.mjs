@@ -53,6 +53,8 @@ const flag = (name) =>
   args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const force = args.includes("--force");
 const listOnly = args.includes("--list");
+// take in files that are there but were never put in the list (a run that stopped before it wrote the list)
+const adopt = args.includes("--adopt");
 const only = flag("only");
 const provider = flag("provider") ?? "edge";
 const genders = flag("gender") ? [flag("gender")] : GENDERS;
@@ -71,9 +73,12 @@ if (provider === "elevenlabs" && !process.env.ELEVENLABS_API_KEY && !listOnly) {
 }
 
 // a failure is said in a line (the service's answer never holds the key), not with a trace
+// what was recorded before a failure is kept in the list, so that it is not paid for twice
+let saveProgress = () => {};
 for (const event of ["uncaughtException", "unhandledRejection"])
   process.on(event, (e) => {
     console.error(e?.message ?? e);
+    saveProgress();
     process.exit(1);
   });
 
@@ -269,6 +274,128 @@ function renderTune(melody, total, file) {
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
+const LANGUAGE_NAMES = {
+  en: "English",
+  ta: "Tamil",
+  ml: "Malayalam",
+  hi: "Hindi",
+  ar: "Arabic",
+  es: "Spanish",
+  fr: "French",
+  ja: "Japanese",
+  zh: "Mandarin Chinese",
+};
+
+/**
+ * A song sung by a singer (ElevenLabs music): one section for each line of the words, with the length that line is
+ * given, so that where each line is sung is known without listening. Returns the lines' places, or null where the
+ * service cannot sing it (the words are then spoken over the tune, below).
+ */
+/** How long each line of a song is given to be sung (the same way each time, so that a file can be taken in again). */
+const songSlots = (tr) =>
+  tr.lyrics.map((text) => ({
+    text,
+    ms: clamp(Math.round(([...text].length * 0.12 + 2.5) * 1000), 4000, 8000),
+  }));
+
+/**
+ * Where each line of a sung song is, given how long each was asked to be and how long the song came out. Where the
+ * song is not the length that was asked for (the music model does not always keep to it), the lines are spread
+ * over the length it has, so that each is still lit once and in order.
+ */
+function placeLines(slots, real) {
+  const planned = slots.reduce((sum, l) => sum + l.ms / 1000, 0);
+  const scale = Math.abs(real - planned) > 1 ? real / planned : 1;
+  let at = 0;
+  return slots.map((l) => {
+    const length = (l.ms / 1000) * scale;
+    const place = {
+      start: Number(at.toFixed(2)),
+      end: Number((at + length).toFixed(2)),
+    };
+    at += length;
+    return place;
+  });
+}
+
+async function sing(gender, lang, item, tr, file) {
+  const lines = songSlots(tr);
+  const mood =
+    item.cat === "lullabies"
+      ? ["lullaby", "slow", "soft", "gentle"]
+      : item.cat === "folk-songs"
+        ? ["folk song", "warm", "moderate tempo"]
+        : ["playful nursery rhyme", "light", "cheerful", "moderate tempo"];
+  const body = JSON.stringify({
+    model_id: "music_v1",
+    composition_plan: {
+      positive_global_styles: [
+        `children's song sung in ${LANGUAGE_NAMES[lang]}`,
+        gender === "woman" ? "warm female singer" : "warm male singer",
+        "clear voice",
+        "soft piano",
+        ...mood,
+      ],
+      negative_global_styles: [
+        "drums",
+        "electric guitar",
+        "loud",
+        "screaming",
+        "rap",
+      ],
+      sections: lines.map((l, i) => ({
+        section_name: `Line ${i + 1}`,
+        positive_local_styles: ["sung clearly"],
+        negative_local_styles: [],
+        duration_ms: l.ms,
+        lines: [l.text],
+      })),
+    },
+  });
+  let why = "";
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const r = await fetch(
+        "https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128",
+        {
+          method: "POST",
+          headers: {
+            "xi-api-key": process.env.ELEVENLABS_API_KEY,
+            "content-type": "application/json",
+          },
+          body,
+        },
+      );
+      if (r.ok) {
+        const raw = join(work, "sung.mp3");
+        writeFileSync(raw, Buffer.from(await r.arrayBuffer()));
+        run("ffmpeg", [
+          "-y",
+          "-i",
+          raw,
+          "-af",
+          "loudnorm=I=-16:TP=-2:LRA=11",
+          "-ac",
+          "1",
+          "-ar",
+          "44100",
+          "-b:a",
+          "80k",
+          file,
+        ]);
+        return placeLines(lines, seconds(file));
+      }
+      why = `${r.status} ${(await r.text()).slice(0, 200)}`;
+      if (r.status !== 429 && r.status < 500) break;
+    } catch (e) {
+      why = String(e.message ?? e).slice(0, 200);
+    }
+    await sleep(2000 * attempt);
+  }
+  console.log(`  not sung (${item.slug} ${lang} ${gender}): ${why}`);
+  return null;
+}
+
 async function recordSong(gender, lang, tr, file) {
   // every line is spoken once at the pace the voice speaks at, with its own rhythm and tune of speech: it is neither
   // sped up to fit its notes nor changed in pitch, which is what makes a voice sound rushed or robotic
@@ -339,6 +466,18 @@ const manifest = {
   clips: oldLayout ? {} : structuredClone(previous.clips ?? {}),
 };
 const problems = [];
+saveProgress = () => {
+  if (listOnly) return;
+  mkdirSync(out, { recursive: true });
+  writeFileSync(
+    manifestFile,
+    JSON.stringify(
+      { generator: manifest.generator, clips: manifest.clips },
+      null,
+      2,
+    ) + "\n",
+  );
+};
 let made = 0;
 let kept = 0;
 let characters = 0;
@@ -352,7 +491,10 @@ for (const item of items) {
   for (const [lang, tr] of Object.entries(item.tr)) {
     for (const gender of genders) {
       const isStory = item.type === "story" && tr.pages?.length;
-      const isSong = item.type === "song" && tr.lyrics?.length && tr.melody;
+      const isSong =
+        item.type === "song" &&
+        tr.lyrics?.length &&
+        (tr.melody || provider === "elevenlabs");
       if (!isStory && !isSong) continue;
       const dir = join(out, item.slug, lang, gender);
       const entry = (((manifest.clips[item.slug] ??= {})[lang] ??= {})[
@@ -360,13 +502,24 @@ for (const item of items) {
       ] ??= {});
       if (isStory) {
         const pages = [];
+        const before = entry.pages ?? [];
+        entry.pages = pages;
         for (const [i, text] of tr.pages.entries()) {
           const rel = `voice/${item.slug}/${lang}/${gender}/${i}.mp3`;
           const file = join(dir, `${i}.mp3`);
           const hash = storyHash(provider, gender, lang, text);
-          const old = entry.pages?.[i];
+          const old = before[i];
           if (current(old, hash, file)) {
             pages.push(old);
+            kept++;
+            continue;
+          }
+          if (adopt && !old && existsSync(file)) {
+            pages.push({
+              src: rel,
+              hash,
+              seconds: Number(seconds(file).toFixed(2)),
+            });
             kept++;
             continue;
           }
@@ -398,15 +551,46 @@ for (const item of items) {
       if (isSong) {
         const rel = `voice/${item.slug}/${lang}/${gender}/song.mp3`;
         const file = join(dir, "song.mp3");
-        const hash = songHash(provider, gender, lang, tr.melody, tr.lyrics);
+        const hash = songHash(
+          provider,
+          gender,
+          lang,
+          tr.melody,
+          tr.lyrics,
+          provider === "elevenlabs",
+        );
         if (current(entry.song, hash, file)) {
+          kept++;
+          continue;
+        }
+        if (
+          adopt &&
+          !entry.song &&
+          existsSync(file) &&
+          provider === "elevenlabs"
+        ) {
+          const length = Number(seconds(file).toFixed(2));
+          entry.song = {
+            src: rel,
+            hash,
+            seconds: length,
+            lines: placeLines(songSlots(tr), length),
+          };
           kept++;
           continue;
         }
         characters += tr.lyrics.join("").length;
         if (listOnly) continue;
         mkdirSync(dir, { recursive: true });
-        const lines = await recordSong(gender, lang, tr, file);
+        const sung =
+          provider === "elevenlabs"
+            ? await sing(gender, lang, item, tr, file)
+            : null;
+        if (!sung && !tr.melody) {
+          problems.push(`${rel}: not sung, and there is no tune to speak over`);
+          continue;
+        }
+        const lines = sung ?? (await recordSong(gender, lang, tr, file));
         const clip = {
           src: rel,
           hash,

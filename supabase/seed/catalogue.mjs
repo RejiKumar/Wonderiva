@@ -1,4 +1,5 @@
-// WONDERIVA sample catalogue (CAT-5). ALL content here is original, written for this project, and
+// WONDERIVA sample catalogue (CAT-5). The content here is original, written for this project, or a new retelling
+// of a work in the public domain (Aesop's fables, traditional nursery rhymes of before 1930), and all of it is
 // flagged is_sample=true. Non-English translations are machine-quality drafts and need native-speaker
 // review before launch (see specs/07-governance/risk-register.md R-04).
 
@@ -196,6 +197,83 @@ export const items = [
         'Salim learned that friends can be far away and still close to the heart.'] },
     } },
 
+  // ───── stories from the public domain (Aesop's fables, in new retellings) ─────
+  { slug: 'the-tortoise-and-the-hare', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 200, featured: true, topics: ['animals', 'courage'], emoji: '🐢', hue: 120,
+    tr: {
+      en: { t: 'The Tortoise and the Hare', d: 'Aesop’s fable: slow and steady wins the race.', pages: [
+        'A hare laughed at a tortoise. "You are so slow!" he said. "Let us have a race," said the tortoise.',
+        'The race began. The hare ran far ahead, then lay down under a tree. "I have plenty of time for a nap," he said.',
+        'The tortoise kept walking, one slow step after another. He did not stop at all.',
+        'When the hare woke up, the tortoise was almost at the finish line! The hare ran as fast as he could, but it was too late.',
+        'The tortoise won the race. Slow and steady wins in the end.'] },
+      es: { t: 'La tortuga y la liebre', d: 'Una fábula de Esopo: despacio y con constancia se gana la carrera.', pages: [
+        'Una liebre se rio de una tortuga. "¡Eres muy lenta!", dijo. "Hagamos una carrera", respondió la tortuga.',
+        'Empezó la carrera. La liebre corrió muy lejos y se acostó bajo un árbol. "Tengo tiempo para una siesta", dijo.',
+        'La tortuga siguió caminando, paso a paso, sin parar nunca.',
+        '¡Cuando la liebre despertó, la tortuga casi llegaba a la meta! La liebre corrió con todas sus fuerzas, pero era tarde.',
+        'La tortuga ganó la carrera. Despacio y con constancia se llega lejos.'] },
+    } },
+  { slug: 'the-lion-and-the-mouse', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 200, topics: ['animals', 'kindness', 'friendship'], emoji: '🦁', hue: 40,
+    tr: {
+      en: { t: 'The Lion and the Mouse', d: 'Aesop’s fable: even a small friend can do a big kindness.', pages: [
+        'A little mouse ran across a sleeping lion. The lion woke up and caught the mouse in his big paw.',
+        '"Please let me go," squeaked the mouse. "One day I will help you." The lion laughed, but he let the mouse go.',
+        'Later, the lion was caught in a hunter’s net. He roared, but he could not get free.',
+        'The little mouse heard him and came running. She chewed the ropes until the net fell apart.',
+        'The lion was free! "Thank you, little friend," he said. Kindness is never too small.'] },
+      hi: { t: 'शेर और चूहा', d: 'ईसप की कहानी: छोटा दोस्त भी बड़ी मदद कर सकता है।', pages: [
+        'एक छोटा चूहा सोते हुए शेर के ऊपर से भाग गया। शेर जाग गया और उसने चूहे को अपने बड़े पंजे में पकड़ लिया।',
+        '"मुझे जाने दो," चूहा चीं-चीं करके बोला। "एक दिन मैं तुम्हारी मदद करूँगा।" शेर हँसा, पर उसने चूहे को छोड़ दिया।',
+        'बाद में शेर शिकारी के जाल में फँस गया। वह दहाड़ा, पर निकल नहीं सका।',
+        'छोटे चूहे ने उसकी आवाज़ सुनी और दौड़ा आया। उसने रस्सियाँ कुतर दीं और जाल टूट गया।',
+        'शेर आज़ाद हो गया। "धन्यवाद, छोटे दोस्त," उसने कहा। दया कभी छोटी नहीं होती।'] },
+    } },
+  { slug: 'the-ant-and-the-grasshopper', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 200, topics: ['animals', 'seasons', 'friendship'], emoji: '🐜', hue: 90,
+    tr: {
+      en: { t: 'The Ant and the Grasshopper', d: 'Aesop’s fable: a little work today helps us tomorrow.', pages: [
+        'All summer long, the ants worked hard, carrying seeds and grain to their home.',
+        'A grasshopper sat in the sun and sang. "Why do you work so hard?" he asked. "Come and play!"',
+        '"We are getting ready for winter," said the ants. The grasshopper only laughed.',
+        'Winter came, cold and white. The grasshopper had no food and was very hungry.',
+        'The kind ants shared their grain with him. And next summer, the grasshopper worked with them, singing as he went.'] },
+      fr: { t: 'La fourmi et la cigale', d: 'Une fable d’Ésope : un peu de travail aujourd’hui nous aide demain.', pages: [
+        'Tout l’été, les fourmis travaillaient dur et rapportaient des graines à la maison.',
+        'Une cigale chantait au soleil. « Pourquoi travaillez-vous tant ? dit-elle. Venez jouer ! »',
+        '« Nous préparons l’hiver », dirent les fourmis. La cigale se contenta de rire.',
+        'L’hiver arriva, froid et blanc. La cigale n’avait rien à manger et avait très faim.',
+        'Les gentilles fourmis partagèrent leur grain avec elle. L’été suivant, la cigale travailla avec elles en chantant.'] },
+    } },
+  { slug: 'the-fox-and-the-grapes', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [4, 8], dur: 160, topics: ['animals', 'food', 'courage'], emoji: '🍇', hue: 290,
+    tr: {
+      en: { t: 'The Fox and the Grapes', d: 'Aesop’s fable: it is easy to say “who needs it?” when we cannot reach it.', pages: [
+        'One hot day, a fox saw a bunch of ripe, purple grapes hanging high on a vine.',
+        '"What a lovely snack!" said the fox. He jumped, but he could not reach them.',
+        'He jumped again and again. He tried and tried, but the grapes stayed far above him.',
+        'At last the fox walked away. "Those grapes are probably sour anyway," he said.',
+        'But he knew inside that it is better to try again than to pretend we never wanted it.'] },
+      ja: { t: 'きつねとぶどう', d: 'イソップのおはなし：とどかないと「いらない」と言いたくなるけれど…。', pages: [
+        'あつい日、きつねは高いところに、むらさきのおいしそうなぶどうを見つけました。',
+        '「おいしそうだな！」きつねはジャンプしましたが、とどきません。',
+        '何度も何度もジャンプしましたが、ぶどうはずっと高いところにありました。',
+        'とうとうきつねは歩き出しました。「あのぶどうは、きっとすっぱいさ」と言いました。',
+        'でも、心のなかでは知っていました。ほしくなかったふりをするより、もう一度やってみるほうがいいと。'] },
+    } },
+  { slug: 'the-boy-who-cried-wolf', type: 'story', cat: 'animal-tales', lang: 'en', country: null, culture: null, age: [5, 9], dur: 220, topics: ['animals', 'courage', 'family'], emoji: '🐺', hue: 200,
+    tr: {
+      en: { t: 'The Boy Who Cried Wolf', d: 'Aesop’s fable: telling the truth keeps people’s trust.', pages: [
+        'A shepherd boy watched the village sheep on a hill. He was bored and thought of a trick.',
+        '"Wolf! Wolf!" he shouted. The villagers ran up the hill, but there was no wolf. The boy laughed.',
+        'He did it again. Again the villagers ran, and again there was no wolf.',
+        'Then a real wolf came. "Wolf! Wolf!" cried the boy. But this time, nobody came.',
+        'The boy learned that people do not believe someone who does not tell the truth, even when he finally does.'] },
+      zh: { t: '喊“狼来了”的男孩', d: '伊索寓言：说真话，别人才会信任我们。', pages: [
+        '一个牧羊的男孩在山坡上看着村里的羊。他觉得很无聊，想出了一个恶作剧。',
+        '“狼来了！狼来了！”他大喊。村民们跑上山，可是根本没有狼。男孩哈哈大笑。',
+        '他又喊了一次。村民们又跑上山，还是没有狼。',
+        '后来真的有一只狼来了。男孩大喊：“狼来了！狼来了！”可是这一次，没有人来。',
+        '男孩明白了：一个人说话不诚实，即使说了真话，别人也不会相信。'] },
+    } },
+
   // ───── songs ─────
   { slug: 'little-star-lullaby', type: 'song', cat: 'lullabies', lang: 'en', country: 'FR', culture: 'french', age: [0, 5], dur: 40, featured: true, topics: ['sky', 'music'], emoji: '🌟', hue: 250,
     tr: { en: { t: 'Little Star Lullaby', d: 'An original gentle lullaby about a star that watches over you.', lyrics: ['Little star up in the sky,', 'Watch me as the clouds go by,', 'Shine your light so soft and low,', 'Help my sleepy dreams to grow.'], melody: { tempo: 80, notes: twinkle } },
@@ -219,6 +297,19 @@ export const items = [
   { slug: 'six-little-ducks-count', type: 'song', cat: 'rhymes', lang: 'en', country: 'BR', culture: 'brazilian', age: [2, 6], dur: 34, topics: ['animals', 'numbers', 'music'], emoji: '🦆', hue: 140,
     tr: { en: { t: 'Five Little Ducks Count', d: 'Count the ducks as they waddle to the pond.', lyrics: ['One duck, two ducks, waddle to the pond,', 'Three ducks, four ducks, quack along,', 'Five ducks splash, splash, splash,', 'Count them all, and then we dash!'], melody: { tempo: 120, notes: march } },
           hi: { t: 'पाँच बत्तख़ें गिनो', d: 'तालाब की ओर जाती बत्तख़ों को गिनो।', lyrics: ['एक बत्तख़, दो बत्तख़, चली तालाब की ओर,', 'तीन बत्तख़, चार बत्तख़, क्वैक क्वैक का शोर,', 'पाँच बत्तख़ें छप-छप-छप,', 'गिनो सबको, फिर हम भागें झटपट!'], melody: { tempo: 120, notes: march } } } },
+  // ───── songs from the public domain (traditional nursery rhymes) ─────
+  { slug: 'twinkle-twinkle-little-star', type: 'song', cat: 'lullabies', lang: 'en', country: null, culture: null, age: [0, 6], dur: 45, featured: true, topics: ['sky', 'music'], emoji: '⭐', hue: 245,
+    tr: { en: { t: 'Twinkle, Twinkle, Little Star', d: 'The classic lullaby, from a poem of 1806.', lyrics: ['Twinkle, twinkle, little star,', 'How I wonder what you are!', 'Up above the world so high,', 'Like a diamond in the sky.', 'Twinkle, twinkle, little star,', 'How I wonder what you are!'], melody: { tempo: 80, notes: twinkle } },
+          es: { t: 'Brilla, brilla, estrellita', d: 'La nana clásica, en español.', lyrics: ['Brilla, brilla, estrellita,', '¿Qué serás? Me lo pregunto.', 'Sobre el mundo, tan arriba,', 'Como un diamante en el cielo.', 'Brilla, brilla, estrellita,', '¿Qué serás? Me lo pregunto.'], melody: { tempo: 80, notes: twinkle } } } },
+  { slug: 'mary-had-a-little-lamb', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 40, topics: ['animals', 'friendship', 'music'], emoji: '🐑', hue: 150,
+    tr: { en: { t: 'Mary Had a Little Lamb', d: 'A rhyme from 1830 about a lamb that followed Mary everywhere.', lyrics: ['Mary had a little lamb,', 'Little lamb, little lamb,', 'Mary had a little lamb,', 'Its fleece was white as snow.', 'And everywhere that Mary went,', 'Mary went, Mary went,', 'Everywhere that Mary went,', 'The lamb was sure to go.'], melody: { tempo: 96, notes: [[64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,2],[62,1],[62,1],[62,2],[64,1],[67,1],[67,2]] } },
+          fr: { t: 'Marie avait un petit agneau', d: 'Une comptine sur un agneau qui suivait Marie partout.', lyrics: ['Marie avait un petit agneau,', 'Petit agneau, petit agneau,', 'Marie avait un petit agneau,', 'Blanc comme la neige.', 'Partout où Marie allait,', 'Marie allait, Marie allait,', 'Partout où Marie allait,', 'L’agneau la suivait.'], melody: { tempo: 96, notes: [[64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,2],[62,1],[62,1],[62,2],[64,1],[67,1],[67,2]] } } } },
+  { slug: 'row-row-row-your-boat', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 35, topics: ['sea', 'music', 'friendship'], emoji: '🚣', hue: 195,
+    tr: { en: { t: 'Row, Row, Row Your Boat', d: 'A gentle rowing song from 1852.', lyrics: ['Row, row, row your boat,', 'Gently down the stream.', 'Merrily, merrily, merrily, merrily,', 'Life is but a dream.'], melody: { tempo: 90, notes: [[60,1.5],[60,1.5],[60,1],[62,.5],[64,2],[64,1],[62,.5],[64,1],[65,.5],[67,3]] } },
+          hi: { t: 'नाव चलाओ, नाव चलाओ', d: 'धारा में धीरे-धीरे नाव चलाने वाला पुराना गीत।', lyrics: ['नाव चलाओ, नाव चलाओ,', 'धीरे-धीरे धारा में।', 'हँसते-गाते, हँसते-गाते,', 'जीवन है एक सपना।'], melody: { tempo: 90, notes: [[60,1.5],[60,1.5],[60,1],[62,.5],[64,2],[64,1],[62,.5],[64,1],[65,.5],[67,3]] } } } },
+  { slug: 'baa-baa-black-sheep', type: 'song', cat: 'rhymes', lang: 'en', country: null, culture: null, age: [1, 7], dur: 40, topics: ['animals', 'kindness', 'music'], emoji: '🐏', hue: 30,
+    tr: { en: { t: 'Baa, Baa, Black Sheep', d: 'A rhyme of sharing, over two hundred years old.', lyrics: ['Baa, baa, black sheep, have you any wool?', 'Yes sir, yes sir, three bags full.', 'One for the master, and one for the dame,', 'And one for the little boy who lives down the lane.'], melody: { tempo: 80, notes: twinkle } },
+          fr: { t: 'Bê, bê, mouton noir', d: 'Une comptine de partage, vieille de plus de deux cents ans.', lyrics: ['Bê, bê, mouton noir, as-tu de la laine ?', 'Oui monsieur, oui monsieur, trois sacs pleins.', 'Un pour le maître, un pour la dame,', 'Et un pour le petit garçon qui habite au bout du chemin.'], melody: { tempo: 80, notes: twinkle } } } },
 
   // ───── games (playable kinds) ─────
   { slug: 'animal-memory-match', type: 'game', cat: 'memory-games', lang: 'en', country: null, age: [3, 9], dur: 180, featured: true, game_kind: 'memory', topics: ['animals'], emoji: '🐼', hue: 150,

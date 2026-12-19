@@ -27,6 +27,8 @@ interface Heard {
   duration: number
   ended: boolean
   paused: boolean
+  // the times of the recording that the browser reported, as it played
+  samples: number[]
 }
 declare global {
   interface Window {
@@ -43,7 +45,13 @@ async function listen(page: Page, speed = SPEED) {
     window.__heard = []
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
-      const heard = { src: this.src, duration: 0, ended: false, paused: false }
+      const heard = {
+        src: this.src,
+        duration: 0,
+        ended: false,
+        paused: false,
+        samples: [] as number[],
+      }
       window.__heard.push(heard)
       this.playbackRate = speed
       this.addEventListener(
@@ -55,6 +63,9 @@ async function listen(page: Page, speed = SPEED) {
         heard.duration = this.duration
       })
       this.addEventListener('pause', () => (heard.paused = true))
+      this.addEventListener('timeupdate', () =>
+        heard.samples.push(this.currentTime),
+      )
       return play.call(this)
     }
   }, speed)
@@ -255,9 +266,24 @@ test.describe('recorded songs', () => {
             const lit = await page.evaluate(
               () => (window as unknown as { lit: number[] }).lit,
             )
-            expect(lit, `${slug} in ${lang}: lines lit`).toEqual(
-              song.lines!.map((_, i) => i),
-            )
+            // a browser tells the time of a recording a few times a second, and no more often when it is sped up: the
+            // lines lit are those that it told a time within, in the order of the song, and none is missed that it did
+            const seen = [
+              ...new Set(
+                got[0]!.samples
+                  .map((t) =>
+                    song.lines!.findIndex((l) => t >= l.start && t < l.end),
+                  )
+                  .filter((k) => k >= 0),
+              ),
+            ]
+            expect(lit, `${slug} in ${lang}, ${voice}: lines lit`).toEqual(seen)
+            // every line but the last must have been told of: the last begins in the last moments of a song, and a
+            // browser may report the end of the recording before a time inside it
+            expect(
+              lit.length,
+              `${slug} in ${lang}, ${voice}: lines lit`,
+            ).toBeGreaterThanOrEqual(song.lines!.length - 1)
             played++
           }
         }

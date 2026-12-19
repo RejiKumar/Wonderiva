@@ -59,5 +59,11 @@ const sha = (...parts) =>
 
 export const storyHash = (provider, gender, lang, text) =>
   sha(voiceOf(provider, gender, lang), text);
-export const songHash = (provider, gender, lang, melody, lyrics) =>
-  sha(voiceOf(provider, gender, lang), JSON.stringify(melody), ...lyrics);
+// a song of ElevenLabs is sung by its music model, and where it cannot be, spoken over its tune: two hashes, so that
+// what is made is told apart; the tune counts only where it is used
+export const songHash = (provider, gender, lang, melody, lyrics, sung = false) =>
+  sha(
+    voiceOf(provider, gender, lang),
+    sung ? "sung-v1" : JSON.stringify(melody),
+    ...lyrics,
+  );

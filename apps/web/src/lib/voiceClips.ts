@@ -134,6 +134,22 @@ export function lineAtTime(lines: SongClip['lines'], seconds: number): number {
 }
 
 /** Plays a recorded song. Resolves when it ends, or is stopped, or cannot be played. */
+/**
+ * Says that a recording could not be played, if it could not. A browser with no sound device (a test machine, a
+ * phone with no output) may report an error from its sound output and go on playing all the same, so an error
+ * counts only if, a moment after it, nothing is playing.
+ */
+export function whenFailed(audio: HTMLAudioElement, onFail: () => void) {
+  audio.onerror = () => {
+    const at = audio.currentTime
+    setTimeout(() => {
+      if (audio.ended) return
+      if (audio.readyState === 0 || audio.paused || audio.currentTime === at)
+        onFail()
+    }, 800)
+  }
+}
+
 export function playSongClip(
   clip: SongClip,
   onLine: (line: number) => void,
@@ -143,7 +159,7 @@ export function playSongClip(
   const done = new Promise<void>((r) => (finish = r))
   audio.ontimeupdate = () => onLine(lineAtTime(clip.lines, audio.currentTime))
   audio.onended = finish
-  audio.onerror = finish
+  whenFailed(audio, finish)
   audio.play().catch(finish)
   return {
     done,

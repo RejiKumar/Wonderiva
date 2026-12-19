@@ -54,6 +54,7 @@ let played: {
   paused: boolean
   end: () => void
   tick: (seconds: number) => void
+  fail: () => void
 }[] = []
 const voicesOf = (build: (g: string) => object) => ({
   woman: build('woman'),
@@ -96,6 +97,8 @@ function recordings(lang: string) {
     src: string
     paused = false
     currentTime = 0
+    readyState = 4
+    ended = false
     onended: (() => void) | null = null
     onerror: (() => void) | null = null
     ontimeupdate: (() => void) | null = null
@@ -105,6 +108,7 @@ function recordings(lang: string) {
         src,
         paused: false,
         end: () => this.onended?.(),
+        fail: () => this.onerror?.(),
         tick: (t: number) => {
           this.currentTime = t
           this.ontimeupdate?.()
@@ -423,5 +427,57 @@ describe('recordings', () => {
     story()
     await act(async () => void (await loadVoiceManifest()))
     expect(screen.queryByTestId('voice-choice')).toBeNull()
+  })
+  it('keep playing a song when the sound output reports an error but the recording goes on', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      recordings('en')
+      song()
+      await act(async () => void (await loadVoiceManifest()))
+      fireEvent.click(screen.getByTestId('song-play'))
+      await vi.waitFor(() => expect(played).toHaveLength(1))
+      act(() => played[0]!.tick(1))
+      act(() => played[0]!.fail())
+      act(() => played[0]!.tick(2))
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(screen.getByTestId('song-stop')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('end a song when the recording cannot be played at all', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      recordings('en')
+      song()
+      await act(async () => void (await loadVoiceManifest()))
+      fireEvent.click(screen.getByTestId('song-play'))
+      await vi.waitFor(() => expect(played).toHaveLength(1))
+      act(() => played[0]!.fail())
+      await act(async () => void vi.advanceTimersByTime(1000))
+      expect(screen.getByTestId('song-play')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keep reading a story when the sound output reports an error but the recording goes on', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      recordings('en')
+      story()
+      await act(async () => void (await loadVoiceManifest()))
+      fireEvent.click(screen.getByTestId('read-aloud'))
+      act(() => played[0]!.tick(1))
+      act(() => played[0]!.fail())
+      act(() => played[0]!.tick(2))
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(screen.getByTestId('read-stop')).toBeInTheDocument()
+      act(() => played[0]!.end())
+      expect(played).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

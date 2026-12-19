@@ -6,24 +6,24 @@
         "woman": {
           "song": {
             "src": "voice/ammaa-thaalattu/ml/woman/song.mp3",
-            "hash": "24dee8ca29c8e441",
-            "seconds": 15.31,
+            "hash": "1cdedfe181bf838e",
+            "seconds": 20.48,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.97
+                "start": 0,
+                "end": 5.02
               },
               {
-                "start": 2.97,
-                "end": 7.26
+                "start": 5.02,
+                "end": 10.52
               },
               {
-                "start": 7.26,
-                "end": 10.69
+                "start": 10.52,
+                "end": 15.54
               },
               {
-                "start": 10.69,
-                "end": 14.11
+                "start": 15.54,
+                "end": 20.44
               }
             ]
           },
@@ -32,24 +32,24 @@
         "man": {
           "song": {
             "src": "voice/ammaa-thaalattu/ml/man/song.mp3",
-            "hash": "648c9352a16bdf9d",
-            "seconds": 15.31,
+            "hash": "fab7d020b85d6014",
+            "seconds": 20.48,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.97
+                "start": 0,
+                "end": 5.02
               },
               {
-                "start": 2.97,
-                "end": 7.26
+                "start": 5.02,
+                "end": 10.52
               },
               {
-                "start": 7.26,
-                "end": 10.69
+                "start": 10.52,
+                "end": 15.54
               },
               {
-                "start": 10.69,
-                "end": 14.11
+                "start": 15.54,
+                "end": 20.44
               }
             ]
           },
@@ -60,24 +60,24 @@
         "woman": {
           "song": {
             "src": "voice/ammaa-thaalattu/en/woman/song.mp3",
-            "hash": "cc5bf21ebc73d150",
-            "seconds": 15.84,
+            "hash": "a58852fd3ae6e556",
+            "seconds": 21.16,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.07
+                "start": 0,
+                "end": 5.5
               },
               {
-                "start": 3.07,
-                "end": 7.52
+                "start": 5.5,
+                "end": 11.12
               },
               {
-                "start": 7.52,
-                "end": 11.08
+                "start": 11.12,
+                "end": 16.14
               },
               {
-                "start": 11.08,
-                "end": 14.64
+                "start": 16.14,
+                "end": 21.16
               }
             ]
           },
@@ -86,24 +86,24 @@
         "man": {
           "song": {
             "src": "voice/ammaa-thaalattu/en/man/song.mp3",
-            "hash": "25979c794ec5bf38",
-            "seconds": 15.31,
+            "hash": "3a17541789b773b2",
+            "seconds": 21.16,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.97
+                "start": 0,
+                "end": 5.5
               },
               {
-                "start": 2.97,
-                "end": 7.26
+                "start": 5.5,
+                "end": 11.12
               },
               {
-                "start": 7.26,
-                "end": 10.69
+                "start": 11.12,
+                "end": 16.14
               },
               {
-                "start": 10.69,
-                "end": 14.11
+                "start": 16.14,
+                "end": 21.16
               }
             ]
           },
@@ -116,24 +116,24 @@
         "woman": {
           "song": {
             "src": "voice/banana-boat-morning/es/woman/song.mp3",
-            "hash": "c7df29f528a5da4e",
-            "seconds": 12.28,
+            "hash": "75e476ff97133cfb",
+            "seconds": 22.8,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.07
-              },
-              {
-                "start": 3.07,
+                "start": 0,
                 "end": 5.74
               },
               {
                 "start": 5.74,
-                "end": 8.41
+                "end": 11.48
               },
               {
-                "start": 8.41,
-                "end": 11.08
+                "start": 11.48,
+                "end": 16.98
+              },
+              {
+                "start": 16.98,
+                "end": 22.72
               }
             ]
           },
@@ -142,24 +142,24 @@
         "man": {
           "song": {
             "src": "voice/banana-boat-morning/es/man/song.mp3",
-            "hash": "c3f040f720761959",
-            "seconds": 13.56,
+            "hash": "a7a0deccaff0c861",
+            "seconds": 22.8,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.39
+                "start": 0,
+                "end": 5.74
               },
               {
-                "start": 3.39,
-                "end": 6.38
+                "start": 5.74,
+                "end": 11.48
               },
               {
-                "start": 6.38,
-                "end": 9.37
+                "start": 11.48,
+                "end": 16.98
               },
               {
-                "start": 9.37,
-                "end": 12.36
+                "start": 16.98,
+                "end": 22.72
               }
             ]
           },
@@ -170,24 +170,24 @@
         "woman": {
           "song": {
             "src": "voice/banana-boat-morning/en/woman/song.mp3",
-            "hash": "f72318ccf0a965df",
-            "seconds": 12.92,
+            "hash": "ac45fd851c4bb383",
+            "seconds": 24.69,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.23
+                "start": 0,
+                "end": 5.86
               },
               {
-                "start": 3.23,
-                "end": 6.06
+                "start": 5.86,
+                "end": 11.84
               },
               {
-                "start": 6.06,
-                "end": 8.89
+                "start": 11.84,
+                "end": 18.18
               },
               {
-                "start": 8.89,
-                "end": 11.72
+                "start": 18.18,
+                "end": 24.64
               }
             ]
           },
@@ -196,24 +196,24 @@
         "man": {
           "song": {
             "src": "voice/banana-boat-morning/en/man/song.mp3",
-            "hash": "c79b4b3f3d4d36d0",
-            "seconds": 11.96,
+            "hash": "c9d99b4dc87ed431",
+            "seconds": 24.69,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.99
+                "start": 0,
+                "end": 5.86
               },
               {
-                "start": 2.99,
-                "end": 5.58
+                "start": 5.86,
+                "end": 11.84
               },
               {
-                "start": 5.58,
-                "end": 8.17
+                "start": 11.84,
+                "end": 18.18
               },
               {
-                "start": 8.17,
-                "end": 10.76
+                "start": 18.18,
+                "end": 24.64
               }
             ]
           },
@@ -226,24 +226,24 @@
         "woman": {
           "song": {
             "src": "voice/little-star-lullaby/en/woman/song.mp3",
-            "hash": "b44dce8e0627a126",
-            "seconds": 13.6,
+            "hash": "b1805aeb076106a8",
+            "seconds": 24.19,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0,
+                "end": 5.62
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 5.62,
+                "end": 11.6
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 11.6,
+                "end": 18.06
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 18.06,
+                "end": 24.16
               }
             ]
           },
@@ -252,24 +252,24 @@
         "man": {
           "song": {
             "src": "voice/little-star-lullaby/en/man/song.mp3",
-            "hash": "8a41abb8b7a7a323",
-            "seconds": 13.6,
+            "hash": "27c2d175a5d4e80e",
+            "seconds": 24.19,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0,
+                "end": 5.62
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 5.62,
+                "end": 11.6
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 11.6,
+                "end": 18.06
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 18.06,
+                "end": 24.16
               }
             ]
           },
@@ -280,24 +280,24 @@
         "woman": {
           "song": {
             "src": "voice/little-star-lullaby/fr/woman/song.mp3",
-            "hash": "d7baa31aa9628bf2",
-            "seconds": 13.6,
+            "hash": "1a11fa389ce39ad6",
+            "seconds": 23.48,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0,
+                "end": 5.74
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 5.74,
+                "end": 11.96
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 11.96,
+                "end": 17.82
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 17.82,
+                "end": 23.44
               }
             ]
           },
@@ -306,24 +306,24 @@
         "man": {
           "song": {
             "src": "voice/little-star-lullaby/fr/man/song.mp3",
-            "hash": "357990c311f3c925",
-            "seconds": 13.6,
+            "hash": "63fd478065733685",
+            "seconds": 23.48,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.4
+                "start": 0,
+                "end": 5.74
               },
               {
-                "start": 3.4,
-                "end": 6.4
+                "start": 5.74,
+                "end": 11.96
               },
               {
-                "start": 6.4,
-                "end": 9.4
+                "start": 11.96,
+                "end": 17.82
               },
               {
-                "start": 9.4,
-                "end": 12.4
+                "start": 17.82,
+                "end": 23.44
               }
             ]
           },
@@ -336,24 +336,24 @@
         "woman": {
           "song": {
             "src": "voice/nila-nila-odi-va/ta/woman/song.mp3",
-            "hash": "4ee0cccee3893c58",
-            "seconds": 13.75,
+            "hash": "506660bfbc8136cd",
+            "seconds": 19.88,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.83
+                "start": 0,
+                "end": 4.54
               },
               {
-                "start": 2.83,
-                "end": 6.47
+                "start": 4.54,
+                "end": 9.2
               },
               {
-                "start": 6.47,
-                "end": 8.9
+                "start": 9.2,
+                "end": 15.06
               },
               {
-                "start": 8.9,
-                "end": 12.55
+                "start": 15.06,
+                "end": 19.84
               }
             ]
           },
@@ -362,24 +362,24 @@
         "man": {
           "song": {
             "src": "voice/nila-nila-odi-va/ta/man/song.mp3",
-            "hash": "b43cd29a9aa92e14",
-            "seconds": 14.15,
+            "hash": "33b09d8301e04132",
+            "seconds": 19.88,
             "lines": [
               {
-                "start": 0.4,
-                "end": 2.91
+                "start": 0,
+                "end": 4.54
               },
               {
-                "start": 2.91,
-                "end": 6.67
+                "start": 4.54,
+                "end": 9.2
               },
               {
-                "start": 6.67,
-                "end": 9.18
+                "start": 9.2,
+                "end": 15.06
               },
               {
-                "start": 9.18,
-                "end": 12.95
+                "start": 15.06,
+                "end": 19.84
               }
             ]
           },
@@ -390,24 +390,24 @@
         "woman": {
           "song": {
             "src": "voice/nila-nila-odi-va/en/woman/song.mp3",
-            "hash": "5a84febeff8b5612",
-            "seconds": 19.35,
+            "hash": "f28ccec793ff629e",
+            "seconds": 24.56,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.95
+                "start": 0,
+                "end": 6.46
               },
               {
-                "start": 3.95,
-                "end": 9.28
+                "start": 6.46,
+                "end": 12.68
               },
               {
-                "start": 9.28,
-                "end": 12.83
+                "start": 12.68,
+                "end": 18.66
               },
               {
-                "start": 12.83,
-                "end": 18.15
+                "start": 18.66,
+                "end": 24.52
               }
             ]
           },
@@ -416,24 +416,24 @@
         "man": {
           "song": {
             "src": "voice/nila-nila-odi-va/en/man/song.mp3",
-            "hash": "a161f35b926329c5",
-            "seconds": 16.95,
+            "hash": "185270b9e1ae8913",
+            "seconds": 24.56,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.47
+                "start": 0,
+                "end": 6.46
               },
               {
-                "start": 3.47,
-                "end": 8.07
+                "start": 6.46,
+                "end": 12.68
               },
               {
-                "start": 8.07,
-                "end": 11.14
+                "start": 12.68,
+                "end": 18.66
               },
               {
-                "start": 11.14,
-                "end": 15.75
+                "start": 18.66,
+                "end": 24.52
               }
             ]
           },
@@ -444,24 +444,24 @@
         "woman": {
           "song": {
             "src": "voice/nila-nila-odi-va/ml/woman/song.mp3",
-            "hash": "1f4440711a71a92e",
-            "seconds": 15.35,
+            "hash": "ac4d7991d00f66b9",
+            "seconds": 21.45,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.15
+                "start": 0,
+                "end": 5.26
               },
               {
-                "start": 3.15,
-                "end": 7.27
+                "start": 5.26,
+                "end": 10.64
               },
               {
-                "start": 7.27,
-                "end": 10.02
+                "start": 10.64,
+                "end": 16.38
               },
               {
-                "start": 10.02,
-                "end": 14.15
+                "start": 16.38,
+                "end": 21.4
               }
             ]
           },
@@ -470,24 +470,24 @@
         "man": {
           "song": {
             "src": "voice/nila-nila-odi-va/ml/man/song.mp3",
-            "hash": "544606c81261c200",
-            "seconds": 15.75,
+            "hash": "58b12d7942198b13",
+            "seconds": 21.45,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.23
+                "start": 0,
+                "end": 5.26
               },
               {
-                "start": 3.23,
-                "end": 7.47
+                "start": 5.26,
+                "end": 10.64
               },
               {
-                "start": 7.47,
-                "end": 10.3
+                "start": 10.64,
+                "end": 16.38
               },
               {
-                "start": 10.3,
-                "end": 14.55
+                "start": 16.38,
+                "end": 21.4
               }
             ]
           },
@@ -500,24 +500,24 @@
         "woman": {
           "song": {
             "src": "voice/sakura-breeze/ja/woman/song.mp3",
-            "hash": "b10d2dc07ba63c87",
-            "seconds": 23.75,
+            "hash": "509c6a1fca4e6d2b",
+            "seconds": 16.01,
             "lines": [
               {
-                "start": 0.4,
-                "end": 4.83
+                "start": 0,
+                "end": 4
               },
               {
-                "start": 4.83,
-                "end": 11.47
+                "start": 4,
+                "end": 8
               },
               {
-                "start": 11.47,
-                "end": 15.9
+                "start": 8,
+                "end": 12
               },
               {
-                "start": 15.9,
-                "end": 22.55
+                "start": 12,
+                "end": 16
               }
             ]
           },
@@ -526,24 +526,24 @@
         "man": {
           "song": {
             "src": "voice/sakura-breeze/ja/man/song.mp3",
-            "hash": "9f1c714e11a67b63",
-            "seconds": 17.35,
+            "hash": "afd9b392d6a03126",
+            "seconds": 16.01,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.55
+                "start": 0,
+                "end": 4
               },
               {
-                "start": 3.55,
-                "end": 8.28
+                "start": 4,
+                "end": 8
               },
               {
-                "start": 8.28,
-                "end": 11.42
+                "start": 8,
+                "end": 12
               },
               {
-                "start": 11.42,
-                "end": 16.15
+                "start": 12,
+                "end": 16
               }
             ]
           },
@@ -554,24 +554,24 @@
         "woman": {
           "song": {
             "src": "voice/sakura-breeze/en/woman/song.mp3",
-            "hash": "da3c82f2e9997339",
-            "seconds": 18.15,
+            "hash": "0430aea7d29e5832",
+            "seconds": 23.12,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.71
+                "start": 0,
+                "end": 6.58
               },
               {
-                "start": 3.71,
-                "end": 8.68
+                "start": 6.58,
+                "end": 11.72
               },
               {
-                "start": 8.68,
-                "end": 11.98
+                "start": 11.72,
+                "end": 17.82
               },
               {
-                "start": 11.98,
-                "end": 16.95
+                "start": 17.82,
+                "end": 23.08
               }
             ]
           },
@@ -580,24 +580,24 @@
         "man": {
           "song": {
             "src": "voice/sakura-breeze/en/man/song.mp3",
-            "hash": "141cde27e102fa38",
-            "seconds": 17.75,
+            "hash": "e11ae05ed87d006e",
+            "seconds": 23.12,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.63
+                "start": 0,
+                "end": 6.58
               },
               {
-                "start": 3.63,
-                "end": 8.47
+                "start": 6.58,
+                "end": 11.72
               },
               {
-                "start": 8.47,
-                "end": 11.71
+                "start": 11.72,
+                "end": 17.82
               },
               {
-                "start": 11.71,
-                "end": 16.55
+                "start": 17.82,
+                "end": 23.08
               }
             ]
           },
@@ -610,24 +610,24 @@
         "woman": {
           "song": {
             "src": "voice/six-little-ducks-count/en/woman/song.mp3",
-            "hash": "c228f7b1caf439e6",
-            "seconds": 14.84,
+            "hash": "545fd5069d41fc4d",
+            "seconds": 27.3,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.71
+                "start": 0,
+                "end": 7.3
               },
               {
-                "start": 3.71,
-                "end": 7.02
+                "start": 7.3,
+                "end": 14.24
               },
               {
-                "start": 7.02,
-                "end": 10.33
+                "start": 14.24,
+                "end": 20.82
               },
               {
-                "start": 10.33,
-                "end": 13.64
+                "start": 20.82,
+                "end": 27.28
               }
             ]
           },
@@ -636,24 +636,24 @@
         "man": {
           "song": {
             "src": "voice/six-little-ducks-count/en/man/song.mp3",
-            "hash": "865cb9f14e3c2acb",
-            "seconds": 16.76,
+            "hash": "be4722e1472b4699",
+            "seconds": 27.3,
             "lines": [
               {
-                "start": 0.4,
-                "end": 4.19
+                "start": 0,
+                "end": 7.3
               },
               {
-                "start": 4.19,
-                "end": 7.98
+                "start": 7.3,
+                "end": 14.24
               },
               {
-                "start": 7.98,
-                "end": 11.77
+                "start": 14.24,
+                "end": 20.82
               },
               {
-                "start": 11.77,
-                "end": 15.56
+                "start": 20.82,
+                "end": 27.28
               }
             ]
           },
@@ -664,24 +664,24 @@
         "woman": {
           "song": {
             "src": "voice/six-little-ducks-count/hi/woman/song.mp3",
-            "hash": "ec6774eb2492a70a",
-            "seconds": 18.04,
+            "hash": "067e24c6f669b57f",
+            "seconds": 25.99,
             "lines": [
               {
-                "start": 0.4,
-                "end": 4.51
+                "start": 0,
+                "end": 7.06
               },
               {
-                "start": 4.51,
-                "end": 8.62
+                "start": 7.06,
+                "end": 14.72
               },
               {
-                "start": 8.62,
-                "end": 12.73
+                "start": 14.72,
+                "end": 19.98
               },
               {
-                "start": 12.73,
-                "end": 16.84
+                "start": 19.98,
+                "end": 25.96
               }
             ]
           },
@@ -690,24 +690,24 @@
         "man": {
           "song": {
             "src": "voice/six-little-ducks-count/hi/man/song.mp3",
-            "hash": "aaace4d7bd4252e8",
-            "seconds": 17.72,
+            "hash": "5a9672e86c703e93",
+            "seconds": 25.99,
             "lines": [
               {
-                "start": 0.4,
-                "end": 4.43
+                "start": 0,
+                "end": 7.06
               },
               {
-                "start": 4.43,
-                "end": 8.46
+                "start": 7.06,
+                "end": 14.72
               },
               {
-                "start": 8.46,
-                "end": 12.49
+                "start": 14.72,
+                "end": 19.98
               },
               {
-                "start": 12.49,
-                "end": 16.52
+                "start": 19.98,
+                "end": 25.96
               }
             ]
           },
@@ -1910,24 +1910,24 @@
         "woman": {
           "song": {
             "src": "voice/the-rain-is-dancing/en/woman/song.mp3",
-            "hash": "338b7e4381dadc4b",
-            "seconds": 17.4,
+            "hash": "1f6ebeb701893117",
+            "seconds": 28.37,
             "lines": [
               {
-                "start": 0.4,
-                "end": 4.35
+                "start": 0,
+                "end": 6.7
               },
               {
-                "start": 4.35,
-                "end": 8.3
+                "start": 6.7,
+                "end": 14.6
               },
               {
-                "start": 8.3,
-                "end": 12.25
+                "start": 14.6,
+                "end": 21.42
               },
               {
-                "start": 12.25,
-                "end": 16.2
+                "start": 21.42,
+                "end": 28.36
               }
             ]
           },
@@ -1936,24 +1936,24 @@
         "man": {
           "song": {
             "src": "voice/the-rain-is-dancing/en/man/song.mp3",
-            "hash": "f0b1c41fc1fbf866",
-            "seconds": 17.08,
+            "hash": "f669016b61b8eb0e",
+            "seconds": 28.37,
             "lines": [
               {
-                "start": 0.4,
-                "end": 4.27
+                "start": 0,
+                "end": 6.7
               },
               {
-                "start": 4.27,
-                "end": 8.14
+                "start": 6.7,
+                "end": 14.6
               },
               {
-                "start": 8.14,
-                "end": 12.01
+                "start": 14.6,
+                "end": 21.42
               },
               {
-                "start": 12.01,
-                "end": 15.88
+                "start": 21.42,
+                "end": 28.36
               }
             ]
           },
@@ -1964,24 +1964,24 @@
         "woman": {
           "song": {
             "src": "voice/the-rain-is-dancing/es/woman/song.mp3",
-            "hash": "db24332351bb8e84",
-            "seconds": 15.16,
+            "hash": "d228bbb4bcb83cd0",
+            "seconds": 28.45,
             "lines": [
               {
-                "start": 0.4,
-                "end": 3.79
+                "start": 0,
+                "end": 7.42
               },
               {
-                "start": 3.79,
-                "end": 7.18
+                "start": 7.42,
+                "end": 15.2
               },
               {
-                "start": 7.18,
-                "end": 10.57
+                "start": 15.2,
+                "end": 21.54
               },
               {
-                "start": 10.57,
-                "end": 13.96
+                "start": 21.54,
+                "end": 28.36
               }
             ]
           },
@@ -1990,28 +1990,1158 @@
         "man": {
           "song": {
             "src": "voice/the-rain-is-dancing/es/man/song.mp3",
-            "hash": "fe83ba72ecf9d05b",
-            "seconds": 18.36,
+            "hash": "33181790c6d371e1",
+            "seconds": 28.45,
             "lines": [
               {
-                "start": 0.4,
-                "end": 4.59
+                "start": 0,
+                "end": 7.42
               },
               {
-                "start": 4.59,
-                "end": 8.78
+                "start": 7.42,
+                "end": 15.2
               },
               {
-                "start": 8.78,
-                "end": 12.97
+                "start": 15.2,
+                "end": 21.54
               },
               {
-                "start": 12.97,
-                "end": 17.16
+                "start": 21.54,
+                "end": 28.36
               }
             ]
           },
           "pace": 0.8
+        }
+      }
+    },
+    "the-tortoise-and-the-hare": {
+      "en": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/woman/0.mp3",
+              "hash": "01cad94410d4ea4f",
+              "seconds": 7.6
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/woman/1.mp3",
+              "hash": "02c8dbe19d617638",
+              "seconds": 8.32
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/woman/2.mp3",
+              "hash": "88b0d263e8eb5a2c",
+              "seconds": 6.08
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/woman/3.mp3",
+              "hash": "88aadd4ce0401c2c",
+              "seconds": 8
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/woman/4.mp3",
+              "hash": "f9fa36a9186f8552",
+              "seconds": 4.4
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/man/0.mp3",
+              "hash": "46e0b57828d276f0",
+              "seconds": 7.76
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/man/1.mp3",
+              "hash": "b2d7727d834a35f8",
+              "seconds": 8.4
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/man/2.mp3",
+              "hash": "992f3c185fcff184",
+              "seconds": 5.92
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/man/3.mp3",
+              "hash": "8b94bc6a7ed2f5fb",
+              "seconds": 7.68
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/en/man/4.mp3",
+              "hash": "23a6442e2bc31210",
+              "seconds": 4.16
+            }
+          ]
+        }
+      },
+      "es": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/woman/0.mp3",
+              "hash": "83f7d45bfa13d65a",
+              "seconds": 7.84
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/woman/1.mp3",
+              "hash": "5066068bb3d2518a",
+              "seconds": 8.48
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/woman/2.mp3",
+              "hash": "8b16031546cd237b",
+              "seconds": 4.24
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/woman/3.mp3",
+              "hash": "5b5706e7eddf8dfd",
+              "seconds": 8.08
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/woman/4.mp3",
+              "hash": "868e81aac3b41d89",
+              "seconds": 5.12
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/man/0.mp3",
+              "hash": "57c12dc8f13a2d02",
+              "seconds": 8.72
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/man/1.mp3",
+              "hash": "10fdd77aab57c857",
+              "seconds": 9.52
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/man/2.mp3",
+              "hash": "f5cc3422bcb639fe",
+              "seconds": 4.64
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/man/3.mp3",
+              "hash": "d6df0bbfd667fe0d",
+              "seconds": 8.48
+            },
+            {
+              "src": "voice/the-tortoise-and-the-hare/es/man/4.mp3",
+              "hash": "4826fff637808695",
+              "seconds": 5.68
+            }
+          ]
+        }
+      }
+    },
+    "the-lion-and-the-mouse": {
+      "en": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-lion-and-the-mouse/en/woman/0.mp3",
+              "hash": "ba6b77a49472f688",
+              "seconds": 5.6
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/woman/1.mp3",
+              "hash": "758276f5576dba13",
+              "seconds": 7.36
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/woman/2.mp3",
+              "hash": "1dd42728ee107b49",
+              "seconds": 5.12
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/woman/3.mp3",
+              "hash": "d28f1c17cef18db6",
+              "seconds": 4.88
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/woman/4.mp3",
+              "hash": "13e807052af8da3a",
+              "seconds": 6.48
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-lion-and-the-mouse/en/man/0.mp3",
+              "hash": "9488d8c12ed41167",
+              "seconds": 6.56
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/man/1.mp3",
+              "hash": "33834dca3d671deb",
+              "seconds": 8.48
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/man/2.mp3",
+              "hash": "f3b21774c8f2282a",
+              "seconds": 5.36
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/man/3.mp3",
+              "hash": "57d167031179075e",
+              "seconds": 5.44
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/en/man/4.mp3",
+              "hash": "76342c7cad970e48",
+              "seconds": 6.72
+            }
+          ]
+        }
+      },
+      "hi": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/woman/0.mp3",
+              "hash": "f09f371911de2f30",
+              "seconds": 8.56
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/woman/1.mp3",
+              "hash": "399ff0fe54659382",
+              "seconds": 8.88
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/woman/2.mp3",
+              "hash": "ae5520b2e5c88719",
+              "seconds": 4.88
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/woman/3.mp3",
+              "hash": "030a7082f4ef6a40",
+              "seconds": 5.92
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/woman/4.mp3",
+              "hash": "12686f8ec3898c68",
+              "seconds": 6.48
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/man/0.mp3",
+              "hash": "eae45a4c0eb037f8",
+              "seconds": 7.6
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/man/1.mp3",
+              "hash": "1d7b01573b619fb8",
+              "seconds": 8.48
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/man/2.mp3",
+              "hash": "e16a65f5803f760a",
+              "seconds": 4.88
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/man/3.mp3",
+              "hash": "2708679056565709",
+              "seconds": 5.84
+            },
+            {
+              "src": "voice/the-lion-and-the-mouse/hi/man/4.mp3",
+              "hash": "d90bd8ec867c0b90",
+              "seconds": 6.88
+            }
+          ]
+        }
+      }
+    },
+    "the-ant-and-the-grasshopper": {
+      "en": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/woman/0.mp3",
+              "hash": "d5ad07515efc8b76",
+              "seconds": 5.2
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/woman/1.mp3",
+              "hash": "8bf87a758e5a80d1",
+              "seconds": 7.2
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/woman/2.mp3",
+              "hash": "c6028d0183f28b20",
+              "seconds": 4.88
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/woman/3.mp3",
+              "hash": "73cb7ed03d8d8b15",
+              "seconds": 5.6
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/woman/4.mp3",
+              "hash": "e2efd483f15c2a6c",
+              "seconds": 6.88
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/man/0.mp3",
+              "hash": "41ce725a64006721",
+              "seconds": 5.2
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/man/1.mp3",
+              "hash": "a18f4a504d4018b5",
+              "seconds": 7.2
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/man/2.mp3",
+              "hash": "f78c2a69890c362b",
+              "seconds": 5.6
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/man/3.mp3",
+              "hash": "446f7f79d9d01dec",
+              "seconds": 6
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/en/man/4.mp3",
+              "hash": "7f042b771ff6e02e",
+              "seconds": 6.72
+            }
+          ]
+        }
+      },
+      "fr": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/woman/0.mp3",
+              "hash": "f68fea126075d556",
+              "seconds": 4.56
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/woman/1.mp3",
+              "hash": "b18fc8bbdc9a0a8e",
+              "seconds": 6.56
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/woman/2.mp3",
+              "hash": "a6dfb13ef7719f8f",
+              "seconds": 5.36
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/woman/3.mp3",
+              "hash": "977b48bbdbc1795c",
+              "seconds": 6.16
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/woman/4.mp3",
+              "hash": "f5d77e2f545d5055",
+              "seconds": 6.72
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/man/0.mp3",
+              "hash": "df5a7e35c2e5f4e5",
+              "seconds": 4
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/man/1.mp3",
+              "hash": "c9b0391fdb6d0e01",
+              "seconds": 6.24
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/man/2.mp3",
+              "hash": "93c7e9175b5b32b2",
+              "seconds": 5.68
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/man/3.mp3",
+              "hash": "a9231a3419c1541b",
+              "seconds": 5.76
+            },
+            {
+              "src": "voice/the-ant-and-the-grasshopper/fr/man/4.mp3",
+              "hash": "211745d1c1146c67",
+              "seconds": 7.28
+            }
+          ]
+        }
+      }
+    },
+    "the-fox-and-the-grapes": {
+      "en": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-fox-and-the-grapes/en/woman/0.mp3",
+              "hash": "e3872f75a6b03afe",
+              "seconds": 5.28
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/woman/1.mp3",
+              "hash": "3b16589f8465c44b",
+              "seconds": 4.96
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/woman/2.mp3",
+              "hash": "1a04ab7707ff4319",
+              "seconds": 6
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/woman/3.mp3",
+              "hash": "b0097b822a74f4dc",
+              "seconds": 6.08
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/woman/4.mp3",
+              "hash": "0719afa58741828b",
+              "seconds": 5.44
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-fox-and-the-grapes/en/man/0.mp3",
+              "hash": "1aa67812f4a96b93",
+              "seconds": 5.44
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/man/1.mp3",
+              "hash": "677f82385d3509e2",
+              "seconds": 5.04
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/man/2.mp3",
+              "hash": "3be7c3785614009f",
+              "seconds": 5.6
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/man/3.mp3",
+              "hash": "6edd5ee6105e8de6",
+              "seconds": 5.84
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/en/man/4.mp3",
+              "hash": "7abcac2442c17ed8",
+              "seconds": 5.68
+            }
+          ]
+        }
+      },
+      "ja": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/woman/0.mp3",
+              "hash": "6485dc7abfcb17ac",
+              "seconds": 5.84
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/woman/1.mp3",
+              "hash": "f302dc6ceb1aed6d",
+              "seconds": 4.32
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/woman/2.mp3",
+              "hash": "1171486d16fe7aec",
+              "seconds": 5.04
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/woman/3.mp3",
+              "hash": "fcb61bed9e5bfd9d",
+              "seconds": 6.08
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/woman/4.mp3",
+              "hash": "ab06301887953ef6",
+              "seconds": 7.28
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/man/0.mp3",
+              "hash": "19bdb5a467cf07ae",
+              "seconds": 5.6
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/man/1.mp3",
+              "hash": "e4bc5b3b548612ab",
+              "seconds": 4.08
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/man/2.mp3",
+              "hash": "bd092dd66ac4b903",
+              "seconds": 4.8
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/man/3.mp3",
+              "hash": "f16bed5b88618971",
+              "seconds": 6.8
+            },
+            {
+              "src": "voice/the-fox-and-the-grapes/ja/man/4.mp3",
+              "hash": "6718eccda5f56f56",
+              "seconds": 6.72
+            }
+          ]
+        }
+      }
+    },
+    "the-boy-who-cried-wolf": {
+      "en": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/woman/0.mp3",
+              "hash": "47d39d138d6ab31f",
+              "seconds": 5.2
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/woman/1.mp3",
+              "hash": "206fe7a4ecf98294",
+              "seconds": 7.2
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/woman/2.mp3",
+              "hash": "8ddbb65edfb26985",
+              "seconds": 5.68
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/woman/3.mp3",
+              "hash": "bdc8208c4890af9b",
+              "seconds": 7.36
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/woman/4.mp3",
+              "hash": "38784af9e7bb1740",
+              "seconds": 6.08
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/man/0.mp3",
+              "hash": "e8909a489ce5a3df",
+              "seconds": 6.4
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/man/1.mp3",
+              "hash": "27f9d20594a264ef",
+              "seconds": 8.88
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/man/2.mp3",
+              "hash": "0684488f180ce710",
+              "seconds": 5.36
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/man/3.mp3",
+              "hash": "ce1b41ef44d4d951",
+              "seconds": 6.64
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/en/man/4.mp3",
+              "hash": "86d420b65af1f879",
+              "seconds": 5.6
+            }
+          ]
+        }
+      },
+      "zh": {
+        "woman": {
+          "pages": [
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/woman/0.mp3",
+              "hash": "ef0526a03024c717",
+              "seconds": 7.44
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/woman/1.mp3",
+              "hash": "252656bd6023cc44",
+              "seconds": 8.48
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/woman/2.mp3",
+              "hash": "cdf897c85e656160",
+              "seconds": 4.56
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/woman/3.mp3",
+              "hash": "291b550f5ff217eb",
+              "seconds": 9.12
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/woman/4.mp3",
+              "hash": "8227f2d7788372ac",
+              "seconds": 6.88
+            }
+          ]
+        },
+        "man": {
+          "pages": [
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/man/0.mp3",
+              "hash": "9dd441aa1437fa92",
+              "seconds": 8.08
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/man/1.mp3",
+              "hash": "c0eeb58459fd8305",
+              "seconds": 9.6
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/man/2.mp3",
+              "hash": "06563b985e0787f9",
+              "seconds": 5.28
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/man/3.mp3",
+              "hash": "216b8331d4edd7ff",
+              "seconds": 9.04
+            },
+            {
+              "src": "voice/the-boy-who-cried-wolf/zh/man/4.mp3",
+              "hash": "3317b46117eaea20",
+              "seconds": 7.6
+            }
+          ]
+        }
+      }
+    },
+    "twinkle-twinkle-little-star": {
+      "en": {
+        "woman": {
+          "song": {
+            "src": "voice/twinkle-twinkle-little-star/en/woman/song.mp3",
+            "hash": "35ae23a4311c7835",
+            "seconds": 34.82,
+            "lines": [
+              {
+                "start": 0,
+                "end": 6.1
+              },
+              {
+                "start": 6.1,
+                "end": 11.72
+              },
+              {
+                "start": 11.72,
+                "end": 17.46
+              },
+              {
+                "start": 17.46,
+                "end": 23.08
+              },
+              {
+                "start": 23.08,
+                "end": 29.18
+              },
+              {
+                "start": 29.18,
+                "end": 34.8
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/twinkle-twinkle-little-star/en/man/song.mp3",
+            "hash": "2435fb2921958286",
+            "seconds": 34.82,
+            "lines": [
+              {
+                "start": 0,
+                "end": 6.1
+              },
+              {
+                "start": 6.1,
+                "end": 11.72
+              },
+              {
+                "start": 11.72,
+                "end": 17.46
+              },
+              {
+                "start": 17.46,
+                "end": 23.08
+              },
+              {
+                "start": 23.08,
+                "end": 29.18
+              },
+              {
+                "start": 29.18,
+                "end": 34.8
+              }
+            ]
+          }
+        }
+      },
+      "es": {
+        "woman": {
+          "song": {
+            "src": "voice/twinkle-twinkle-little-star/es/woman/song.mp3",
+            "hash": "cacd382263cc67bb",
+            "seconds": 34.82,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.74
+              },
+              {
+                "start": 5.74,
+                "end": 11.48
+              },
+              {
+                "start": 11.48,
+                "end": 17.22
+              },
+              {
+                "start": 17.22,
+                "end": 23.2
+              },
+              {
+                "start": 23.2,
+                "end": 28.94
+              },
+              {
+                "start": 28.94,
+                "end": 34.68
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/twinkle-twinkle-little-star/es/man/song.mp3",
+            "hash": "a03681abc2c857f4",
+            "seconds": 34.82,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.74
+              },
+              {
+                "start": 5.74,
+                "end": 11.48
+              },
+              {
+                "start": 11.48,
+                "end": 17.22
+              },
+              {
+                "start": 17.22,
+                "end": 23.2
+              },
+              {
+                "start": 23.2,
+                "end": 28.94
+              },
+              {
+                "start": 28.94,
+                "end": 34.68
+              }
+            ]
+          }
+        }
+      }
+    },
+    "mary-had-a-little-lamb": {
+      "en": {
+        "woman": {
+          "song": {
+            "src": "voice/mary-had-a-little-lamb/en/woman/song.mp3",
+            "hash": "4a13b3c7ec56fc64",
+            "seconds": 44.12,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.26
+              },
+              {
+                "start": 5.26,
+                "end": 10.76
+              },
+              {
+                "start": 10.76,
+                "end": 16.02
+              },
+              {
+                "start": 16.02,
+                "end": 22
+              },
+              {
+                "start": 22,
+                "end": 28.1
+              },
+              {
+                "start": 28.1,
+                "end": 33.12
+              },
+              {
+                "start": 33.12,
+                "end": 38.74
+              },
+              {
+                "start": 38.74,
+                "end": 44.12
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/mary-had-a-little-lamb/en/man/song.mp3",
+            "hash": "5a421929dec5b10f",
+            "seconds": 44.12,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.26
+              },
+              {
+                "start": 5.26,
+                "end": 10.76
+              },
+              {
+                "start": 10.76,
+                "end": 16.02
+              },
+              {
+                "start": 16.02,
+                "end": 22
+              },
+              {
+                "start": 22,
+                "end": 28.1
+              },
+              {
+                "start": 28.1,
+                "end": 33.12
+              },
+              {
+                "start": 33.12,
+                "end": 38.74
+              },
+              {
+                "start": 38.74,
+                "end": 44.12
+              }
+            ]
+          }
+        }
+      },
+      "fr": {
+        "woman": {
+          "song": {
+            "src": "voice/mary-had-a-little-lamb/fr/woman/song.mp3",
+            "hash": "c7daca214e492cf9",
+            "seconds": 43.96,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.86
+              },
+              {
+                "start": 5.86,
+                "end": 11.6
+              },
+              {
+                "start": 11.6,
+                "end": 17.46
+              },
+              {
+                "start": 17.46,
+                "end": 22.48
+              },
+              {
+                "start": 22.48,
+                "end": 27.86
+              },
+              {
+                "start": 27.86,
+                "end": 33.6
+              },
+              {
+                "start": 33.6,
+                "end": 38.98
+              },
+              {
+                "start": 38.98,
+                "end": 43.88
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/mary-had-a-little-lamb/fr/man/song.mp3",
+            "hash": "460e084f0fdc23d6",
+            "seconds": 43.96,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.86
+              },
+              {
+                "start": 5.86,
+                "end": 11.6
+              },
+              {
+                "start": 11.6,
+                "end": 17.46
+              },
+              {
+                "start": 17.46,
+                "end": 22.48
+              },
+              {
+                "start": 22.48,
+                "end": 27.86
+              },
+              {
+                "start": 27.86,
+                "end": 33.6
+              },
+              {
+                "start": 33.6,
+                "end": 38.98
+              },
+              {
+                "start": 38.98,
+                "end": 43.88
+              }
+            ]
+          }
+        }
+      }
+    },
+    "row-row-row-your-boat": {
+      "en": {
+        "woman": {
+          "song": {
+            "src": "voice/row-row-row-your-boat/en/woman/song.mp3",
+            "hash": "7ffaec749f30b20e",
+            "seconds": 22.28,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.38
+              },
+              {
+                "start": 5.38,
+                "end": 10.64
+              },
+              {
+                "start": 10.64,
+                "end": 17.34
+              },
+              {
+                "start": 17.34,
+                "end": 22.24
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/row-row-row-your-boat/en/man/song.mp3",
+            "hash": "c8c1ccb7a2ccc654",
+            "seconds": 22.28,
+            "lines": [
+              {
+                "start": 0,
+                "end": 5.38
+              },
+              {
+                "start": 5.38,
+                "end": 10.64
+              },
+              {
+                "start": 10.64,
+                "end": 17.34
+              },
+              {
+                "start": 17.34,
+                "end": 22.24
+              }
+            ]
+          }
+        }
+      },
+      "hi": {
+        "woman": {
+          "song": {
+            "src": "voice/row-row-row-your-boat/hi/woman/song.mp3",
+            "hash": "542646d544e9bd52",
+            "seconds": 19.25,
+            "lines": [
+              {
+                "start": 0,
+                "end": 4.78
+              },
+              {
+                "start": 4.78,
+                "end": 9.56
+              },
+              {
+                "start": 9.56,
+                "end": 14.82
+              },
+              {
+                "start": 14.82,
+                "end": 19.24
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/row-row-row-your-boat/hi/man/song.mp3",
+            "hash": "6f18980959045da5",
+            "seconds": 14.15,
+            "lines": [
+              {
+                "start": 0.0,
+                "end": 3.52
+              },
+              {
+                "start": 3.52,
+                "end": 7.03
+              },
+              {
+                "start": 7.03,
+                "end": 10.9
+              },
+              {
+                "start": 10.9,
+                "end": 14.15
+              }
+            ]
+          }
+        }
+      }
+    },
+    "baa-baa-black-sheep": {
+      "en": {
+        "woman": {
+          "song": {
+            "src": "voice/baa-baa-black-sheep/en/woman/song.mp3",
+            "hash": "02b2415563a3c196",
+            "seconds": 13.6,
+            "lines": [
+              {
+                "start": 0.0,
+                "end": 3.43
+              },
+              {
+                "start": 3.43,
+                "end": 6.47
+              },
+              {
+                "start": 6.47,
+                "end": 9.9
+              },
+              {
+                "start": 9.9,
+                "end": 13.6
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/baa-baa-black-sheep/en/man/song.mp3",
+            "hash": "d33a06c9c685227c",
+            "seconds": 14.2,
+            "lines": [
+              {
+                "start": 0.0,
+                "end": 3.58
+              },
+              {
+                "start": 3.58,
+                "end": 6.76
+              },
+              {
+                "start": 6.76,
+                "end": 10.34
+              },
+              {
+                "start": 10.34,
+                "end": 14.2
+              }
+            ]
+          }
+        }
+      },
+      "fr": {
+        "woman": {
+          "song": {
+            "src": "voice/baa-baa-black-sheep/fr/woman/song.mp3",
+            "hash": "fc45ec714a60ee59",
+            "seconds": 13.6,
+            "lines": [
+              {
+                "start": 0.0,
+                "end": 3.31
+              },
+              {
+                "start": 3.31,
+                "end": 6.94
+              },
+              {
+                "start": 6.94,
+                "end": 9.97
+              },
+              {
+                "start": 9.97,
+                "end": 13.6
+              }
+            ]
+          }
+        },
+        "man": {
+          "song": {
+            "src": "voice/baa-baa-black-sheep/fr/man/song.mp3",
+            "hash": "d0cd7022d91bcfc1",
+            "seconds": 29.99,
+            "lines": [
+              {
+                "start": 0,
+                "end": 7.3
+              },
+              {
+                "start": 7.3,
+                "end": 15.3
+              },
+              {
+                "start": 15.3,
+                "end": 22
+              },
+              {
+                "start": 22,
+                "end": 30
+              }
+            ]
+          }
         }
       }
     }
