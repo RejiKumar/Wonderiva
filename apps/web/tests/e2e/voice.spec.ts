@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { subscribed } from './helpers'
+import { planSinging } from '../../src/lib/sing'
+// @ts-expect-error plain script, no declarations
+import { items } from '../../../../supabase/seed/catalogue.mjs'
 
 /**
  * Stories are read aloud and songs are sung. A test browser has no voices and no speakers, so these tests give the
@@ -300,12 +303,23 @@ test.describe('songs are sung', () => {
           expect(s.lang).toBe(SPEECH[lang])
           expect(s.voice).toBe(SPEECH[lang])
         }
-        // sung with the tune, a line after a line, not all at once
+        // sung with the tune, a line after a line, not all at once: a line starts when the one before it has been
+        // sung, so the gap is the length of that line in the tune. The notes are timed by the audio clock and the
+        // lines by the page's timers, which drift apart on a busy machine, so a gap may be a good deal shorter or
+        // longer than the tune says; it may not be near nothing, which is what all at once would be.
+        const tune = (
+          items as {
+            slug: string
+            tr: Record<string, { melody?: Parameters<typeof planSinging>[0] }>
+          }[]
+        ).find((x) => x.slug === slug)?.tr[lang]?.melody
+        expect(tune, `${slug} in ${lang} has a tune`).toBeTruthy()
+        const plan = planSinging(tune!, lines, SPEECH[lang]!)
         for (let i = 1; i < spoken.length; i++)
           expect(
             spoken[i]!.at - spoken[i - 1]!.at,
             `${slug} line ${i + 1} follows line ${i}`,
-          ).toBeGreaterThan(500)
+          ).toBeGreaterThan(plan[i - 1]!.seconds * 1000 * 0.5)
         sung++
       }
     }
