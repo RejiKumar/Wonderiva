@@ -107,6 +107,16 @@ select tgname from pg_trigger where tgrelid = 'public.content_translations'::reg
 - The trigger misbehaves: `drop trigger content_translations_touch on public.content_translations;` Edit times then stop moving. Do not grant `updated_at` back to clients.
 - Edit times written before this migration are not corrected: they may show the creation time.
 
+### Billing function (Stripe) — not deployed, owner-gated (D-082)
+`supabase/functions/billing` starts Stripe's hosted checkout and portal for a signed-in grown-up and records Stripe's reports in `subscriptions`. It has been tested with stand-ins only. **Nothing below has been done, and none of it may be done without the owner's approval.**
+
+1. In Stripe (test mode first): create the product with a monthly and a yearly price; note the two price ids; add a webhook endpoint `https://<project>.supabase.co/functions/v1/billing/webhook` for `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`; turn on the customer portal (cancel, update card).
+2. Set the function's secrets (never in the repository, never in a `VITE_` variable): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PLUS_MONTHLY`, `STRIPE_PRICE_PLUS_YEARLY`, `SITE_URL` (the app's address with its base path, no trailing slash needed). `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are given to the function by the platform.
+3. Deploy with `supabase functions deploy billing --no-verify-jwt` (Stripe sends no Supabase token; the webhook checks Stripe's signature, and checkout and portal check the caller's token themselves). Migration 10 must be applied first.
+4. Build the app with `VITE_BILLING=stripe` (a development build only: a release build still refuses `VITE_BILLING`, and accepting it is a separate owner decision).
+5. Test with Stripe's test cards, in this order: subscribe (the row appears, the premium items open), cancel in the portal (the row says cancel at period end; access stays), let it end (Stripe's test clock), a failed card. Send the same event twice and a changed body: the second does nothing new and the changed body is refused with 400.
+6. **Roll back:** delete the webhook endpoint in Stripe and the function (`supabase functions delete billing`); `subscriptions` keeps what it holds and nothing else writes it.
+
 ### Subscriptions migration `20261219100000_subscriptions.sql`
 Adds one column (`content_items.access`, every existing item stays `free`) and one table (`subscriptions`). It changes no existing value, grant or policy and can be run twice. **It is not applied to any hosted project.** Applying it is owner-gated, like every migration.
 

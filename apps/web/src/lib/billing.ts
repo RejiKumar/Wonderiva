@@ -7,13 +7,17 @@
  * provider is a separate, owner-gated step (decision D-081); nothing here talks to one.
  */
 
-export type BillingMode = 'off' | 'test'
+export type BillingMode = 'off' | 'test' | 'stripe'
 
-/** The mode this build was made with. Anything but `test` is `off`, so a typo never switches a paywall on. */
+/**
+ * The mode this build was made with. Anything but `test` or `stripe` is `off`, so a typo never switches a paywall on.
+ * `stripe` is real billing through Stripe's hosted pages (D-082): it needs the billing function deployed, which is
+ * owner-gated, and a release build does not accept it yet.
+ */
 export function billingMode(
   value: unknown = import.meta.env.VITE_BILLING,
 ): BillingMode {
-  return value === 'test' ? 'test' : 'off'
+  return value === 'test' || value === 'stripe' ? value : 'off'
 }
 
 export const PLAN_IDS = ['plus_monthly', 'plus_yearly'] as const
@@ -82,7 +86,7 @@ export function isLocked(
   mode: BillingMode,
   entitlement: Entitlement,
 ): boolean {
-  return mode === 'test' && item.access === 'premium' && !entitlement.premium
+  return mode !== 'off' && item.access === 'premium' && !entitlement.premium
 }
 
 /**

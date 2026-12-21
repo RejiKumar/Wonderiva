@@ -332,6 +332,8 @@
     "parentsLead": "Wonder Plus ouvre toutes les histoires et chansons. Un adulte le gère dans l’espace du compte.",
     "manage": "Gérer Wonder Plus",
     "testBanner": "Mode test. Aucun vrai paiement n’est prélevé et rien ici n’est un vrai achat.",
+    "manageBilling": "Gérer ou résilier l’abonnement",
+    "checkoutError": "La page de paiement n’a pas pu s’ouvrir. Veuillez réessayer.",
     "feature1": "Toutes les histoires et chansons, y compris celles de Plus",
     "feature2": "Sans publicité, sans suivi et sans chat, comme la partie gratuite",
     "feature3": "Annulation possible à tout moment. Plus reste ouvert jusqu’à la fin de la période payée",

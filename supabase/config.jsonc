@@ -491,6 +491,11 @@
   "functions": {
     "delete-account": {
       "verify_jwt": true
+    },
+    // D-082: Stripe calls /webhook with no Supabase token. The function checks Stripe's signature there, and the
+    // caller's token on /checkout and /portal, itself (supabase/functions/billing/handler.ts).
+    "billing": {
+      "verify_jwt": false
     }
   },
 

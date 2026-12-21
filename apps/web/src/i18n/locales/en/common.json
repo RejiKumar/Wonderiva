@@ -398,6 +398,8 @@
     "parentsLead": "Wonder Plus opens every story and song. A grown-up manages it in the account area.",
     "manage": "Manage Wonder Plus",
     "testBanner": "Test mode. No real payment is taken, and nothing here is a real purchase.",
+    "manageBilling": "Manage or cancel the subscription",
+    "checkoutError": "The payment page could not be opened. Please try again.",
     "feature1": "Every story and song, including the Plus ones",
     "feature2": "No ads, no tracking and no chat, just like the free part",
     "feature3": "Cancel any time. Plus stays open until the end of the period that was paid for",

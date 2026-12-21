@@ -332,6 +332,8 @@
     "parentsLead": "Wonder Plus abre todos los cuentos y canciones. Un adulto lo gestiona en el área de la cuenta.",
     "manage": "Gestionar Wonder Plus",
     "testBanner": "Modo de prueba. No se cobra dinero real y nada aquí es una compra real.",
+    "manageBilling": "Gestionar o cancelar la suscripción",
+    "checkoutError": "No se pudo abrir la página de pago. Inténtalo de nuevo.",
     "feature1": "Todos los cuentos y canciones, también los de Plus",
     "feature2": "Sin anuncios, sin seguimiento y sin chat, igual que la parte gratuita",
     "feature3": "Cancela cuando quieras. Plus sigue abierto hasta el final del periodo pagado",

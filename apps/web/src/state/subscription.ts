@@ -67,6 +67,17 @@ function write(subscription: Subscription | null) {
   changed()
 }
 
+/**
+ * Keeps what the grown-up's account reports (or nothing) on this device. Only the sync of a signed-in grown-up calls
+ * it (`syncSubscription`): a record of a provider other than Stripe is never replaced by it, and none is made from
+ * the page.
+ */
+export function saveSubscription(subscription: Subscription | null): void {
+  if (subscription && subscription.provider !== 'stripe') return
+  if (!subscription && readSubscription()?.provider !== 'stripe') return
+  write(subscription)
+}
+
 /** Starts a TEST subscription. Refused (false) unless this build has test billing. Takes no money. */
 export function startTestSubscription(
   plan: PlanId,

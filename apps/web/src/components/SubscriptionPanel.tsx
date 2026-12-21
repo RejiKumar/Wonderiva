@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PLANS, planById, type PlanId } from '../lib/billing'
 import {
@@ -6,19 +7,67 @@ import {
   startTestSubscription,
   useAccess,
 } from '../state/subscription'
+import { getSupabase } from '../lib/supabase'
+import {
+  openPortal,
+  startCheckout,
+  syncSubscription,
+  type Address,
+} from '../lib/stripeBilling'
 import { useUiLang } from '../state/useCatalogue'
 import Button from './Button'
 import ParentPanel from './ParentPanel'
 
 /**
  * Wonder Plus for the grown-up (SUB-3..SUB-5). Shown only where billing is on; with billing off the product has no
- * paywall and so nothing to manage. The test checkout takes no money (D-081) and says so.
+ * paywall and so nothing to manage. The test checkout takes no money (D-081) and says so. With Stripe billing (D-082)
+ * the same panel sends the grown-up to Stripe's own pages to pay and to manage, and shows what their account holds.
  */
 export default function SubscriptionPanel() {
   const { t } = useTranslation()
   const ui = useUiLang()
   const { mode, subscription, entitlement } = useAccess()
+  const [failed, setFailed] = useState(false)
+  const real = mode === 'stripe'
+
+  // The account is the record of a real subscription: read it when the panel opens, and a few times after a return
+  // from Stripe, because the news of a payment can reach the account a moment after the grown-up does.
+  useEffect(() => {
+    if (!real) return
+    let stop = false
+    const back = new URLSearchParams(window.location.search).get('plus')
+    const read = async (left: number) => {
+      let client
+      try {
+        client = getSupabase()
+      } catch {
+        return
+      }
+      const result = await syncSubscription(client)
+      if (!stop && back === 'success' && result !== 'saved' && left > 0)
+        window.setTimeout(() => void read(left - 1), 3000)
+    }
+    void read(back === 'success' ? 5 : 0)
+    return () => {
+      stop = true
+    }
+  }, [real])
+
   if (mode === 'off') return null
+
+  async function go(
+    ask: (c: ReturnType<typeof getSupabase>) => Promise<Address>,
+  ) {
+    setFailed(false)
+    let result: Address = { ok: false }
+    try {
+      result = await ask(getSupabase())
+    } catch {
+      // the client could not be made: the same answer as a refusal
+    }
+    if (result.ok) window.location.assign(result.url)
+    else setFailed(true)
+  }
 
   const money = (value: number, currency: string) =>
     new Intl.NumberFormat(ui, { style: 'currency', currency }).format(value)
@@ -39,13 +88,15 @@ export default function SubscriptionPanel() {
   return (
     <ParentPanel title={t('plus.name')} className="md:col-span-2">
       <div data-testid="plus-panel">
-        <p
-          role="note"
-          data-testid="test-billing"
-          className="rounded-[var(--radius-sm)] border border-[var(--color-hairline)] p-3 font-semibold"
-        >
-          {t('plus.testBanner')}
-        </p>
+        {real ? null : (
+          <p
+            role="note"
+            data-testid="test-billing"
+            className="rounded-[var(--radius-sm)] border border-[var(--color-hairline)] p-3 font-semibold"
+          >
+            {t('plus.testBanner')}
+          </p>
+        )}
         <ul className="mt-3 list-disc ps-6">
           <li>{t('plus.feature1')}</li>
           <li>{t('plus.feature2')}</li>
@@ -66,7 +117,26 @@ export default function SubscriptionPanel() {
           ) : null}
         </p>
 
-        {state === 'active' ? (
+        {real && subscription ? (
+          <Button
+            data-testid="plus-manage"
+            variant="parent"
+            onClick={() => void go(openPortal)}
+          >
+            {t('plus.manageBilling')}
+          </Button>
+        ) : null}
+        {failed ? (
+          <p
+            role="alert"
+            data-testid="plus-error"
+            className="mt-3 font-semibold"
+          >
+            {t('plus.checkoutError')}
+          </p>
+        ) : null}
+
+        {!real && state === 'active' ? (
           <Button
             data-testid="plus-cancel"
             variant="parent"
@@ -75,7 +145,7 @@ export default function SubscriptionPanel() {
             {t('plus.cancel')}
           </Button>
         ) : null}
-        {state === 'canceling' ? (
+        {!real && state === 'canceling' ? (
           <Button
             data-testid="plus-resume"
             variant="parent"
@@ -108,7 +178,11 @@ export default function SubscriptionPanel() {
                   variant="parent"
                   className="mt-2"
                   aria-label={`${t('plus.start')}: ${planById(plan.id) ? planName(plan.id) : ''}`}
-                  onClick={() => startTestSubscription(plan.id)}
+                  onClick={() =>
+                    real
+                      ? void go((c) => startCheckout(c, plan.id))
+                      : startTestSubscription(plan.id)
+                  }
                 >
                   {t('plus.start')}
                 </Button>

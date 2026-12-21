@@ -332,6 +332,8 @@
     "parentsLead": "Wonder Plus 会打开所有故事和歌曲。由大人在账户区管理。",
     "manage": "管理 Wonder Plus",
     "testBanner": "测试模式。不会扣任何真实款项，这里的一切都不是真实购买。",
+    "manageBilling": "管理或取消订阅",
+    "checkoutError": "无法打开付款页面。请重试。",
     "feature1": "所有故事和歌曲，包括 Plus 内容",
     "feature2": "没有广告、没有追踪、没有聊天，和免费部分一样",
     "feature3": "随时可取消。已付费的期限结束前 Plus 一直开放",
