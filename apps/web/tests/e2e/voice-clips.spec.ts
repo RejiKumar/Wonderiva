@@ -90,53 +90,77 @@ const LANGS = [
 const path = (src: string) => new URL(src).pathname
 
 test.describe('recorded stories', () => {
-  for (const lang of LANGS) {
-    test(`every page of every story in ${lang}, in both voices, is fetched, decoded and played to its end in order`, async ({
-      page,
-    }) => {
-      test.setTimeout(600_000)
-      await listen(page)
-      let played = 0
-      for (const [slug, langs] of Object.entries(manifest.clips)) {
-        for (const voice of VOICES) {
-          const clips = langs[lang]?.[voice]
-          if (!clips?.pages) continue
-          await page.goto(`/en/stories/${slug}`)
-          await page.getByTestId(`lang-${lang}`).click()
-          await expect(page.getByTestId(`lang-${lang}`)).toHaveAttribute(
-            'aria-pressed',
-            'true',
-          )
-          await expect(page.getByTestId('story-text')).toBeVisible()
-          await page.getByTestId(`voice-${voice}`).click()
-          await page.evaluate(() => (window.__heard = []))
-          await page.getByTestId('read-aloud').click()
-          await page.getByTestId('story-end').waitFor({ timeout: 120_000 })
-          const got = await heard(page)
-          expect(
-            got.map((h) => path(h.src)),
-            `${slug} in ${lang}, ${voice}`,
-          ).toEqual(clips.pages.map((c) => `/${c.src}`))
-          got.forEach((h, i) => {
-            const recorded = clips.pages![i]!.seconds
-            expect(h.ended, `${h.src} played to its end`).toBe(true)
-            // the length the browser decoded is the length that was recorded
+  // One test for each language and voice: a language's recordings last over ten minutes in English, longer than one
+  // test may take on a slow machine, and a stall in one voice then fails only that voice.
+  for (const lang of LANGS)
+    for (const only of VOICES) {
+      test(`every page of every story in ${lang}, in the ${only} voice, is fetched, decoded and played to its end in order`, async ({
+        page,
+      }) => {
+        test.setTimeout(600_000)
+        await listen(page)
+        let played = 0
+        for (const [slug, langs] of Object.entries(manifest.clips)) {
+          for (const voice of [only]) {
+            const clips = langs[lang]?.[voice]
+            if (!clips?.pages) continue
+            await page.goto(`/en/stories/${slug}`)
+            await page.getByTestId(`lang-${lang}`).click()
+            await expect(page.getByTestId(`lang-${lang}`)).toHaveAttribute(
+              'aria-pressed',
+              'true',
+            )
+            await expect(page.getByTestId('story-text')).toBeVisible()
+            await page.getByTestId(`voice-${voice}`).click()
+            await page.evaluate(() => (window.__heard = []))
+            await page.getByTestId('read-aloud').click()
+            await page
+              .getByTestId('story-end')
+              .waitFor({ timeout: 120_000 })
+              .catch(async (error: unknown) => {
+                // say where the reading stopped, so that a failure on a slow machine can be told from a real one
+                const state = await heard(page)
+                  .then((all) =>
+                    all.map((h) => ({
+                      src: h.src.split('/').pop(),
+                      duration: h.duration,
+                      ended: h.ended,
+                      paused: h.paused,
+                      updates: h.samples.length,
+                      last: h.samples.at(-1),
+                    })),
+                  )
+                  .catch(() => 'the page was gone')
+                throw new Error(
+                  `${slug} in ${lang}, ${voice}: the reading did not reach its end. Clips heard: ${JSON.stringify(state)}`,
+                  { cause: error },
+                )
+              })
+            const got = await heard(page)
             expect(
-              Math.abs(h.duration - recorded),
-              `${h.src} length`,
-            ).toBeLessThan(0.6)
-            played++
-          })
+              got.map((h) => path(h.src)),
+              `${slug} in ${lang}, ${voice}`,
+            ).toEqual(clips.pages.map((c) => `/${c.src}`))
+            got.forEach((h, i) => {
+              const recorded = clips.pages![i]!.seconds
+              expect(h.ended, `${h.src} played to its end`).toBe(true)
+              // the length the browser decoded is the length that was recorded
+              expect(
+                Math.abs(h.duration - recorded),
+                `${h.src} length`,
+              ).toBeLessThan(0.6)
+              played++
+            })
+          }
         }
-      }
-      // all that was recorded in this language was played, none left out
-      const recorded = Object.values(manifest.clips).flatMap((langs) =>
-        VOICES.flatMap((v) => langs[lang]?.[v]?.pages ?? []),
-      )
-      expect(recorded.length).toBeGreaterThan(0)
-      expect(played).toBe(recorded.length)
-    })
-  }
+        // all that was recorded in this language was played, none left out
+        const recorded = Object.values(manifest.clips).flatMap((langs) =>
+          [only].flatMap((v) => langs[lang]?.[v]?.pages ?? []),
+        )
+        expect(recorded.length).toBeGreaterThan(0)
+        expect(played).toBe(recorded.length)
+      })
+    }
 
   test('Stop ends the recording, and the next page does not start', async ({
     page,
