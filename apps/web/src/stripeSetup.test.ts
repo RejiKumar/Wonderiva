@@ -89,6 +89,8 @@ describe('the setup', () => {
       '/products',
       '/prices',
       '/prices',
+      '/prices',
+      '/prices',
       '/billing_portal/configurations',
     ])
     const prices = writes(s.calls).filter((c) => c.path === '/prices')
@@ -96,12 +98,20 @@ describe('the setup', () => {
     expect(prices[0]!.body!.get('unit_amount')).toBe('499')
     expect(prices[1]!.body!.get('recurring[interval]')).toBe('year')
     expect(prices[1]!.body!.get('unit_amount')).toBe('3999')
+    expect(prices[2]!.body!.get('unit_amount')).toBe('199')
+    expect(prices[2]!.body!.get('lookup_key')).toBe('wonder_plus_monthly_lower')
+    expect(prices[3]!.body!.get('unit_amount')).toBe('1499')
     expect(ids).toEqual({
       wonder_plus_monthly: 'price_wonder_plus_monthly',
       wonder_plus_yearly: 'price_wonder_plus_yearly',
+      wonder_plus_monthly_lower: 'price_wonder_plus_monthly_lower',
+      wonder_plus_yearly_lower: 'price_wonder_plus_yearly_lower',
     })
     expect(said.join('\n')).toContain(
-      'STRIPE_PRICE_PLUS_MONTHLY=price_wonder_plus_monthly',
+      'STRIPE_PRICE_PLUS_MONTHLY=price_wonder_plus_monthly\n',
+    )
+    expect(said.join('\n')).toContain(
+      'STRIPE_PRICE_PLUS_YEARLY_LOWER=price_wonder_plus_yearly_lower',
     )
     expect(said.join('\n')).not.toContain(KEY)
   })
@@ -122,6 +132,18 @@ describe('the setup', () => {
           unit_amount: 3999,
           currency: 'usd',
         },
+        {
+          id: 'price_ml',
+          lookup_key: 'wonder_plus_monthly_lower',
+          unit_amount: 199,
+          currency: 'usd',
+        },
+        {
+          id: 'price_yl',
+          lookup_key: 'wonder_plus_yearly_lower',
+          unit_amount: 1499,
+          currency: 'usd',
+        },
       ],
     })
     const ids = await run({
@@ -133,6 +155,8 @@ describe('the setup', () => {
     expect(ids).toEqual({
       wonder_plus_monthly: 'price_m',
       wonder_plus_yearly: 'price_y',
+      wonder_plus_monthly_lower: 'price_ml',
+      wonder_plus_yearly_lower: 'price_yl',
     })
     expect(writes(s.calls).map((c) => c.path)).toEqual([
       '/billing_portal/configurations',
@@ -198,4 +222,42 @@ describe('the setup', () => {
     expect((error as Error).message).toContain('Invalid API Key')
     expect((error as Error).message).not.toContain(KEY)
   })
+})
+
+describe('the lower regional tier (D-083)', () => {
+  it('makes the lower prices at the amounts given, in the same currency', async () => {
+    const s = stripe()
+    await run({
+      key: KEY,
+      fetch: s.fetch,
+      apply: true,
+      lowerMonthly: '149',
+      lowerYearly: '999',
+      say: () => {},
+    })
+    const made = (key: string) =>
+      writes(s.calls).find(
+        (c) => c.path === '/prices' && c.body!.get('lookup_key') === key,
+      )!.body!
+    expect(made('wonder_plus_monthly_lower').get('unit_amount')).toBe('149')
+    expect(made('wonder_plus_yearly_lower').get('unit_amount')).toBe('999')
+    expect(made('wonder_plus_monthly_lower').get('currency')).toBe('usd')
+  })
+
+  it.each(['0', '1.5', 'cheap'])(
+    'refuses the lower amount %s before making anything',
+    async (amount) => {
+      const s = stripe()
+      await expect(
+        run({
+          key: KEY,
+          fetch: s.fetch,
+          apply: true,
+          lowerYearly: amount,
+          say: () => {},
+        }),
+      ).rejects.toThrow(/whole number of cents/)
+      expect(writes(s.calls)).toEqual([])
+    },
+  )
 })

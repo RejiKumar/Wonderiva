@@ -6,6 +6,8 @@
  *   STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-test-setup.mjs            says what it would make, makes nothing
  *   STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-test-setup.mjs --apply    makes it
  *   --monthly=499 --yearly=3999   amounts in the smallest unit (cents); the defaults are the placeholder prices
+ *   --lower-monthly=199 --lower-yearly=1499   the same for the lower regional tier (D-083, the countries of
+ *                                 LOWER_TIER_COUNTRIES in the billing function)
  *   --currency=usd
  *
  * Owner-run, owner-approved: it writes to the Stripe account whose key it is given. It refuses a live key (`sk_live_`
@@ -20,8 +22,30 @@ import { pathToFileURL } from "node:url";
 const API = "https://api.stripe.com/v1";
 export const PRODUCT_KEY = "wonder_plus";
 export const PRICES = [
-  { lookup: "wonder_plus_monthly", interval: "month", amount: 499 },
-  { lookup: "wonder_plus_yearly", interval: "year", amount: 3999 },
+  {
+    lookup: "wonder_plus_monthly",
+    interval: "month",
+    amount: 499,
+    setting: "STRIPE_PRICE_PLUS_MONTHLY",
+  },
+  {
+    lookup: "wonder_plus_yearly",
+    interval: "year",
+    amount: 3999,
+    setting: "STRIPE_PRICE_PLUS_YEARLY",
+  },
+  {
+    lookup: "wonder_plus_monthly_lower",
+    interval: "month",
+    amount: 199,
+    setting: "STRIPE_PRICE_PLUS_MONTHLY_LOWER",
+  },
+  {
+    lookup: "wonder_plus_yearly_lower",
+    interval: "year",
+    amount: 1499,
+    setting: "STRIPE_PRICE_PLUS_YEARLY_LOWER",
+  },
 ];
 
 /** A key may be used only if it is a test key. Anything else, including an empty one, is refused. */
@@ -60,6 +84,8 @@ export async function run({
   apply = false,
   monthly,
   yearly,
+  lowerMonthly,
+  lowerYearly,
   currency = "usd",
   say = console.log,
 }) {
@@ -67,7 +93,12 @@ export async function run({
     throw new Error(
       "A Stripe TEST key is needed in STRIPE_SECRET_KEY (it starts with sk_test_). A live key is refused.",
     );
-  const amounts = { wonder_plus_monthly: monthly, wonder_plus_yearly: yearly };
+  const amounts = {
+    wonder_plus_monthly: monthly,
+    wonder_plus_yearly: yearly,
+    wonder_plus_monthly_lower: lowerMonthly,
+    wonder_plus_yearly_lower: lowerYearly,
+  };
   // every amount is checked before anything is made, so that a typo leaves no product behind
   const cents = {};
   for (const plan of PRICES) {
@@ -157,13 +188,13 @@ export async function run({
       "portal: would make a configuration (cancel at period end, update card, invoices)",
     );
 
-  if (ids.wonder_plus_monthly && ids.wonder_plus_yearly) {
+  if (Object.keys(ids).length) {
     say("");
     say(
       "Set these as the billing function’s settings (they are identifiers, not secrets):",
     );
-    say(`  STRIPE_PRICE_PLUS_MONTHLY=${ids.wonder_plus_monthly}`);
-    say(`  STRIPE_PRICE_PLUS_YEARLY=${ids.wonder_plus_yearly}`);
+    for (const plan of PRICES)
+      if (ids[plan.lookup]) say(`  ${plan.setting}=${ids[plan.lookup]}`);
   }
   if (!apply) say("\nNothing was made. Run again with --apply to make it.");
   return ids;
@@ -177,6 +208,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     apply: process.argv.includes("--apply"),
     monthly: arg("monthly"),
     yearly: arg("yearly"),
+    lowerMonthly: arg("lower-monthly"),
+    lowerYearly: arg("lower-yearly"),
     currency: arg("currency") ?? "usd",
   }).catch((error) => {
     console.error(error.message);

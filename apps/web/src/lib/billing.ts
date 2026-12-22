@@ -105,6 +105,31 @@ export function periodEnd(plan: Plan, from: Date): Date {
   return end
 }
 
+/** Currencies that have no minor unit: Stripe counts them in whole units, the others in hundredths (D-083). */
+const WHOLE_UNIT = new Set([
+  'bif',
+  'clp',
+  'djf',
+  'gnf',
+  'jpy',
+  'kmf',
+  'krw',
+  'mga',
+  'pyg',
+  'rwf',
+  'ugx',
+  'vnd',
+  'vuv',
+  'xaf',
+  'xof',
+  'xpf',
+])
+
+/** An amount as Stripe counts it (the smallest unit of its currency), in the unit people say it in. */
+export function majorUnits(amount: number, currency: string): number {
+  return WHOLE_UNIT.has(currency.toLowerCase()) ? amount : amount / 100
+}
+
 export function planById(id: string): Plan | undefined {
   return PLANS.find((p) => p.id === id)
 }

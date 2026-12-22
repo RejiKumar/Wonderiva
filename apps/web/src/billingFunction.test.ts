@@ -2,8 +2,11 @@ import { createHmac } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import {
   handle,
+  countryOf,
+  priceFor,
   signatureOk,
   statusOf,
+  tierOf,
   TOLERANCE,
   type Dependencies,
   type Row,
@@ -637,5 +640,211 @@ describe('the webhook', () => {
     const said = (await r.text()) + t.logs.join('\n')
     for (const secret of [SK, WHSEC, SERVICE, ANON])
       expect(said).not.toContain(secret)
+  })
+})
+
+// D-083: regional prices. What a tier costs is set in Stripe; the function only chooses the price id.
+describe('regional prices', () => {
+  const LOW_M = 'price_monthly_lower'
+  const LOW_Y = 'price_yearly_lower'
+  const tiered = {
+    STRIPE_PRICE_PLUS_MONTHLY_LOWER: LOW_M,
+    STRIPE_PRICE_PLUS_YEARLY_LOWER: LOW_Y,
+  }
+  const from = (
+    route: string,
+    body: unknown,
+    headers: Record<string, string> = {},
+  ) => post(route, body, { Authorization: TOKEN, ...headers })
+  const priced = (c: Call) => {
+    const id = decodeURIComponent(c.url.split('/prices/')[1] ?? '')
+    const amounts: Record<string, number> = {
+      [MONTHLY]: 499,
+      [YEARLY]: 3999,
+      [LOW_M]: 199,
+      [LOW_Y]: 1499,
+    }
+    return { status: 200, body: { unit_amount: amounts[id], currency: 'usd' } }
+  }
+
+  it('tells the countries of the lower tier from the others', () => {
+    expect(tierOf('IN')).toBe('lower')
+    expect(tierOf('BR')).toBe('lower')
+    expect(tierOf('DE')).toBe('standard')
+    expect(tierOf('US')).toBe('standard')
+    expect(tierOf(null)).toBe('standard')
+    expect(tierOf('ZZ')).toBe('standard')
+    expect(tierOf('in')).toBe('standard') // codes are made upper case before they are asked about
+  })
+
+  it('believes the platform’s header before the caller’s hint, and ignores a hint that is not a country', () => {
+    const t = setup()
+    const withHeader = (h: Record<string, string>) =>
+      new Request('https://f.example/', { method: 'POST', headers: h })
+    expect(countryOf(withHeader({ 'cf-ipcountry': 'in' }), t.deps, 'DE')).toBe(
+      'IN',
+    )
+    expect(countryOf(withHeader({}), t.deps, 'br')).toBe('BR')
+    for (const bad of ['India', 'I', '1N', '', 42, null, undefined, {}])
+      expect(countryOf(withHeader({}), t.deps, bad)).toBeNull()
+    for (const bad of ['XXX', '', 'T'])
+      expect(
+        countryOf(withHeader({ 'cf-ipcountry': bad }), t.deps, null),
+      ).toBeNull()
+  })
+
+  it('takes the country from the header the settings name', () => {
+    const t = setup({ env: { COUNTRY_HEADER: 'x-country' } })
+    const r = new Request('https://f.example/', {
+      method: 'POST',
+      headers: { 'x-country': 'IN', 'cf-ipcountry': 'DE' },
+    })
+    expect(countryOf(r, t.deps, null)).toBe('IN')
+  })
+
+  it('uses the price of the tier, and the standard one where the tier has none', () => {
+    const t = setup({ env: tiered })
+    expect(priceFor(t.deps, 'plus_monthly', 'lower')).toBe(LOW_M)
+    expect(priceFor(t.deps, 'plus_yearly', 'lower')).toBe(LOW_Y)
+    expect(priceFor(t.deps, 'plus_monthly', 'standard')).toBe(MONTHLY)
+    const bare = setup()
+    expect(priceFor(bare.deps, 'plus_monthly', 'lower')).toBe(MONTHLY)
+    const none = setup({ env: { STRIPE_PRICE_PLUS_MONTHLY: undefined } })
+    expect(priceFor(none.deps, 'plus_monthly', 'standard')).toBeNull()
+  })
+
+  it.each([
+    ['a header of the lower tier', { 'cf-ipcountry': 'IN' }, undefined, LOW_M],
+    [
+      'a header of the standard tier',
+      { 'cf-ipcountry': 'DE' },
+      undefined,
+      MONTHLY,
+    ],
+    [
+      'a header over a hint that says otherwise',
+      { 'cf-ipcountry': 'DE' },
+      'IN',
+      MONTHLY,
+    ],
+    ['no header and a hint of the lower tier', {}, 'IN', LOW_M],
+    ['no header and no hint', {}, undefined, MONTHLY],
+    ['no header and a hint that is not a country', {}, 'free', MONTHLY],
+  ])('checkout: %s', async (_, headers, hint, expected) => {
+    const t = setup({ env: tiered })
+    const r = await handle(
+      from('checkout', { plan: 'plus_monthly', country: hint }, headers),
+      t.deps,
+    )
+    expect(r.status).toBe(200)
+    expect(t.calls[0]!.body!.get('line_items[0][price]')).toBe(expected)
+  })
+
+  it('checkout: the yearly plan of the lower tier, and the standard price where the tier has no price set', async () => {
+    const t = setup({ env: tiered })
+    await handle(
+      from('checkout', { plan: 'plus_yearly' }, { 'cf-ipcountry': 'NG' }),
+      t.deps,
+    )
+    expect(t.calls[0]!.body!.get('line_items[0][price]')).toBe(LOW_Y)
+    const u = setup()
+    await handle(
+      from('checkout', { plan: 'plus_yearly' }, { 'cf-ipcountry': 'NG' }),
+      u.deps,
+    )
+    expect(u.calls[0]!.body!.get('line_items[0][price]')).toBe(YEARLY)
+  })
+
+  it('says what each plan costs this grown-up, from Stripe’s own prices', async () => {
+    const t = setup({ env: tiered, stripe: priced })
+    const r = await handle(from('prices', { country: 'IN' }), t.deps)
+    expect(r.status).toBe(200)
+    expect(await read(r)).toEqual({
+      tier: 'lower',
+      plans: [
+        { id: 'plus_monthly', amount: 199, currency: 'usd' },
+        { id: 'plus_yearly', amount: 1499, currency: 'usd' },
+      ],
+    })
+    expect(t.calls.map((c) => [c.method, c.url])).toEqual([
+      ['GET', `https://api.stripe.com/v1/prices/${LOW_M}`],
+      ['GET', `https://api.stripe.com/v1/prices/${LOW_Y}`],
+    ])
+    const standard = setup({ env: tiered, stripe: priced })
+    const s = await read(
+      await handle(from('prices', {}, { 'cf-ipcountry': 'DE' }), standard.deps),
+    )
+    expect(s.tier).toBe('standard')
+    expect(s.plans.map((p: { amount: number }) => p.amount)).toEqual([
+      499, 3999,
+    ])
+  })
+
+  it('shows what checkout charges: the same inputs give the same tier', async () => {
+    const t = setup({ env: tiered, stripe: priced })
+    const shown = await read(
+      await handle(from('prices', { country: 'KE' }), t.deps),
+    )
+    const u = setup({ env: tiered })
+    await handle(
+      from('checkout', { plan: 'plus_monthly', country: 'KE' }),
+      u.deps,
+    )
+    expect(shown.tier).toBe('lower')
+    expect(u.calls[0]!.body!.get('line_items[0][price]')).toBe(LOW_M)
+  })
+
+  it('needs a signed-in grown-up for prices, and asks Stripe for nothing otherwise', async () => {
+    const t = setup({ env: tiered, stripe: priced })
+    const r = await handle(post('prices', {}, {}), t.deps)
+    expect(r.status).toBe(401)
+    expect(t.calls).toEqual([])
+  })
+
+  it('fails closed when Stripe cannot say a price, without saying why', async () => {
+    const t = setup({
+      stripe: () => ({
+        status: 404,
+        body: { error: { message: 'No such price' } },
+      }),
+    })
+    const r = await handle(from('prices', {}), t.deps)
+    expect(r.status).toBe(502)
+    expect(await read(r)).toEqual({ error: 'Could not start' })
+    const bad = setup({
+      stripe: () => ({ status: 200, body: { unit_amount: 'free' } }),
+    })
+    expect((await handle(from('prices', {}), bad.deps)).status).toBe(502)
+    const missing = setup({
+      env: { STRIPE_PRICE_PLUS_YEARLY: undefined },
+      stripe: priced,
+    })
+    expect((await handle(from('prices', {}), missing.deps)).status).toBe(500)
+  })
+
+  it('records a subscription at a lower-tier price as the same plan', async () => {
+    const lowerSub = subscription({
+      items: { data: [{ current_period_end: END, price: { id: LOW_Y } }] },
+    })
+    const t = setup({
+      env: tiered,
+      stripe: () => ({ status: 200, body: lowerSub }),
+    })
+    await handle(hook(event('customer.subscription.created')), t.deps)
+    expect(t.written[0]).toMatchObject({
+      plan: 'plus_yearly',
+      status: 'active',
+    })
+  })
+
+  it('logs and answers without the country', async () => {
+    const t = setup({ env: tiered, stripe: priced })
+    const r = await handle(
+      from('prices', { country: 'IN' }, { 'cf-ipcountry': 'IN' }),
+      t.deps,
+    )
+    expect(
+      t.logs.join('\n') + (await r.text()).replace(/"tier":"lower"/, ''),
+    ).not.toMatch(/\bIN\b/)
   })
 })

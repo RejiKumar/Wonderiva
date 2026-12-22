@@ -67,6 +67,99 @@ export interface Dependencies {
 export const PLAN_KEYS = ['plus_monthly', 'plus_yearly'] as const
 type PlanKey = (typeof PLAN_KEYS)[number]
 
+/**
+ * Regional prices (D-083). A grown-up pays the price of the tier of their country: `standard`, or `lower` where
+ * the standard price is out of reach for most families. What a tier costs is set in Stripe, not here: each tier has its
+ * own price ids in the function's settings (`STRIPE_PRICE_PLUS_MONTHLY`, `..._YEARLY`, and the same with `_LOWER`),
+ * and a tier with no price set uses the standard one, so a missing setting never stops a sale or a payment.
+ */
+export const TIERS = ['standard', 'lower'] as const
+export type Tier = (typeof TIERS)[number]
+
+/**
+ * The countries of the lower tier. A placeholder list, an owner decision (D-083): countries where the average income
+ * makes the standard price a large part of a month's wage. Codes are ISO 3166-1 alpha-2.
+ */
+export const LOWER_TIER_COUNTRIES: ReadonlySet<string> = new Set([
+  'AR',
+  'BD',
+  'BO',
+  'BR',
+  'CO',
+  'EC',
+  'EG',
+  'ET',
+  'GH',
+  'ID',
+  'IN',
+  'KE',
+  'LK',
+  'MA',
+  'MM',
+  'MX',
+  'NG',
+  'NP',
+  'PE',
+  'PH',
+  'PK',
+  'PY',
+  'RW',
+  'SN',
+  'TH',
+  'TN',
+  'TR',
+  'TZ',
+  'UA',
+  'UG',
+  'VN',
+  'ZA',
+  'ZM',
+])
+
+const COUNTRY = /^[A-Za-z]{2}$/
+
+/**
+ * The country of the request, as a code, or null. The platform's own measurement (a header the edge sets from the
+ * address of the caller, `cf-ipcountry` unless `COUNTRY_HEADER` names another) is believed first. Only where there
+ * is none is the hint the app sends from the device's language setting used: a hint is the caller's word, so it can
+ * only lower the price for someone who says so. That is accepted for a price tier (D-083); it is never used for
+ * anything else, and the country is neither stored nor logged.
+ */
+export function countryOf(
+  req: Request,
+  deps: Dependencies,
+  hint: unknown,
+): string | null {
+  const measured = req.headers.get(deps.env('COUNTRY_HEADER') || 'cf-ipcountry')
+  if (measured && COUNTRY.test(measured.trim()))
+    return measured.trim().toUpperCase()
+  if (typeof hint === 'string' && COUNTRY.test(hint)) return hint.toUpperCase()
+  return null
+}
+
+export function tierOf(country: string | null): Tier {
+  return country && LOWER_TIER_COUNTRIES.has(country) ? 'lower' : 'standard'
+}
+
+const PRICE_SETTING: Record<PlanKey, string> = {
+  plus_monthly: 'STRIPE_PRICE_PLUS_MONTHLY',
+  plus_yearly: 'STRIPE_PRICE_PLUS_YEARLY',
+}
+
+/** The Stripe price id for a plan in a tier: the tier's own, else the standard one, else none. */
+export function priceFor(
+  deps: Dependencies,
+  plan: PlanKey,
+  tier: Tier,
+): string | null {
+  const base = PRICE_SETTING[plan]
+  return (
+    (tier === 'lower' ? deps.env(`${base}_LOWER`) : undefined) ||
+    deps.env(base) ||
+    null
+  )
+}
+
 /** How old a signed event may be before it is refused, in seconds (Stripe's own default). */
 export const TOLERANCE = 300
 
@@ -186,8 +279,10 @@ interface StripeSubscription {
 function planOf(deps: Dependencies, sub: StripeSubscription): PlanKey | null {
   const price = sub.items?.data?.[0]?.price?.id
   if (!price) return null
-  if (price === deps.env('STRIPE_PRICE_PLUS_MONTHLY')) return 'plus_monthly'
-  if (price === deps.env('STRIPE_PRICE_PLUS_YEARLY')) return 'plus_yearly'
+  // a price of any tier is the same plan
+  for (const plan of PLAN_KEYS)
+    for (const setting of [PRICE_SETTING[plan], `${PRICE_SETTING[plan]}_LOWER`])
+      if (price === deps.env(setting)) return plan
   return null
 }
 
@@ -258,7 +353,12 @@ export async function handle(
     })
 
   const route = new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop()
-  if (route !== 'checkout' && route !== 'portal' && route !== 'webhook')
+  if (
+    route !== 'checkout' &&
+    route !== 'portal' &&
+    route !== 'prices' &&
+    route !== 'webhook'
+  )
     return json({ error: 'Not found' }, 404)
 
   const supabaseUrl = deps.env('SUPABASE_URL')
@@ -290,6 +390,42 @@ export async function handle(
     }
     const back = site.replace(/\/+$/, '')
 
+    if (route === 'prices') {
+      // what each plan costs this grown-up, from Stripe's own price, so that what is shown is what is charged
+      let hint: unknown
+      try {
+        hint = ((await req.json()) as { country?: unknown }).country
+      } catch {
+        hint = undefined
+      }
+      const tier = tierOf(countryOf(req, deps, hint))
+      const plans: Array<{ id: PlanKey; amount: number; currency: string }> = []
+      for (const id of PLAN_KEYS) {
+        const price = priceFor(deps, id, tier)
+        if (!price) {
+          deps.log('billing: a price is not configured')
+          return json({ error: 'Server is not configured' }, 500)
+        }
+        const got = await stripeCall(
+          deps,
+          'GET',
+          `/prices/${encodeURIComponent(price)}`,
+        )
+        const amount = got.body.unit_amount
+        const currency = got.body.currency
+        if (
+          !got.ok ||
+          typeof amount !== 'number' ||
+          typeof currency !== 'string'
+        ) {
+          deps.log('billing: a price could not be read from the provider')
+          return json({ error: 'Could not start' }, 502)
+        }
+        plans.push({ id, amount, currency })
+      }
+      return json({ tier, plans }, 200)
+    }
+
     if (route === 'portal') {
       const customer = row?.provider_ref
       if (typeof customer !== 'string' || !customer)
@@ -303,17 +439,20 @@ export async function handle(
 
     // checkout
     let plan: unknown
+    let hint: unknown
     try {
-      plan = ((await req.json()) as { plan?: unknown }).plan
+      const asked = (await req.json()) as { plan?: unknown; country?: unknown }
+      plan = asked.plan
+      hint = asked.country
     } catch {
       return json({ error: 'Bad request' }, 400)
     }
     if (!PLAN_KEYS.includes(plan as PlanKey))
       return json({ error: 'Bad request' }, 400)
-    const price = deps.env(
-      plan === 'plus_monthly'
-        ? 'STRIPE_PRICE_PLUS_MONTHLY'
-        : 'STRIPE_PRICE_PLUS_YEARLY',
+    const price = priceFor(
+      deps,
+      plan as PlanKey,
+      tierOf(countryOf(req, deps, hint)),
     )
     if (!price) {
       deps.log('billing: a price is not configured')

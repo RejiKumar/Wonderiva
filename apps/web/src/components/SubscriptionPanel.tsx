@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PLANS, planById, type PlanId } from '../lib/billing'
+import { PLANS, majorUnits, planById, type PlanId } from '../lib/billing'
 import {
   cancelAtPeriodEnd,
   resumeSubscription,
@@ -9,10 +9,12 @@ import {
 } from '../state/subscription'
 import { getSupabase } from '../lib/supabase'
 import {
+  fetchPrices,
   openPortal,
   startCheckout,
   syncSubscription,
   type Address,
+  type Quote,
 } from '../lib/stripeBilling'
 import { useUiLang } from '../state/useCatalogue'
 import Button from './Button'
@@ -28,6 +30,8 @@ export default function SubscriptionPanel() {
   const ui = useUiLang()
   const { mode, subscription, entitlement } = useAccess()
   const [failed, setFailed] = useState(false)
+  // with real billing the price is the one Stripe holds for this grown-up's region (D-083): none is shown before it is known
+  const [quotes, setQuotes] = useState<Quote[] | null>(null)
   const real = mode === 'stripe'
 
   // The account is the record of a real subscription: read it when the panel opens, and a few times after a return
@@ -48,6 +52,13 @@ export default function SubscriptionPanel() {
         window.setTimeout(() => void read(left - 1), 3000)
     }
     void read(back === 'success' ? 5 : 0)
+    try {
+      void fetchPrices(getSupabase()).then((q) => {
+        if (!stop) setQuotes(q)
+      })
+    } catch {
+      // no project to ask: no price is shown, and no plan can be started
+    }
     return () => {
       stop = true
     }
@@ -161,33 +172,47 @@ export default function SubscriptionPanel() {
             role="group"
             aria-label={t('plus.plans')}
           >
-            {PLANS.map((plan) => (
-              <div
-                key={plan.id}
-                data-testid={`plan-${plan.id}`}
-                className="rounded-[var(--radius-sm)] border border-[var(--color-hairline)] p-3"
-              >
-                <h3 className="font-semibold">{planName(plan.id)}</h3>
-                <p>
-                  {t(plan.months === 1 ? 'plus.perMonth' : 'plus.perYear', {
-                    price: money(plan.price, plan.currency),
-                  })}
-                </p>
-                <Button
-                  data-testid={`start-${plan.id}`}
-                  variant="parent"
-                  className="mt-2"
-                  aria-label={`${t('plus.start')}: ${planById(plan.id) ? planName(plan.id) : ''}`}
-                  onClick={() =>
-                    real
-                      ? void go((c) => startCheckout(c, plan.id))
-                      : startTestSubscription(plan.id)
+            {PLANS.map((plan) => {
+              const quote = quotes?.find((q) => q.id === plan.id)
+              const price = real
+                ? quote && {
+                    text: money(
+                      majorUnits(quote.amount, quote.currency),
+                      quote.currency,
+                    ),
                   }
+                : { text: money(plan.price, plan.currency) }
+              return (
+                <div
+                  key={plan.id}
+                  data-testid={`plan-${plan.id}`}
+                  className="rounded-[var(--radius-sm)] border border-[var(--color-hairline)] p-3"
                 >
-                  {t('plus.start')}
-                </Button>
-              </div>
-            ))}
+                  <h3 className="font-semibold">{planName(plan.id)}</h3>
+                  {price ? (
+                    <p data-testid={`price-${plan.id}`}>
+                      {t(plan.months === 1 ? 'plus.perMonth' : 'plus.perYear', {
+                        price: price.text,
+                      })}
+                    </p>
+                  ) : null}
+                  <Button
+                    data-testid={`start-${plan.id}`}
+                    variant="parent"
+                    className="mt-2"
+                    aria-label={`${t('plus.start')}: ${planById(plan.id) ? planName(plan.id) : ''}`}
+                    disabled={real && !price}
+                    onClick={() =>
+                      real
+                        ? void go((c) => startCheckout(c, plan.id))
+                        : startTestSubscription(plan.id)
+                    }
+                  >
+                    {t('plus.start')}
+                  </Button>
+                </div>
+              )
+            })}
           </div>
         ) : null}
         <p className="mt-3 text-[length:var(--text-sm)]">

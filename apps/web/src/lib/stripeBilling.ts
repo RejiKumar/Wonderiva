@@ -24,6 +24,28 @@ export function stripeAddress(value: unknown): string | null {
 
 export type Address = { ok: true; url: string } | { ok: false }
 
+/**
+ * The country the device's language setting names (`en-IN` is India), or nothing. It is only a hint for the price tier,
+ * sent with the request: the server believes its own measurement first and keeps neither (D-083).
+ */
+export function countryHint(
+  language: string | undefined = typeof navigator === 'undefined'
+    ? undefined
+    : navigator.language,
+): string | undefined {
+  const region = /^[A-Za-z]{2,3}-(?:[A-Za-z]{4}-)?([A-Za-z]{2})$/.exec(
+    language ?? '',
+  )?.[1]
+  return region?.toUpperCase()
+}
+
+export interface Quote {
+  id: PlanId
+  /** in the smallest unit of the currency, as Stripe counts it */
+  amount: number
+  currency: string
+}
+
 async function ask(
   client: SupabaseClient,
   route: 'checkout' | 'portal',
@@ -45,7 +67,31 @@ export function startCheckout(
   client: SupabaseClient,
   plan: PlanId,
 ): Promise<Address> {
-  return ask(client, 'checkout', { plan })
+  return ask(client, 'checkout', { plan, country: countryHint() })
+}
+
+/** What each plan costs this grown-up, read from Stripe's own prices through the billing function, or null. */
+export async function fetchPrices(
+  client: SupabaseClient,
+): Promise<Quote[] | null> {
+  try {
+    const { data, error } = await client.functions.invoke('billing/prices', {
+      body: { country: countryHint() },
+    })
+    const plans = (data as { plans?: unknown })?.plans
+    if (error || !Array.isArray(plans)) return null
+    const quotes = plans.filter(
+      (p): p is Quote =>
+        !!p &&
+        PLAN_IDS.includes((p as Quote).id) &&
+        Number.isFinite((p as Quote).amount) &&
+        typeof (p as Quote).currency === 'string' &&
+        /^[A-Za-z]{3}$/.test((p as Quote).currency),
+    )
+    return quotes.length === PLAN_IDS.length ? quotes : null
+  } catch {
+    return null
+  }
 }
 
 /** Where to manage or cancel. */

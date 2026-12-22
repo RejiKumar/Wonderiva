@@ -7,6 +7,8 @@ import i18n from '../i18n'
 import { clearSubscription, readSubscription } from '../state/subscription'
 import { billingMode, isLocked } from './billing'
 import {
+  countryHint,
+  fetchPrices,
   openPortal,
   startCheckout,
   stripeAddress,
@@ -31,6 +33,8 @@ interface Row {
 }
 function fake(opts: {
   invoke?: { data?: unknown; error?: unknown } | 'throw'
+  /** what the billing function says the plans cost; the standard prices unless given */
+  prices?: { data?: unknown; error?: unknown } | 'throw'
   row?: Row | null
   readError?: boolean
 }) {
@@ -39,6 +43,13 @@ function fake(opts: {
     functions: {
       invoke: async (name: string, init?: { body?: unknown }) => {
         invoked.push({ name, body: init?.body })
+        if (name === 'billing/prices') {
+          if (opts.prices === 'throw') throw new Error('offline')
+          return {
+            data: opts.prices?.data ?? STANDARD,
+            error: opts.prices?.error ?? null,
+          }
+        }
         if (opts.invoke === 'throw') throw new Error('offline')
         return {
           data: opts.invoke?.data ?? null,
@@ -56,6 +67,14 @@ function fake(opts: {
     }),
   }
   return { client: client as unknown as SupabaseClient, invoked }
+}
+
+const STANDARD = {
+  tier: 'standard',
+  plans: [
+    { id: 'plus_monthly', amount: 499, currency: 'usd' },
+    { id: 'plus_yearly', amount: 3999, currency: 'usd' },
+  ],
 }
 
 const row = (over: Partial<Row> = {}): Row => ({
@@ -116,7 +135,10 @@ describe('asking for a page', () => {
       url: 'https://checkout.stripe.com/c/pay/x',
     })
     expect(t.invoked).toEqual([
-      { name: 'billing/checkout', body: { plan: 'plus_monthly' } },
+      {
+        name: 'billing/checkout',
+        body: { plan: 'plus_monthly', country: countryHint() },
+      },
     ])
   })
 
@@ -224,14 +246,18 @@ describe('the panel with Stripe billing', () => {
     supabase.client = t.client
     render(<SubscriptionPanel />)
     expect(screen.queryByTestId('test-billing')).toBeNull()
+    await screen.findByTestId('price-plus_yearly')
     await userEvent.click(screen.getByTestId('start-plus_yearly'))
     await waitFor(() =>
       expect(assign).toHaveBeenCalledWith(
         'https://checkout.stripe.com/c/pay/x',
       ),
     )
-    expect(t.invoked).toEqual([
-      { name: 'billing/checkout', body: { plan: 'plus_yearly' } },
+    expect(t.invoked.filter((i) => i.name === 'billing/checkout')).toEqual([
+      {
+        name: 'billing/checkout',
+        body: { plan: 'plus_yearly', country: countryHint() },
+      },
     ])
     expect(readSubscription()).toBeNull()
     vi.unstubAllGlobals()
@@ -245,6 +271,7 @@ describe('the panel with Stripe billing', () => {
       invoke: { error: { message: 'x' } },
     }).client
     render(<SubscriptionPanel />)
+    await screen.findByTestId('price-plus_monthly')
     await userEvent.click(screen.getByTestId('start-plus_monthly'))
     expect(await screen.findByTestId('plus-error')).toBeVisible()
     expect(assign).not.toHaveBeenCalled()
@@ -272,5 +299,130 @@ describe('the panel with Stripe billing', () => {
       'data-state',
       'none',
     )
+  })
+})
+
+describe('the country hint', () => {
+  it.each([
+    ['en-IN', 'IN'],
+    ['pt-br', 'BR'],
+    ['zh-Hans-CN', 'CN'],
+    ['fil-PH', 'PH'],
+    ['en', undefined],
+    ['', undefined],
+    ['en-419', undefined],
+    ['not a language', undefined],
+  ])('%s → %s', (language, country) =>
+    expect(countryHint(language)).toBe(country),
+  )
+})
+
+describe('what the plans cost', () => {
+  it('reads the prices of the billing function, sending only the country hint', async () => {
+    const t = fake({
+      prices: {
+        data: {
+          tier: 'lower',
+          plans: [
+            { id: 'plus_monthly', amount: 199, currency: 'usd' },
+            { id: 'plus_yearly', amount: 1499, currency: 'usd' },
+          ],
+        },
+      },
+    })
+    expect(await fetchPrices(t.client)).toEqual([
+      { id: 'plus_monthly', amount: 199, currency: 'usd' },
+      { id: 'plus_yearly', amount: 1499, currency: 'usd' },
+    ])
+    expect(t.invoked).toEqual([
+      { name: 'billing/prices', body: { country: countryHint() } },
+    ])
+  })
+
+  it.each([
+    ['an error', { error: { message: 'x' } }],
+    ['no plans', { data: {} }],
+    [
+      'one plan only',
+      { data: { plans: [{ id: 'plus_monthly', amount: 1, currency: 'usd' }] } },
+    ],
+    [
+      'an unknown plan',
+      {
+        data: {
+          plans: [
+            { id: 'a', amount: 1, currency: 'usd' },
+            { id: 'plus_yearly', amount: 1, currency: 'usd' },
+          ],
+        },
+      },
+    ],
+    [
+      'an amount that is not a number',
+      {
+        data: {
+          plans: [
+            { id: 'plus_monthly', amount: 'free', currency: 'usd' },
+            { id: 'plus_yearly', amount: 1, currency: 'usd' },
+          ],
+        },
+      },
+    ],
+    [
+      'a currency that is not a code',
+      {
+        data: {
+          plans: [
+            { id: 'plus_monthly', amount: 1, currency: 'dollars' },
+            { id: 'plus_yearly', amount: 1, currency: 'usd' },
+          ],
+        },
+      },
+    ],
+    ['the connection failing', 'throw' as const],
+  ])('has no prices for %s', async (_, prices) => {
+    expect(await fetchPrices(fake({ prices }).client)).toBeNull()
+  })
+
+  it('shows the price of the grown-up’s region in their own currency, and a whole-unit currency as it is', async () => {
+    await i18n.changeLanguage('en')
+    vi.stubEnv('VITE_BILLING', 'stripe')
+    supabase.client = fake({
+      prices: {
+        data: {
+          tier: 'lower',
+          plans: [
+            { id: 'plus_monthly', amount: 19900, currency: 'inr' },
+            { id: 'plus_yearly', amount: 1500, currency: 'jpy' },
+          ],
+        },
+      },
+    }).client
+    render(<SubscriptionPanel />)
+    expect(await screen.findByTestId('price-plus_monthly')).toHaveTextContent(
+      /199/,
+    )
+    expect(screen.getByTestId('price-plus_monthly')).toHaveTextContent(/₹/)
+    expect(screen.getByTestId('price-plus_yearly')).toHaveTextContent(/1,500/)
+  })
+
+  it('shows no price, and starts nothing, until the price is known', async () => {
+    await i18n.changeLanguage('en')
+    vi.stubEnv('VITE_BILLING', 'stripe')
+    supabase.client = fake({ prices: { error: { message: 'x' } } }).client
+    render(<SubscriptionPanel />)
+    await act(async () => {})
+    expect(screen.queryByTestId('price-plus_monthly')).toBeNull()
+    expect(screen.getByTestId('start-plus_monthly')).toBeDisabled()
+  })
+
+  it('keeps the test price in test mode, with no call to ask for one', async () => {
+    await i18n.changeLanguage('en')
+    vi.stubEnv('VITE_BILLING', 'test')
+    const t = fake({})
+    supabase.client = t.client
+    render(<SubscriptionPanel />)
+    expect(screen.getByTestId('price-plus_monthly')).toHaveTextContent(/4\.99/)
+    expect(t.invoked).toEqual([])
   })
 })
