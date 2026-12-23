@@ -105,6 +105,7 @@ test.describe('recorded stories', () => {
             if (!clips?.pages) continue
             // a tab for each story: WebKit has lost one tab that played a language for over ten minutes
             const page = await context.newPage()
+            await subscribed(page)
             await listen(page)
             await page.goto(`/en/stories/${slug}`)
             await page.getByTestId(`lang-${lang}`).click()
