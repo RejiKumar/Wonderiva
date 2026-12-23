@@ -95,15 +95,17 @@ test.describe('recorded stories', () => {
   for (const lang of LANGS)
     for (const only of VOICES) {
       test(`every page of every story in ${lang}, in the ${only} voice, is fetched, decoded and played to its end in order`, async ({
-        page,
+        context,
       }) => {
         test.setTimeout(600_000)
-        await listen(page)
         let played = 0
         for (const [slug, langs] of Object.entries(manifest.clips)) {
           for (const voice of [only]) {
             const clips = langs[lang]?.[voice]
             if (!clips?.pages) continue
+            // a tab for each story: WebKit has lost one tab that played a language for over ten minutes
+            const page = await context.newPage()
+            await listen(page)
             await page.goto(`/en/stories/${slug}`)
             await page.getByTestId(`lang-${lang}`).click()
             await expect(page.getByTestId(`lang-${lang}`)).toHaveAttribute(
@@ -151,6 +153,7 @@ test.describe('recorded stories', () => {
               ).toBeLessThan(0.6)
               played++
             })
+            await page.close()
           }
         }
         // all that was recorded in this language was played, none left out
