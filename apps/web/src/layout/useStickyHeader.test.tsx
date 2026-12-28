@@ -161,7 +161,8 @@ describe('the page header', () => {
       .mockImplementation((options) => {
         top += -(options as ScrollToOptions).top!
       })
-    document.elementFromPoint = () => header()
+    const at = vi.fn(() => header())
+    document.elementFromPoint = at
     header().getBoundingClientRect = () => ({ bottom: 120 }) as DOMRect
     const button = screen.getByRole('button', { name: 'in the page' })
     button.getBoundingClientRect = () =>
@@ -170,6 +171,8 @@ describe('the page header', () => {
     act(() => button.focus())
     frame()
     expect(scrollBy).toHaveBeenCalledTimes(1)
+    // asked in the middle of the part of the control that is under the header
+    expect(at).toHaveBeenCalledWith(50, 60)
     expect(scrollBy).toHaveBeenLastCalledWith({
       top: -130 - 120 - 8,
       behavior: 'instant',

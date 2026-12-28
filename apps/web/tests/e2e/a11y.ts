@@ -165,7 +165,7 @@ export function focusedStop(page: Page): Promise<Stop | null> {
       width: box.width,
       height: box.height,
       onScreen,
-      where: `element ${Math.round(box.top)} to ${Math.round(box.bottom)}, header to ${Math.round(header?.getBoundingClientRect().bottom ?? 0)}, window ${innerHeight}, scrolled ${Math.round(scrollY)}`,
+      where: `element ${Math.round(box.top)} to ${Math.round(box.bottom)}, header to ${Math.round(header?.getBoundingClientRect().bottom ?? 0)}, window ${innerHeight}, scrolled ${Math.round(scrollY)}, header stays: ${header?.hasAttribute('data-sticky')}, scroll padding ${document.documentElement.style.scrollPaddingTop || 'none'}, at the top edge of the element ${document.elementFromPoint?.(box.left + box.width / 2, Math.max(box.top + 1, 0))?.className || '?'}`,
       underHeader,
       underNotice,
     }

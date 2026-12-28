@@ -58,10 +58,11 @@ export function useStickyHeader(header: HTMLElement | null) {
       const box = focused.getBoundingClientRect()
       const bottom = header.getBoundingClientRect().bottom
       if (box.top >= bottom) return
-      // Only if the header is what lies over its top edge: the skip link, for one, lies over the header.
+      // Only if the header is what lies over it, in the middle of the part of it that is under the header: the skip
+      // link, for one, lies over the header, and there that point is its own.
       const over = document.elementFromPoint?.(
         box.left + box.width / 2,
-        Math.max(box.top + 1, 0),
+        (Math.max(box.top, 0) + Math.min(box.bottom, bottom)) / 2,
       )
       if (over && header.contains(over))
         window.scrollBy({ top: box.top - bottom - GAP, behavior: 'instant' })
