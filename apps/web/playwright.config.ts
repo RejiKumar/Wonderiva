@@ -33,7 +33,18 @@ export default defineConfig({
       expect: { timeout: 90_000 },
       use: { ...devices['Desktop Safari'] },
       testMatch:
-        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language|language-recovery|notice-focus|a11y-reflow|a11y-focus|a11y-keyboard|voice|voice-clips|subscription)\.spec\.ts/,
+        /(journeys|keyboard|bidi|account-narrow|language-switch|saved-language|language-recovery|notice-focus|a11y-reflow|a11y-focus|a11y-keyboard|voice|subscription)\.spec\.ts/,
+    },
+    {
+      // The recorded-story playback in WebKit, apart so that it alone may be run again once: on CI's Linux the engine
+      // has closed its browser, or stopped answering, in one story of a run (a different one each time, never on a
+      // developer's machine). A story that fails twice still fails; every assertion is the same as in the other engines.
+      name: 'webkit-playback',
+      retries: 1,
+      timeout: 180_000,
+      expect: { timeout: 90_000 },
+      use: { ...devices['Desktop Safari'] },
+      testMatch: /voice-clips\.spec\.ts/,
     },
   ],
   webServer: {
