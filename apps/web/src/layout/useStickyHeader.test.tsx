@@ -145,6 +145,46 @@ describe('the page header', () => {
     expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' })
   })
 
+  it('scrolls a focused control out from under it, also when the browser scrolls late, but only just after focus moves', () => {
+    size(720, 120)
+    render(<Page />)
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) =>
+      frames.push(run),
+    )
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => delete frames[id - 1])
+    const flush = () => act(() => frames.splice(0).forEach((run) => run?.(0)))
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    document.elementFromPoint = () => header()
+    header().getBoundingClientRect = () => ({ bottom: 120 }) as DOMRect
+    const button = screen.getByRole('button', { name: 'in the page' })
+    // the browser leaves the control partly under the header, as it does on a slow machine
+    button.getBoundingClientRect = () =>
+      ({ top: -130, bottom: 228, left: 0, width: 100 }) as DOMRect
+
+    act(() => button.focus())
+    flush()
+    expect(scrollBy).toHaveBeenCalledTimes(1)
+    expect(scrollBy).toHaveBeenLastCalledWith({
+      top: -130 - 120 - 8,
+      behavior: 'instant',
+    })
+
+    // the browser's own scrolling arrives after that frame and puts it back under the header
+    now += 100
+    act(() => void window.dispatchEvent(new Event('scroll')))
+    flush()
+    expect(scrollBy).toHaveBeenCalledTimes(2)
+
+    // later, the reader's own scrolling is left alone
+    now += 1000
+    act(() => void window.dispatchEvent(new Event('scroll')))
+    flush()
+    expect(scrollBy).toHaveBeenCalledTimes(2)
+  })
+
   it('leaves no padding behind on a page without it', () => {
     size(800, 120)
     const { unmount } = render(<Page />)
