@@ -7,8 +7,8 @@ import { useLayoutEffect } from 'react'
 export const STICKY_SHARE = 1 / 3
 /** Room left between the header and a focused element, for its focus ring. */
 const GAP = 8
-/** How long after focus moves the browser's own scrolling for it may still arrive, on a slow machine. */
-const SETTLE_MS = 300
+/** Frames, after focus moves, in which a focused control is looked at: the browser may scroll for it a frame late. */
+const LOOKS = 3
 
 /**
  * Keeps the page header at the top of the window only while it leaves the page room: at 400% zoom, in a small
@@ -28,7 +28,6 @@ export function useStickyHeader(header: HTMLElement | null) {
     const page = document.documentElement
     let pressed = false
     let frame = 0
-    let settlesAt = 0
 
     function fit(windowChanged: boolean) {
       if (!header) return
@@ -68,10 +67,16 @@ export function useStickyHeader(header: HTMLElement | null) {
         window.scrollBy({ top: box.top - bottom - GAP, behavior: 'instant' })
     }
 
-    // After the browser has done its own scrolling for the new focus.
+    // After the browser has done its own scrolling for the new focus, which on a slow machine may come a frame or two
+    // late. Only these frames: what the reader scrolls later is theirs.
     function schedule() {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(clear)
+      let left = LOOKS
+      const look = () => {
+        clear()
+        if (--left > 0) frame = requestAnimationFrame(look)
+      }
+      frame = requestAnimationFrame(look)
     }
     const press = () => {
       pressed = true
@@ -81,12 +86,7 @@ export function useStickyHeader(header: HTMLElement | null) {
     }
     const windowResized = () => fit(true)
     const headerResized = () => fit(false)
-    // The browser may scroll for the new focus after the frame above (a slow machine): look again, then only.
-    const scrolled = () => {
-      if (performance.now() < settlesAt) schedule()
-    }
     const focusMoved = (event: FocusEvent) => {
-      settlesAt = performance.now() + SETTLE_MS
       // The keyboard is elsewhere: a header grown too tall meanwhile stops staying.
       if (!header.contains(event.target as Node)) headerResized()
       schedule()
@@ -99,7 +99,6 @@ export function useStickyHeader(header: HTMLElement | null) {
     document.addEventListener('pointercancel', release, true)
     document.addEventListener('keydown', release, true)
     window.addEventListener('resize', windowResized)
-    window.addEventListener('scroll', scrolled, { passive: true })
     const sizes =
       typeof ResizeObserver === 'undefined'
         ? null
@@ -115,7 +114,6 @@ export function useStickyHeader(header: HTMLElement | null) {
       document.removeEventListener('pointercancel', release, true)
       document.removeEventListener('keydown', release, true)
       window.removeEventListener('resize', windowResized)
-      window.removeEventListener('scroll', scrolled)
       sizes?.disconnect()
       page.style.scrollPaddingTop = ''
     }

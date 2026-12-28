@@ -145,7 +145,7 @@ describe('the page header', () => {
     expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' })
   })
 
-  it('scrolls a focused control out from under it, also when the browser scrolls late, but only just after focus moves', () => {
+  it('scrolls a focused control out from under it, also when the browser scrolls a frame late, but leaves later scrolling to the reader', () => {
     size(720, 120)
     render(<Page />)
     const frames: FrameRequestCallback[] = []
@@ -153,35 +153,43 @@ describe('the page header', () => {
       frames.push(run),
     )
     vi.stubGlobal('cancelAnimationFrame', (id: number) => delete frames[id - 1])
-    const flush = () => act(() => frames.splice(0).forEach((run) => run?.(0)))
-    let now = 1000
-    vi.spyOn(performance, 'now').mockImplementation(() => now)
-    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    const frame = () => act(() => frames.splice(0).forEach((run) => run?.(0)))
+    // where the control is: partly under the header, as the browser leaves it
+    let top = -130
+    const scrollBy = vi
+      .spyOn(window, 'scrollBy')
+      .mockImplementation((options) => {
+        top += -(options as ScrollToOptions).top!
+      })
     document.elementFromPoint = () => header()
     header().getBoundingClientRect = () => ({ bottom: 120 }) as DOMRect
     const button = screen.getByRole('button', { name: 'in the page' })
-    // the browser leaves the control partly under the header, as it does on a slow machine
     button.getBoundingClientRect = () =>
-      ({ top: -130, bottom: 228, left: 0, width: 100 }) as DOMRect
+      ({ top, bottom: top + 358, left: 0, width: 100 }) as DOMRect
 
     act(() => button.focus())
-    flush()
+    frame()
     expect(scrollBy).toHaveBeenCalledTimes(1)
     expect(scrollBy).toHaveBeenLastCalledWith({
       top: -130 - 120 - 8,
       behavior: 'instant',
     })
+    expect(top).toBe(128)
 
-    // the browser's own scrolling arrives after that frame and puts it back under the header
-    now += 100
-    act(() => void window.dispatchEvent(new Event('scroll')))
-    flush()
+    // the browser's own scrolling arrives a frame late and puts it back under the header
+    top = -130
+    frame()
+    expect(scrollBy).toHaveBeenCalledTimes(2)
+    expect(top).toBe(128)
+
+    // clear of it, nothing more is done
+    frame()
     expect(scrollBy).toHaveBeenCalledTimes(2)
 
-    // later, the reader's own scrolling is left alone
-    now += 1000
+    // the reader scrolls it under the header later: that is theirs
+    top = -130
     act(() => void window.dispatchEvent(new Event('scroll')))
-    flush()
+    frame()
     expect(scrollBy).toHaveBeenCalledTimes(2)
   })
 
