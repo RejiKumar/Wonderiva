@@ -49,7 +49,7 @@
   transform: none;
 }
 .wv-container {
-  width: min(100% - 2rem, 72rem);
+  width: min(100% - 2 * var(--wv-margin), var(--wv-container));
   margin-inline: auto;
 }
 
@@ -202,8 +202,8 @@
   cursor: pointer;
   text-decoration: none;
   transition:
-    transform 0.15s ease,
-    filter 0.15s ease;
+    transform var(--wv-dur-state) ease,
+    filter var(--wv-dur-state) ease;
 }
 .wv-btn:hover {
   transform: translateY(-0.1rem);
@@ -377,13 +377,13 @@
   flex-direction: column;
   background: var(--wv-surface);
   border: var(--hairline) solid var(--wv-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--wv-shadow-card);
   overflow: hidden;
   text-decoration: none;
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--wv-dur-card) var(--wv-ease-card),
+    box-shadow var(--wv-dur-card) var(--wv-ease-card);
 }
 .wv-card:hover {
   transform: translateY(-0.25rem);
@@ -803,7 +803,7 @@ input[type='range'] {
 /* `backwards`, not `both`: an animation held on after its end would keep the page content in a layer of its own,
    under the header, with the language failure notice inside it. */
 .wv-page-enter {
-  animation: wv-fade 0.35s ease backwards;
+  animation: wv-fade var(--wv-dur-page) ease-out backwards;
 }
 @keyframes wv-fade {
   from {
